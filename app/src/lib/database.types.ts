@@ -9,6 +9,8 @@ export type Household = {
   created_at: string;
   name: string;
   invite_code: string;
+  /** { maxPrepWeekday, maxPrepWeekend, weeklyBudget }: ver supabase/migrations/20261128000002. */
+  menu_prefs: Record<string, number | null>;
 };
 
 export type HouseholdMember = {
@@ -142,6 +144,49 @@ export type PantryItemInsert = {
   updated_at?: string;
 };
 
+export type ShoppingItemRow = {
+  id: string;
+  created_at: string;
+  household_id: string;
+  menu_id: string | null;
+  ingredient_id: string | null;
+  custom_name: string | null;
+  product_id: string | null;
+  needed_amount: number | null;
+  unit: AmountUnit | null;
+  packages: number | null;
+  estimated_price: number | null;
+  aisle: string | null;
+  checked: boolean;
+  checked_by: string | null;
+  checked_at: string | null;
+};
+
+export type ShoppingItemInsert = {
+  household_id: string;
+  menu_id?: string | null;
+  ingredient_id?: string | null;
+  custom_name?: string | null;
+  product_id?: string | null;
+  needed_amount?: number | null;
+  unit?: AmountUnit | null;
+  packages?: number | null;
+  estimated_price?: number | null;
+  aisle?: string | null;
+  checked?: boolean;
+  checked_by?: string | null;
+  checked_at?: string | null;
+};
+
+export type HouseholdStaple = {
+  id: string;
+  household_id: string;
+  ingredient_id: string;
+  weekly_amount: number;
+};
+
+export type PreferredProduct = { household_id: string; ingredient_id: string; product_id: string };
+
 export type Database = {
   public: {
     Tables: {
@@ -197,12 +242,25 @@ export type Database = {
         Update: Partial<PantryItemInsert>;
         Relationships: [];
       };
+      shopping_items: {
+        Row: ShoppingItemRow;
+        Insert: ShoppingItemInsert;
+        Update: Partial<ShoppingItemInsert>;
+        Relationships: [];
+      };
+      household_staples: { Row: HouseholdStaple; Insert: never; Update: never; Relationships: [] };
+      preferred_products: { Row: PreferredProduct; Insert: never; Update: never; Relationships: [] };
     };
     Views: { [_ in never]: never };
     Functions: {
       create_household: { Args: { p_name: string }; Returns: Household };
       join_household: { Args: { p_code: string }; Returns: Household };
       regenerate_invite_code: { Args: { hid: string }; Returns: Household };
+      set_menu_prefs: { Args: { p_household: string; p_prefs: Record<string, number | null> }; Returns: Household };
+      adjust_pantry: {
+        Args: { p_household: string; p_items: { ingredient_id: string; delta: number; unit: AmountUnit }[] };
+        Returns: PantryItem[];
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

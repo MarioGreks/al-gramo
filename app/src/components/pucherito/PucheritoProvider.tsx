@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import { Pressable, StyleSheet } from 'react-native';
+import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { preloadBlip } from './blip';
@@ -13,7 +13,6 @@ type Message = { id: number; text: string; mood: PucheritoMood };
 const Context = createContext<{ say: Say }>({ say: () => {} });
 
 /** Alto de la barra de pestañas (ver (tabs)/_layout): el aviso aparece justo encima. */
-const TAB_BAR_HEIGHT = 72;
 /** Segundos que se queda Pucherito en pantalla después de terminar de hablar. */
 const STAY_MS = 4000;
 
@@ -67,11 +66,12 @@ export function PucheritoProvider({ children }: { children: ReactNode }) {
       {message ? (
         <Animated.View
           key={message.id}
-          entering={FadeInDown.duration(220)}
-          exiting={FadeOutDown.duration(200)}
+          entering={FadeInUp.duration(220)}
+          exiting={FadeOutUp.duration(200)}
           pointerEvents="box-none"
-          style={[styles.overlay, { bottom: TAB_BAR_HEIGHT + insets.bottom + 8 }]}>
-          <View style={styles.card}>
+          style={[styles.overlay, { top: insets.top + 8 }]}>
+          {/* Arriba de la pantalla: nunca tapa la barra de pestañas. Tocar la tarjeta la cierra. */}
+          <Pressable style={styles.card} onPress={dismiss} accessibilityHint="Toca para cerrar">
             <PucheritoTalk
               text={message.text}
               mood={message.mood}
@@ -80,7 +80,7 @@ export function PucheritoProvider({ children }: { children: ReactNode }) {
               onDone={onDone}
               onTickle={dismiss}
             />
-          </View>
+          </Pressable>
         </Animated.View>
       ) : null}
     </Context.Provider>

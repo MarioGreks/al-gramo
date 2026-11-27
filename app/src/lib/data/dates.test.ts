@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { addDays, formatWeekRange, weekDays, weekStart } from './dates';
+import { addDays, formatWeekRange, formatWeekRangeShort, weekDays, weekStart } from './dates';
 
 describe('weekStart', () => {
   it('devuelve el lunes de cualquier día de la semana', () => {
@@ -56,5 +56,17 @@ describe('formatWeekRange', () => {
 
   it('semana que cruza de mes en el mismo año', () => {
     expect(formatWeekRange('2026-03-30')).toBe('Semana del 30 de marzo al 5 de abril');
+  });
+});
+
+describe('formatWeekRangeShort', () => {
+  it('mismo mes', () => {
+    expect(formatWeekRangeShort('2025-11-24')).toBe('24 – 30 nov');
+    expect(formatWeekRangeShort('2025-12-01')).toBe('1 – 7 dic');
+  });
+
+  it('cruza de mes o de año', () => {
+    expect(formatWeekRangeShort('2026-03-30')).toBe('30 mar – 5 abr');
+    expect(formatWeekRangeShort('2025-12-29')).toBe('29 dic – 4 ene');
   });
 });

@@ -1,5 +1,5 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -12,14 +12,17 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { ChooseDishModal } from '@/components/menu/ChooseDishModal';
 import { dayLabel } from '@/components/menu/categories';
 import { DayCard, type MealView } from '@/components/menu/DayCard';
+import { PrefsChips } from '@/components/menu/PrefsChips';
+import { PrefsSheet } from '@/components/menu/PrefsSheet';
 import { WeekHeader } from '@/components/menu/WeekHeader';
-import { FontSize, Spacing } from '@/constants/theme';
+import { Compact, FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { addDays, formatWeekRange, parseDateString, toDateString, weekDays, weekStart } from '@/lib/data';
+import { addDays, formatWeekRangeShort, parseDateString, toDateString, weekDays, weekStart } from '@/lib/data';
 import type { MealSlot, Recipe } from '@/lib/planner';
-import { consejoDelDia, errorConexion, menuListo, vacioMenu, type PlatoMenu } from '@/lib/pucherito/frases';
+import { consejoDelDia, errorConexion, menuListo, presupuestoSuperado, vacioMenu, type PlatoMenu } from '@/lib/pucherito/frases';
 import { useSession } from '@/lib/session';
-import { useWeekMenu } from '@/lib/useWeekMenu';
+import { useMenuFilters } from '@/lib/useMenuFilters';
+import { prepFilters, useWeekMenu } from '@/lib/useWeekMenu';
 
 type Target = { date: string; slot: MealSlot };
 
@@ -27,7 +30,10 @@ function MenuContent({ householdId }: { householdId: string }) {
   const theme = useTheme();
   const { say } = usePucherito();
   const [week, setWeek] = useState(() => weekStart());
-  const { data, error, load, generate, suggest, fill } = useWeekMenu(householdId, week);
+  const filters = useMenuFilters(householdId, week);
+  const prepLimits = useMemo(() => prepFilters(filters.effective), [filters.effective]);
+  const { data, error, mealNotices, load, generate, suggest, fill } = useWeekMenu(householdId, week, prepLimits);
+  const [prefsOpen, setPrefsOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [target, setTarget] = useState<Target | null>(null);
@@ -57,8 +63,13 @@ function MenuContent({ householdId }: { householdId: string }) {
   }
 
   async function generateAndCelebrate() {
-    await generate();
-    say(menuListo(), 'celebrate');
+    const outcome = await generate(filters.effective);
+    if (!outcome) return;
+    if (outcome.budget !== null && !outcome.withinBudget) {
+      say(presupuestoSuperado(outcome.budget, outcome.total), 'worried');
+    } else {
+      say(menuListo(outcome.total), 'celebrate');
+    }
   }
 
   function confirmRegenerate() {
@@ -150,33 +161,46 @@ function MenuContent({ householdId }: { householdId: string }) {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}>
         <ScreenTitle>Menú</ScreenTitle>
         <WeekHeader
-          label={formatWeekRange(week)}
+          label={formatWeekRangeShort(week)}
           onPrev={() => setWeek(addDays(week, -7))}
           onNext={() => setWeek(addDays(week, 7))}
         />
         {data.meals.length === 0 ? (
           <View style={styles.empty}>
             <PucheritoEmpty text={vacioMenu}>
+              <PrefsChips prefs={filters.effective} onPress={() => setPrefsOpen(true)} />
               <Button title="Preparar el menú de la semana" onPress={() => void run(generateAndCelebrate)} loading={busy} />
             </PucheritoEmpty>
           </View>
         ) : (
           <>
             <PucheritoTalk text={consejo} size={92} layout="row" animate={false} compact />
-            <Button title="Volver a generar" variant="secondary" onPress={confirmRegenerate} loading={busy} />
             {weekDays(week).map((date) => (
               <DayCard
                 key={date}
                 label={dayLabel(parseDateString(date))}
                 isToday={date === today}
                 meals={{ comida: mealView(date, 'comida'), cena: mealView(date, 'cena') }}
+                notices={{
+                  comida: mealNotices?.get(`${date}|comida`) ?? null,
+                  cena: mealNotices?.get(`${date}|cena`) ?? null,
+                }}
                 onOpen={(id) => router.push(`/receta/${id}` as Href)}
                 onChoose={(slot) => openChooser(date, slot)}
               />
             ))}
+            <PrefsChips prefs={filters.effective} onPress={() => setPrefsOpen(true)} />
+            <Button title="Volver a generar el menú" variant="text" onPress={confirmRegenerate} loading={busy} />
           </>
         )}
       </ScrollView>
+      <PrefsSheet
+        visible={prefsOpen}
+        prefs={filters.effective}
+        onUseWeek={filters.applyForWeek}
+        onSaveForever={filters.saveForever}
+        onClose={() => setPrefsOpen(false)}
+      />
       <ChooseDishModal
         visible={target !== null}
         title="Elige un plato"
@@ -196,7 +220,7 @@ export default function MenuScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: Spacing.md, paddingBottom: Spacing.xl },
+  content: { gap: Compact.gap + 2, paddingBottom: Spacing.xl },
   center: { alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
   loading: { fontSize: FontSize.bodyLarge },
   empty: { gap: Spacing.lg, paddingVertical: Spacing.xl },

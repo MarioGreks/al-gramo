@@ -23,5 +23,5 @@ export function Screen({ children, style }: ScreenProps) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { flex: 1, padding: 24 },
+  content: { flex: 1, paddingHorizontal: 16, paddingTop: 12 },
 });

@@ -6,18 +6,19 @@ import { useTheme } from '@/hooks/use-theme';
 type ButtonProps = {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'danger';
+  variant?: 'primary' | 'secondary' | 'danger' | 'text';
   disabled?: boolean;
   loading?: boolean;
 };
 
-/** Botón grande de ancho completo con tres variantes. */
+/** Botón de ancho completo con cuatro variantes ("text" es un enlace discreto sin contorno). */
 export function Button({ title, onPress, variant = 'primary', disabled, loading }: ButtonProps) {
   const theme = useTheme();
   const palette = {
     primary: { bg: theme.primary, fg: theme.onPrimary, border: theme.primary },
     secondary: { bg: theme.surface, fg: theme.primary, border: theme.primary },
     danger: { bg: theme.surface, fg: theme.accent, border: theme.accent },
+    text: { bg: 'transparent', fg: theme.textSecondary, border: 'transparent' },
   }[variant];
   const inactive = disabled || loading;
   return (
@@ -31,12 +32,15 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading 
         styles.button,
         { backgroundColor: palette.bg, borderColor: palette.border },
         inactive && styles.inactive,
+        variant === 'text' && styles.textButton,
         pressed && styles.pressed,
       ]}>
       {loading ? (
         <ActivityIndicator color={palette.fg} />
       ) : (
-        <Text style={[styles.text, { color: palette.fg }]}>{title}</Text>
+        <Text style={[styles.text, { color: palette.fg }, variant === 'text' && styles.textLink]}>
+          {title}
+        </Text>
       )}
     </Pressable>
   );
@@ -53,6 +57,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold, textAlign: 'center' },
+  textButton: { minHeight: 48 },
+  textLink: { fontSize: FontSize.body, fontWeight: FontWeight.semibold, textDecorationLine: 'underline' },
   inactive: { opacity: 0.5 },
   pressed: { opacity: 0.8 },
 });

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Avatars } from './Avatars';
@@ -14,12 +14,14 @@ type MealRowProps = {
   minutes: number | null;
   cooked: boolean;
   names: string[];
+  /** Aviso de la última generación (p. ej. no había recetas tan rápidas). */
+  notice?: string | null;
   onOpen: () => void;
   onChoose: () => void;
 };
 
 /** Una comida o cena dentro de la tarjeta del día. */
-export function MealRow({ slotLabel, title, category, minutes, cooked, names, onOpen, onChoose }: MealRowProps) {
+export function MealRow({ slotLabel, title, category, minutes, cooked, names, notice, onOpen, onChoose }: MealRowProps) {
   const theme = useTheme();
   const cat = categoryStyle(category);
 
@@ -27,11 +29,12 @@ export function MealRow({ slotLabel, title, category, minutes, cooked, names, on
     return (
       <View style={styles.row}>
         <View style={[styles.icon, { backgroundColor: theme.surfaceMuted }]}>
-          <Ionicons name="help" size={30} color={theme.textSecondary} />
+          <Ionicons name="help" size={26} color={theme.textSecondary} />
         </View>
         <View style={styles.body}>
           <Text style={[styles.slot, { color: theme.textSecondary }]}>{slotLabel}</Text>
           <Text style={[styles.empty, { color: theme.textSecondary }]}>Sin plato</Text>
+          {notice ? <Text style={[styles.notice, { color: theme.accent }]}>{notice}</Text> : null}
         </View>
         <Pressable
           accessibilityRole="button"
@@ -51,40 +54,42 @@ export function MealRow({ slotLabel, title, category, minutes, cooked, names, on
       onPress={onOpen}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <View style={[styles.icon, { backgroundColor: softColor(cat.color) }]}>
-        <Ionicons name={cat.icon} size={30} color={cat.color} />
+        <Ionicons name={cat.icon} size={26} color={cat.color} />
       </View>
       <View style={styles.body}>
-        <Text style={[styles.slot, { color: theme.textSecondary }]}>
-          {slotLabel}
-          {minutes ? ` · ${minutes} min` : ''}
-        </Text>
-        <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
-          {title}
-        </Text>
         <View style={styles.meta}>
+          <Text style={[styles.slot, { color: theme.textSecondary }]}>
+            {slotLabel}
+            {minutes ? ` · ${minutes} min` : ''}
+          </Text>
           <Avatars names={names} />
           {cooked ? (
             <View style={[styles.stamp, { backgroundColor: theme.primarySoft }]}>
-              <Ionicons name="checkmark-circle" size={18} color={theme.primary} />
+              <Ionicons name="checkmark-circle" size={16} color={theme.primary} />
               <Text style={[styles.stampText, { color: theme.primary }]}>Cocinado</Text>
             </View>
           ) : null}
         </View>
+        <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
+          {title}
+        </Text>
+        {notice ? <Text style={[styles.notice, { color: theme.accent }]}>{notice}</Text> : null}
       </View>
-      <Ionicons name="chevron-forward" size={26} color={theme.textSecondary} />
+      <Ionicons name="chevron-forward" size={24} color={theme.textSecondary} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { minHeight: TouchTarget + 24, flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: Spacing.md - 4 },
   pressed: { opacity: 0.7 },
-  icon: { width: 60, height: 60, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  body: { flex: 1, gap: 2 },
+  icon: { width: 54, height: 54, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
+  body: { flex: 1, gap: 0 },
   slot: { fontSize: FontSize.label, fontWeight: FontWeight.semibold },
-  title: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold, lineHeight: 26 },
+  title: { fontSize: FontSize.body + 1, fontWeight: FontWeight.bold, lineHeight: 24 },
+  notice: { fontSize: FontSize.label, fontWeight: FontWeight.semibold },
   empty: { fontSize: FontSize.bodyLarge, fontStyle: 'italic' },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginTop: 4 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   stamp: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -95,7 +100,7 @@ const styles = StyleSheet.create({
   },
   stampText: { fontSize: FontSize.label - 1, fontWeight: FontWeight.bold },
   choose: {
-    minHeight: TouchTarget - 8,
+    minHeight: 48,
     justifyContent: 'center',
     borderWidth: 2,
     borderRadius: Radius.md,

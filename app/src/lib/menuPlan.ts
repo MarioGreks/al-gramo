@@ -10,6 +10,7 @@ import {
   weekDays,
   type Catalog,
 } from '@/lib/data';
+import { parseMenuPrefs, type MenuPrefs } from '@/lib/menuPrefs';
 import type { MenuContext, MealSlotPlan, Person } from '@/lib/planner';
 
 /** Todo lo que necesita el planificador para generar o sugerir platos. */
@@ -71,4 +72,28 @@ export async function bumpRegenCount(householdId: string, week: string): Promise
     // Sin almacenamiento no pasa nada: solo se repetiría la variación.
   }
   return next;
+}
+
+function weekPrefsKey(householdId: string, week: string): string {
+  return `algramo.menuPrefs.${householdId}.${week}`;
+}
+
+/** Ajustes "solo esta semana" de este móvil (null si no hay). No se guardan en Supabase. */
+export async function readWeekPrefs(householdId: string, week: string): Promise<MenuPrefs | null> {
+  try {
+    const raw = await AsyncStorage.getItem(weekPrefsKey(householdId, week));
+    return raw ? parseMenuPrefs(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Guarda (o, con null, borra) los ajustes de una semana. */
+export async function writeWeekPrefs(householdId: string, week: string, prefs: MenuPrefs | null): Promise<void> {
+  try {
+    if (prefs) await AsyncStorage.setItem(weekPrefsKey(householdId, week), JSON.stringify(prefs));
+    else await AsyncStorage.removeItem(weekPrefsKey(householdId, week));
+  } catch {
+    // Sin almacenamiento, el ajuste solo dura hasta cerrar la hoja.
+  }
 }

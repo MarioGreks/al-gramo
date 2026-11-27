@@ -10,10 +10,12 @@ type ChipProps = {
   onPress: () => void;
   /** Muestra una cruz para indicar que se puede quitar. */
   removable?: boolean;
+  /** Versión más baja para filas con scroll horizontal. */
+  compact?: boolean;
 };
 
 /** Etiqueta seleccionable (alérgenos, ingredientes que no gustan...). */
-export function Chip({ label, selected, onPress, removable }: ChipProps) {
+export function Chip({ label, selected, onPress, removable, compact }: ChipProps) {
   const theme = useTheme();
   return (
     <Pressable
@@ -23,6 +25,7 @@ export function Chip({ label, selected, onPress, removable }: ChipProps) {
       onPress={onPress}
       style={[
         styles.chip,
+        compact && styles.compact,
         {
           backgroundColor: selected ? theme.primary : theme.surface,
           borderColor: selected ? theme.primary : theme.border,
@@ -47,5 +50,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
   },
+  compact: { minHeight: 48, paddingHorizontal: Spacing.md - 2, paddingVertical: 0 },
   text: { fontSize: FontSize.body, fontWeight: FontWeight.semibold },
 });

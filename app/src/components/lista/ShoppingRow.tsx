@@ -1,0 +1,87 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Compact, FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { detailLine, formatPrice, type ShoppingEntry } from '@/lib/data';
+
+type Props = {
+  entry: ShoppingEntry;
+  onToggle: () => void;
+  onLongPress: () => void;
+};
+
+/** Fila compacta de la lista: casilla redonda, producto, detalle y precio. Tocar tacha (solo el nombre; el resto se atenúa). */
+export function ShoppingRow({ entry, onToggle, onLongPress }: Props) {
+  const theme = useTheme();
+  const detail = detailLine(entry);
+  const done = entry.checked;
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: done }}
+      accessibilityLabel={`${entry.name}${detail ? `. ${detail}` : ''}`}
+      accessibilityHint="Toca para tachar. Mantén pulsado para borrar."
+      onPress={onToggle}
+      onLongPress={onLongPress}
+      delayLongPress={500}
+      style={({ pressed }) => [
+        styles.row,
+        { backgroundColor: theme.surface, borderColor: theme.border },
+        done && { backgroundColor: theme.surfaceMuted },
+        pressed && styles.pressed,
+      ]}>
+      <View
+        style={[
+          styles.circle,
+          { borderColor: theme.primary },
+          done && { backgroundColor: theme.primary },
+        ]}>
+        {done ? <Ionicons name="checkmark" size={18} color={theme.onPrimary} /> : null}
+      </View>
+      <View style={[styles.texts, done && styles.dim]}>
+        <Text
+          style={[styles.name, { color: theme.text }, done && styles.struck]}
+          numberOfLines={2}>
+          {entry.name}
+        </Text>
+        {detail ? (
+          <Text style={[styles.detail, { color: theme.textSecondary }, done && styles.dim]} numberOfLines={1}>{detail}</Text>
+        ) : null}
+      </View>
+      {entry.kind === 'product' ? (
+        <Text style={[styles.price, { color: theme.text }, done && styles.dim]}>
+          {formatPrice(entry.price)}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md - 2,
+    borderWidth: 1,
+    borderRadius: Radius.md,
+    paddingHorizontal: Compact.pad,
+    paddingVertical: Compact.rowV,
+  },
+  pressed: { opacity: 0.8 },
+  circle: {
+    width: 28,
+    height: 28,
+    borderRadius: 20,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  texts: { flex: 1, gap: 0 },
+  name: { fontSize: FontSize.body + 1, fontWeight: FontWeight.bold },
+  detail: { fontSize: FontSize.label - 1 },
+  price: { fontSize: FontSize.body, fontWeight: FontWeight.bold },
+  struck: { textDecorationLine: 'line-through' },
+  dim: { opacity: 0.55 },
+});

@@ -61,3 +61,14 @@ export function formatWeekRange(start: string): string {
   }
   return `Semana del ${first.getDate()} de ${firstMonth} al ${last.getDate()} de ${lastMonth}`;
 }
+
+const SHORT_MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+/** "23 – 29 nov"; si la semana cruza de mes o de año, "29 dic – 4 ene". */
+export function formatWeekRangeShort(start: string): string {
+  const first = parseDateString(start);
+  const last = parseDateString(addDays(start, 6));
+  const lastText = `${last.getDate()} ${SHORT_MONTHS[last.getMonth()]}`;
+  if (first.getMonth() === last.getMonth()) return `${first.getDate()} – ${lastText}`;
+  return `${first.getDate()} ${SHORT_MONTHS[first.getMonth()]} – ${lastText}`;
+}

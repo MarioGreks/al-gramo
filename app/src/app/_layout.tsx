@@ -1,5 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, useColorScheme } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -51,6 +53,12 @@ function Gate() {
 
 export default function RootLayout() {
   const scheme = useColorScheme();
+  const theme = useTheme();
+  // Fondo de la ventana con el color del tema: si el sistema deja ver algo por detrás
+  // (barras del sistema, al cerrar una hoja), se ve oscuro/crema y no una banda blanca.
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(theme.background).catch(() => {});
+  }, [theme.background]);
   return (
     <SessionProvider>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />

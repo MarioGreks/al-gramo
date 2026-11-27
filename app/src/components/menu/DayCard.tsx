@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/Card';
-import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
+import { Compact, FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { MealSlot } from '@/lib/planner';
 
@@ -20,15 +20,17 @@ type DayCardProps = {
   label: string;
   isToday: boolean;
   meals: Record<MealSlot, MealView | null>;
+  /** Avisos por comida (tiempo relajado, sin receta...). */
+  notices?: Partial<Record<MealSlot, string | null>>;
   onOpen: (mealId: string) => void;
   onChoose: (slot: MealSlot) => void;
 };
 
 /** Tarjeta de un día con su comida y su cena. Hoy va destacado en verde. */
-export function DayCard({ label, isToday, meals, onOpen, onChoose }: DayCardProps) {
+export function DayCard({ label, isToday, meals, notices, onOpen, onChoose }: DayCardProps) {
   const theme = useTheme();
   return (
-    <Card style={isToday ? { borderColor: theme.primary, borderWidth: 3 } : undefined}>
+    <Card style={isToday ? { borderColor: theme.primary, borderWidth: 2 } : undefined}>
       <View style={styles.header}>
         <Text style={[styles.day, { color: isToday ? theme.primary : theme.text }]}>{label}</Text>
         {isToday ? (
@@ -48,6 +50,7 @@ export function DayCard({ label, isToday, meals, onOpen, onChoose }: DayCardProp
               minutes={meal?.minutes ?? null}
               cooked={meal?.cooked ?? false}
               names={meal?.names ?? []}
+              notice={notices?.[slot] ?? null}
               onOpen={() => meal && onOpen(meal.id)}
               onChoose={() => onChoose(slot)}
             />
@@ -60,8 +63,8 @@ export function DayCard({ label, isToday, meals, onOpen, onChoose }: DayCardProp
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  day: { fontSize: FontSize.title - 4, fontWeight: FontWeight.bold },
-  today: { borderRadius: Radius.pill, paddingHorizontal: Spacing.md, paddingVertical: 2 },
+  day: { fontSize: FontSize.bodyLarge + 1, fontWeight: FontWeight.bold },
+  today: { borderRadius: Radius.pill, paddingHorizontal: Spacing.sm + 2, paddingVertical: 1 },
   todayText: { fontSize: FontSize.label, fontWeight: FontWeight.bold },
-  divider: { borderTopWidth: 1, paddingTop: Spacing.md },
+  divider: { borderTopWidth: 1, paddingTop: Compact.gap },
 });

@@ -42,6 +42,8 @@ export type Recipe = {
   title: string;
   category: string | null;
   mealSlots: MealSlot[];
+  /** Minutos de preparación; null o ausente = desconocido (nunca se descarta por tiempo). */
+  prepMinutes?: number | null;
   ingredients: RecipeIngredient[];
 };
 
@@ -75,7 +77,7 @@ export type MenuAssignment = {
   /** null si no hay ninguna receta válida para el hueco. */
   recipeId: string | null;
   attendeeIds: string[];
-  /** Motivo cuando recipeId es null. */
+  /** Motivo cuando recipeId es null, o aviso cuando se relajó el filtro de tiempo para el hueco. */
   reason?: string;
 };
 

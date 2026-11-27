@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { Compact, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type CardProps = {
@@ -22,8 +22,8 @@ export function Card({ children, style }: CardProps) {
 const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-    gap: Spacing.md,
+    borderRadius: Radius.md,
+    padding: Compact.pad,
+    gap: Compact.gap,
   },
 });

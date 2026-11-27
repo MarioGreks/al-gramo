@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
@@ -20,10 +21,11 @@ type ChooseDishModalProps = {
 /** Lista de platos sugeridos para elegir uno. */
 export function ChooseDishModal({ visible, title, recipes, minutesById, onPick, onClose }: ChooseDishModalProps) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={[styles.sheet, { backgroundColor: theme.background }]}>
+    <Modal visible={visible} animationType="slide" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
+        <View style={[styles.sheet, { backgroundColor: theme.background, paddingBottom: 24 + insets.bottom }]}>
           <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
           <ScrollView contentContainerStyle={styles.list}>
             {recipes.length === 0 ? (
@@ -57,7 +59,7 @@ export function ChooseDishModal({ visible, title, recipes, minutesById, onPick, 
           </ScrollView>
           <Button title="Cancelar" variant="secondary" onPress={onClose} />
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

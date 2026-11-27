@@ -88,6 +88,10 @@ describe('mapIngredient', () => {
 });
 
 describe('mapRecipe', () => {
+  it('rellena prepMinutes desde prep_minutes', () => {
+    expect(mapRecipe({ ...recipeRow, prep_minutes: 25 }, []).prepMinutes).toBe(25);
+  });
+
   it('incluye ingredientes con su cantidad por ración y opcional', () => {
     const recipe = mapRecipe(recipeRow, [ri('r1', 'i1', 80), ri('r1', 'i2', 5, true)]);
     expect(recipe).toEqual({
@@ -95,6 +99,7 @@ describe('mapRecipe', () => {
       title: 'Lentejas',
       category: null,
       mealSlots: ['comida'],
+      prepMinutes: null,
       ingredients: [
         { ingredientId: 'i1', amountPerServing: 80, optional: false },
         { ingredientId: 'i2', amountPerServing: 5, optional: true },

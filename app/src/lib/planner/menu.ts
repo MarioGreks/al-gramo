@@ -34,6 +34,34 @@ export const SCORE = {
 
 export const MAX_PER_CATEGORY = 2;
 
+/** Tiempo máximo de preparación en minutos (null o ausente = sin límite). */
+export type PrepFilters = {
+  /** Lunes a viernes. */
+  maxPrepWeekday?: number | null;
+  /** Sábado y domingo. */
+  maxPrepWeekend?: number | null;
+};
+
+export const RELAXED_TIME_REASON = 'No había recetas tan rápidas';
+
+/** Sábado o domingo (fecha 'YYYY-MM-DD'). */
+export function isWeekendDate(date: string): boolean {
+  const day = new Date(date + 'T00:00:00Z').getUTCDay();
+  return day === 0 || day === 6;
+}
+
+/** Máximo de minutos aplicable a una fecha, o null si no hay límite. */
+export function maxPrepFor(date: string, filters?: PrepFilters): number | null {
+  const max = isWeekendDate(date) ? filters?.maxPrepWeekend : filters?.maxPrepWeekday;
+  return max != null && max > 0 ? max : null;
+}
+
+/** True si la receta supera el límite de ese día. Sin tiempo conocido nunca se descarta. */
+export function tooSlow(recipe: Recipe, date: string, filters?: PrepFilters): boolean {
+  const max = maxPrepFor(date, filters);
+  return max !== null && recipe.prepMinutes != null && recipe.prepMinutes > max;
+}
+
 export type MenuContext = {
   recipes: Recipe[];
   ingredients: Ingredient[];
@@ -43,6 +71,8 @@ export type MenuContext = {
   /** Recetas de semanas anteriores (se penalizan). */
   recentRecipeIds: string[];
   substitutes?: SubstituteMap;
+  /** Tiempo máximo de preparación entre semana y en fin de semana. */
+  filters?: PrepFilters;
   /** Semilla del desempate: misma semilla y mismos datos → mismo menú. */
   seed: number | string;
 };
@@ -181,6 +211,8 @@ function rankCandidates(
     rng: () => number;
   },
   exclude?: Set<string>,
+  /** Ignora el filtro de tiempo y ordena de la más rápida a la más lenta (hueco sin recetas rápidas). */
+  relaxTime = false,
 ): { ranked: Scored[]; validCount: number } {
   const slot = slots[index];
   const attendees = slot.attendeeIds
@@ -191,7 +223,9 @@ function rankCandidates(
   const recent = new Set(ctx.recentRecipeIds);
 
   const valid = ctx.recipes.filter((r) => invalidReason(r, slot, attendees, helpers.ingById) === null);
-  const free = valid.filter((r) => !usedIds.has(r.id) && !exclude?.has(r.id));
+  const free = valid.filter(
+    (r) => !usedIds.has(r.id) && !exclude?.has(r.id) && (relaxTime || !tooSlow(r, slot.date, ctx.filters)),
+  );
 
   const categoryCount = new Map<string, number>();
   for (const r of state.chosen.values()) {
@@ -216,7 +250,12 @@ function rankCandidates(
     score += SCORE.W_JITTER * helpers.rng();
     return { recipe, score };
   });
-  ranked.sort((a, b) => b.score - a.score || a.recipe.id.localeCompare(b.recipe.id));
+  ranked.sort(
+    (a, b) =>
+      (relaxTime ? (a.recipe.prepMinutes ?? Infinity) - (b.recipe.prepMinutes ?? Infinity) || 0 : 0) ||
+      b.score - a.score ||
+      a.recipe.id.localeCompare(b.recipe.id),
+  );
   return { ranked, validCount: valid.length };
 }
 
@@ -264,7 +303,15 @@ export function generateWeekMenu(input: GenerateMenuInput): MenuAssignment[] {
 
   const reasons = new Map<number, string>();
   for (const index of order) {
-    const { ranked, validCount } = rankCandidates(index, slots, state, input, { ...base, pantry, rng });
+    const helpers = { ...base, pantry, rng };
+    const first = rankCandidates(index, slots, state, input, helpers);
+    const validCount = first.validCount;
+    let ranked = first.ranked;
+    if (ranked.length === 0 && validCount > 0 && maxPrepFor(slots[index].date, input.filters) !== null) {
+      // Solo el tiempo lo impide: se relaja para este hueco y se elige la más rápida.
+      ranked = rankCandidates(index, slots, state, input, helpers, undefined, true).ranked;
+      if (ranked.length > 0) reasons.set(index, RELAXED_TIME_REASON);
+    }
     if (ranked.length === 0) {
       reasons.set(
         index,
@@ -282,7 +329,13 @@ export function generateWeekMenu(input: GenerateMenuInput): MenuAssignment[] {
   return slots.map((s, i) => {
     const recipe = state.chosen.get(i);
     return recipe
-      ? { date: s.date, slot: s.slot, recipeId: recipe.id, attendeeIds: s.attendeeIds }
+      ? {
+          date: s.date,
+          slot: s.slot,
+          recipeId: recipe.id,
+          attendeeIds: s.attendeeIds,
+          ...(reasons.has(i) ? { reason: reasons.get(i) } : {}),
+        }
       : { date: s.date, slot: s.slot, recipeId: null, attendeeIds: s.attendeeIds, reason: reasons.get(i) };
   });
 }

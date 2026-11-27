@@ -46,6 +46,14 @@ export const Spacing = {
   xxl: 48,
 } as const;
 
+/** Escala compacta para filas y tarjetas densas (más contenido por pantalla). */
+export const Compact = {
+  gap: 6, // separación entre filas o tarjetas
+  pad: 12, // relleno interior de una tarjeta
+  rowV: 6, // relleno vertical de una fila
+  row: 56, // altura de fila de una línea
+} as const;
+
 export const Radius = {
   sm: 8,
   md: 16,

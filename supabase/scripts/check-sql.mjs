@@ -1,7 +1,7 @@
 // Comprobación local del SQL de Al Gramo en un Postgres en memoria (PGlite).
 // Uso: npm run check (desde la carpeta supabase)
 import { PGlite } from '@electric-sql/pglite';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -82,7 +82,10 @@ async function falla(fn) {
 const cuenta = async (sql, params) => Number((await db.query(sql, params)).rows[0].n);
 
 await prepararSupabase();
-await aplicar('migrations/20261127000001_esquema_inicial.sql');
+// Todas las migraciones, en orden de nombre.
+for (const f of readdirSync(join(raiz, 'migrations')).filter((n) => n.endsWith('.sql')).sort()) {
+  await aplicar(`migrations/${f}`);
+}
 await aplicar('seed/01_ingredientes.sql');
 await aplicar('seed/02_recetas.sql');
 
@@ -260,6 +263,93 @@ await comprobar('Usuario anónimo (sin sesión) no puede crear hogar', async () 
   const err = await falla(() => db.query(`select * from create_household('X')`));
   await db.exec('reset role');
   return (err && err.includes('iniciar sesión')) || `error: ${err}`;
+});
+
+// ---------------------------------------------------------------- adjust_pantry
+const ajustar = (uid, hid, items) =>
+  comoUsuario(uid, async () => (await db.query('select * from adjust_pantry($1, $2::jsonb)', [hid, JSON.stringify(items)])).rows);
+const cantidad = (uid, ing) =>
+  comoUsuario(uid, async () => {
+    const r = await db.query('select amount from pantry_items where household_id = $1 and ingredient_id = $2', [hogar.id, ing]);
+    return r.rows.length ? Number(r.rows[0].amount) : null;
+  });
+const ingredientes = (await db.query('select id from ingredients order by id limit 2')).rows.map((x) => x.id);
+
+await comprobar('adjust_pantry suma y crea la fila', async () => {
+  await ajustar(USUARIO_A, hogar.id, [{ ingredient_id: ingredientes[0], delta: 300, unit: 'g' }]);
+  await ajustar(USUARIO_B, hogar.id, [{ ingredient_id: ingredientes[0], delta: 200, unit: 'g' }]);
+  const n = await cantidad(USUARIO_A, ingredientes[0]);
+  return n === 500 || `cantidad ${n}`;
+});
+await comprobar('adjust_pantry resta sin bajar de 0', async () => {
+  await ajustar(USUARIO_A, hogar.id, [{ ingredient_id: ingredientes[0], delta: -200, unit: 'g' }]);
+  const a = await cantidad(USUARIO_A, ingredientes[0]);
+  await ajustar(USUARIO_A, hogar.id, [{ ingredient_id: ingredientes[0], delta: -9999, unit: 'g' }]);
+  const b = await cantidad(USUARIO_A, ingredientes[0]);
+  return (a === 300 && b === 0) || `a=${a} b=${b}`;
+});
+await comprobar('adjust_pantry con delta negativo y sin fila no deja cantidades negativas', async () => {
+  await ajustar(USUARIO_A, hogar.id, [{ ingredient_id: ingredientes[1], delta: -50, unit: 'g' }]);
+  const n = await cantidad(USUARIO_A, ingredientes[1]);
+  return n === 0 || `cantidad ${n}`;
+});
+await comprobar('adjust_pantry suma varias líneas del mismo ingrediente en una llamada', async () => {
+  await ajustar(USUARIO_A, hogar.id, [
+    { ingredient_id: ingredientes[1], delta: 100, unit: 'g' },
+    { ingredient_id: ingredientes[1], delta: 50, unit: 'g' },
+  ]);
+  const n = await cantidad(USUARIO_A, ingredientes[1]);
+  return n === 150 || `cantidad ${n}`;
+});
+await comprobar('Un usuario ajeno no puede ajustar la despensa de otro hogar', async () => {
+  const ajeno = '33333333-3333-4333-8333-333333333333';
+  const err = await falla(() => ajustar(ajeno, hogar.id, [{ ingredient_id: ingredientes[0], delta: 999, unit: 'g' }]));
+  const n = await cantidad(USUARIO_A, ingredientes[0]);
+  return (err !== null && n === 0) || `err=${err} cantidad=${n}`;
+});
+
+// ---------------------------------------------------------------- menu_prefs
+const prefsDe = (uid) =>
+  comoUsuario(uid, async () => (await db.query('select menu_prefs from households where id = $1', [hogar.id])).rows[0]?.menu_prefs);
+const PREFS = { maxPrepWeekday: 40, maxPrepWeekend: null, weeklyBudget: 60 };
+
+await comprobar('menu_prefs vale {} por defecto', async () => {
+  const p = await prefsDe(USUARIO_A);
+  return JSON.stringify(p) === '{}' || `valor ${JSON.stringify(p)}`;
+});
+await comprobar('A (admin) actualiza menu_prefs directamente', async () => {
+  await comoUsuario(USUARIO_A, () =>
+    db.query('update households set menu_prefs = $2::jsonb where id = $1', [hogar.id, JSON.stringify(PREFS)]));
+  const p = await prefsDe(USUARIO_A);
+  return p.weeklyBudget === 60 || `valor ${JSON.stringify(p)}`;
+});
+await comprobar('B (miembro) no actualiza menu_prefs con update directo (solo admin)', async () => {
+  await comoUsuario(USUARIO_B, () =>
+    db.query(`update households set menu_prefs = '{"weeklyBudget": 1}'::jsonb where id = $1`, [hogar.id]));
+  const p = await prefsDe(USUARIO_A);
+  return p.weeklyBudget === 60 || `cambió a ${JSON.stringify(p)}`;
+});
+await comprobar('B (miembro) guarda menu_prefs con set_menu_prefs', async () => {
+  await comoUsuario(USUARIO_B, () =>
+    db.query('select * from set_menu_prefs($1, $2::jsonb)', [hogar.id, JSON.stringify({ maxPrepWeekday: 30, maxPrepWeekend: 90, weeklyBudget: null })]));
+  const p = await prefsDe(USUARIO_A);
+  return (p.maxPrepWeekday === 30 && p.maxPrepWeekend === 90 && p.weeklyBudget === null) || `valor ${JSON.stringify(p)}`;
+});
+await comprobar('set_menu_prefs rechaza valores inválidos y no deja cambiar otras columnas', async () => {
+  const err = await comoUsuario(USUARIO_B, () =>
+    falla(() => db.query('select * from set_menu_prefs($1, $2::jsonb)', [hogar.id, JSON.stringify({ weeklyBudget: -5 })])));
+  const nombre = await comoUsuario(USUARIO_A, async () => (await db.query('select name from households where id = $1', [hogar.id])).rows[0].name);
+  return (err !== null && nombre === 'Hogar de prueba') || `err=${err} nombre=${nombre}`;
+});
+await comprobar('Un usuario ajeno no puede cambiar ni ver menu_prefs de otro hogar', async () => {
+  const ajeno = '33333333-3333-4333-8333-333333333333';
+  const err = await comoUsuario(ajeno, () =>
+    falla(() => db.query('select * from set_menu_prefs($1, $2::jsonb)', [hogar.id, JSON.stringify({ weeklyBudget: 1 })])));
+  const ve = await comoUsuario(ajeno, async () => (await db.query('select menu_prefs from households')).rows.length);
+  await comoUsuario(ajeno, () =>
+    db.query(`update households set menu_prefs = '{"weeklyBudget": 1}'::jsonb where id = $1`, [hogar.id]));
+  const p = await prefsDe(USUARIO_A);
+  return (err !== null && ve === 0 && p.maxPrepWeekday === 30) || `err=${err} ve=${ve} p=${JSON.stringify(p)}`;
 });
 
 // ---------------------------------------------------------------- resumen

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { FontSize, FontWeight } from '@/constants/theme';
+import { FontWeight } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { initials } from './categories';
@@ -33,13 +33,13 @@ export function Avatars({ names }: AvatarsProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   circle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 2,
-    marginRight: -6,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1,
+    marginRight: -4,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: { fontSize: FontSize.label - 3, fontWeight: FontWeight.bold },
+  text: { fontSize: 12, fontWeight: FontWeight.bold },
 });

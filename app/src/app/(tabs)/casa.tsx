@@ -2,14 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import QRCode from 'react-native-qrcode-svg';
 
 import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
+import { InviteModal } from '@/components/casa/InviteModal';
 import { usePucheritoSettings } from '@/components/pucherito/usePucheritoSettings';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
-import { FontSize, FontWeight, Spacing, TouchTarget } from '@/constants/theme';
+import { Compact, FontSize, FontWeight, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { portionLabel } from '@/lib/allergens';
 import type { Person } from '@/lib/database.types';
@@ -23,6 +22,7 @@ export default function Casa() {
   const [people, setPeople] = useState<Person[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [inviting, setInviting] = useState(false);
 
   const loadPeople = useCallback(async () => {
     if (!household) return;
@@ -78,22 +78,6 @@ export default function Casa() {
         <ScreenTitle>Casa</ScreenTitle>
         <Text style={[styles.householdName, { color: theme.text }]}>{household.name}</Text>
 
-        <Card style={styles.inviteCard}>
-          <Text style={[styles.cardTitle, { color: theme.text }]}>Invitar a alguien</Text>
-          <Text style={[styles.hint, { color: theme.textSecondary }]}>
-            Que escanee este QR desde su móvil, o que escriba el código.
-          </Text>
-          <View style={styles.qrBox}>
-            <QRCode value={`algramo://unirse?codigo=${household.invite_code}`} size={200} />
-          </View>
-          <Text selectable style={[styles.code, { color: theme.primary }]}>
-            {household.invite_code}
-          </Text>
-          {isAdmin ? (
-            <Button title="Cambiar código" variant="secondary" onPress={changeCode} loading={busy} />
-          ) : null}
-        </Card>
-
         <Text style={[styles.cardTitle, { color: theme.text }]}>Personas del hogar</Text>
         {loadError ? (
           <Text style={[styles.hint, { color: theme.accent }]}>
@@ -113,7 +97,7 @@ export default function Casa() {
             onPress={() => router.push(`/persona/${p.id}` as Href)}
             style={[styles.person, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={[styles.avatar, { backgroundColor: theme.primarySoft }]}>
-              <Ionicons name="person" size={28} color={theme.primary} />
+              <Ionicons name="person" size={24} color={theme.primary} />
             </View>
             <View style={styles.personText}>
               <Text style={[styles.personName, { color: theme.text }]}>{p.name}</Text>
@@ -126,6 +110,7 @@ export default function Casa() {
           </Pressable>
         ))}
         <Button title="Añadir persona" onPress={() => router.push('/persona/nueva' as Href)} />
+        <Button title="Invitar a alguien" variant="secondary" onPress={() => setInviting(true)} />
 
         <View style={[styles.beepRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Text style={[styles.beepLabel, { color: theme.text }]}>Bip de Pucherito al hablar</Text>
@@ -137,44 +122,51 @@ export default function Casa() {
           />
         </View>
       </ScrollView>
+      <InviteModal
+        visible={inviting}
+        code={household.invite_code}
+        isAdmin={isAdmin}
+        busy={busy}
+        onChangeCode={changeCode}
+        onClose={() => setInviting(false)}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: Spacing.md, paddingBottom: Spacing.xl },
-  householdName: { fontSize: FontSize.title, fontWeight: FontWeight.semibold },
-  inviteCard: { alignItems: 'center' },
-  cardTitle: { fontSize: FontSize.title - 4, fontWeight: FontWeight.bold },
-  hint: { fontSize: FontSize.body, lineHeight: 26 },
-  qrBox: { backgroundColor: '#FFFFFF', padding: Spacing.md, borderRadius: Spacing.md },
-  code: { fontSize: 44, fontWeight: FontWeight.bold, letterSpacing: 8 },
+  content: { gap: Compact.gap + 2, paddingBottom: Spacing.xl },
+  householdName: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.semibold },
+  cardTitle: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },
+  hint: { fontSize: FontSize.label, lineHeight: 22 },
   person: {
-    minHeight: TouchTarget + 16,
+    minHeight: Compact.row,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     borderWidth: 1,
     borderRadius: Spacing.md,
-    padding: Spacing.md,
+    paddingHorizontal: Compact.pad + 2,
+    paddingVertical: Compact.rowV,
   },
   avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
   personText: { flex: 1 },
   beepRow: {
-    minHeight: TouchTarget + 16,
+    minHeight: Compact.row,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.md,
     borderWidth: 1,
     borderRadius: Spacing.md,
-    padding: Spacing.md,
+    paddingHorizontal: Compact.pad + 2,
+    paddingVertical: Compact.rowV,
   },
   beepLabel: { flex: 1, fontSize: FontSize.bodyLarge, fontWeight: FontWeight.semibold },
   personName: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },

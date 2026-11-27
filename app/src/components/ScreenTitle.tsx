@@ -10,5 +10,5 @@ export function ScreenTitle({ children }: { children: string }) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: FontSize.display, fontWeight: FontWeight.bold },
+  title: { fontSize: FontSize.title + 2, fontWeight: FontWeight.bold },
 });

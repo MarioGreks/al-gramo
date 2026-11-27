@@ -11,8 +11,18 @@ import {
   type RecipeDetail,
 } from '@/lib/data';
 import { bumpRegenCount, loadPlanContext, weekSlots, type PlanContext } from '@/lib/menuPlan';
-import type { MealSlot, MealSlotPlan, MenuAssignment, Recipe } from '@/lib/planner';
-import { generateWeekMenu, suggestAlternatives } from '@/lib/planner';
+import type { MenuPrefs } from '@/lib/menuPrefs';
+import {
+  buildShoppingList,
+  fitBudget,
+  generateWeekMenu,
+  suggestAlternatives,
+  type MealSlot,
+  type MealSlotPlan,
+  type MenuAssignment,
+  type PrepFilters,
+  type Recipe,
+} from '@/lib/planner';
 
 export type WeekData = {
   week: string;
@@ -23,10 +33,28 @@ export type WeekData = {
   details: Map<string, RecipeDetail>;
 };
 
-/** Carga y acciones del menú de una semana (generar, sugerir y añadir platos). */
-export function useWeekMenu(householdId: string, week: string) {
+/** Resultado de generar: importe estimado de la compra y si cumple el presupuesto. */
+export type GenerateOutcome = {
+  /** Total estimado de la lista de la compra (0 si no hay precios). */
+  total: number;
+  /** Presupuesto aplicado, o null si no había. */
+  budget: number | null;
+  withinBudget: boolean;
+};
+
+/** Filtros de tiempo de unas preferencias. */
+export function prepFilters(prefs: MenuPrefs): PrepFilters {
+  return { maxPrepWeekday: prefs.maxPrepWeekday, maxPrepWeekend: prefs.maxPrepWeekend };
+}
+
+/**
+ * Carga y acciones del menú de una semana (generar, sugerir y añadir platos).
+ * `filters` son los filtros de tiempo efectivos, que usan las sugerencias de plato.
+ */
+export function useWeekMenu(householdId: string, week: string, filters?: PrepFilters) {
   const [data, setData] = useState<WeekData | null>(null);
   const [errorWeek, setErrorWeek] = useState<string | null>(null);
+  const [notices, setNotices] = useState<{ week: string; byMeal: Map<string, string> } | null>(null);
   const seq = useRef(0);
 
   const current = data && data.week === week ? data : null;
@@ -50,19 +78,34 @@ export function useWeekMenu(householdId: string, week: string) {
     }
   }, [householdId, week]);
 
-  /** Genera de nuevo los 14 huecos (lo cocinado se conserva). */
-  const generate = useCallback(async () => {
-    if (!current) return;
-    const count = await bumpRegenCount(householdId, week);
-    const slots = weekSlots(week, current.ctx.people);
-    const assignments = generateWeekMenu({
-      ...current.ctx,
-      slots,
-      seed: `${householdId}:${week}:${count}`,
-    });
-    const meals = await saveGeneratedMenu(current.menuId, assignments);
-    setData({ ...current, meals });
-  }, [current, householdId, week]);
+  /**
+   * Genera de nuevo los 14 huecos (lo cocinado se conserva) con los filtros dados.
+   * Con presupuesto, sustituye platos hasta cumplirlo o hasta no poder bajar más.
+   */
+  const generate = useCallback(
+    async (prefs: MenuPrefs): Promise<GenerateOutcome | null> => {
+      if (!current) return null;
+      const count = await bumpRegenCount(householdId, week);
+      const slots = weekSlots(week, current.ctx.people);
+      const seed = `${householdId}:${week}:${count}`;
+      const ctx = { ...current.ctx, filters: prepFilters(prefs) };
+      let assignments = generateWeekMenu({ ...ctx, slots, seed });
+      let total = buildShoppingList({ ...ctx, assignments }).total;
+      let withinBudget = true;
+      if (prefs.weeklyBudget !== null) {
+        const fit = fitBudget({ ...ctx, seed, assignments, budget: prefs.weeklyBudget });
+        assignments = fit.assignments;
+        total = fit.total;
+        withinBudget = fit.withinBudget;
+      }
+      const meals = await saveGeneratedMenu(current.menuId, assignments);
+      const byMeal = new Map(assignments.flatMap((a) => (a.reason ? [[`${a.date}|${a.slot}`, a.reason] as const] : [])));
+      setNotices({ week, byMeal });
+      setData({ ...current, meals });
+      return { total, budget: prefs.weeklyBudget, withinBudget };
+    },
+    [current, householdId, week],
+  );
 
   /** Slots y asignaciones actuales (los huecos vacíos cuentan con todos los comensales). */
   const plan = useCallback(
@@ -88,11 +131,11 @@ export function useWeekMenu(householdId: string, week: string) {
       const index = slots.findIndex((s) => s.date === date && s.slot === slot);
       return suggestAlternatives(
         index,
-        { ...current.ctx, slots, assignments, seed: `${householdId}:${week}:${date}:${slot}` },
+        { ...current.ctx, filters, slots, assignments, seed: `${householdId}:${week}:${date}:${slot}` },
         5,
       );
     },
-    [current, householdId, plan, week],
+    [current, filters, householdId, plan, week],
   );
 
   /** Pone un plato en un hueco vacío y recarga. */
@@ -105,5 +148,8 @@ export function useWeekMenu(householdId: string, week: string) {
     [current, load],
   );
 
-  return { data: current, error: errorWeek === week, load, generate, suggest, fill };
+  /** Avisos de la última generación (p. ej. tiempo relajado), por 'fecha|comida'. */
+  const mealNotices = notices && notices.week === week ? notices.byMeal : null;
+
+  return { data: current, error: errorWeek === week, mealNotices, load, generate, suggest, fill };
 }

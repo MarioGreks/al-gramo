@@ -4,7 +4,7 @@ import { applyCooking } from '@/lib/planner';
 
 import { addDays } from './dates';
 import { loadCatalog } from './catalog';
-import { pantryItemToRow } from './mappers';
+import { adjustPantry } from './pantry';
 import { supermarketIdBySlug } from './household';
 
 export type MenuMealInfo = {
@@ -154,7 +154,7 @@ export async function replaceMeal(menuMealId: string, recipeId: string): Promise
 
 /**
  * Marca la comida como cocinada: descuenta los ingredientes de la despensa (solo los que
- * cambian), la guarda y pone cooked_at. Devuelve la despensa nueva.
+ * cambian) con un ajuste atómico en el servidor y pone cooked_at. Devuelve la despensa nueva.
  */
 export async function markCooked(
   householdId: string,
@@ -168,16 +168,11 @@ export async function markCooked(
   if (changes.length > 0) {
     const { ingredients } = await loadCatalog();
     const unitById = new Map(ingredients.map((i) => [i.id, i.unit]));
-    const now = new Date();
-    const rows = changes.flatMap((c) => {
-      const item = next.find((p) => p.ingredientId === c.ingredientId);
+    const deltas = changes.flatMap((c) => {
       const unit = unitById.get(c.ingredientId);
-      return item && unit ? [pantryItemToRow(householdId, item, unit, now)] : [];
+      return unit ? [{ ingredientId: c.ingredientId, delta: c.delta, unit }] : [];
     });
-    if (rows.length > 0) {
-      const { error } = await supabase.from('pantry_items').upsert(rows, { onConflict: 'household_id,ingredient_id' });
-      fail(error);
-    }
+    await adjustPantry(householdId, deltas);
   }
   const { error } = await supabase
     .from('menu_meals')

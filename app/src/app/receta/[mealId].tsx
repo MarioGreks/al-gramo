@@ -200,16 +200,17 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
         ) : null}
 
         <Text style={[styles.section, { color: theme.text }]}>¿Quién come?</Text>
-        <View style={styles.chips}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {ctx.people.map((p) => (
             <Chip
+              compact
               key={p.id}
               label={names.get(p.id) ?? 'Persona'}
               selected={attendees.includes(p.id)}
               onPress={() => void toggle(p.id)}
             />
           ))}
-        </View>
+        </ScrollView>
 
         <Text style={[styles.section, { color: theme.text }]}>Ingredientes</Text>
         <IngredientList lines={lines} />
@@ -272,7 +273,7 @@ const styles = StyleSheet.create({
   },
   stampText: { fontSize: FontSize.body, fontWeight: FontWeight.bold },
   body: { fontSize: FontSize.bodyLarge, lineHeight: 30 },
-  section: { fontSize: FontSize.title, fontWeight: FontWeight.bold, marginTop: Spacing.md },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  section: { fontSize: FontSize.title - 4, fontWeight: FontWeight.bold, marginTop: Spacing.sm },
+  chips: { flexDirection: 'row', gap: Spacing.sm, paddingRight: Spacing.md },
   actions: { gap: Spacing.md, marginTop: Spacing.lg },
 });

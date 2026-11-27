@@ -10,7 +10,7 @@ export const vacioLista =
   'Aquí aparecerá la lista de la compra, calculada al gramo con tu menú. Todavía no hay nada.';
 
 export const vacioNevera =
-  'Tu nevera está vacía por ahora. Aquí verás lo que tienes y lo que caduca pronto.';
+  'Tu nevera está vacía por ahora. Se llena sola cuando tachas la lista de la compra, o puedes añadir algo a mano.';
 
 export const sinPersonas =
   '¿Quién se sienta a la mesa? Cuéntame quién come en casa y ajusto las raciones.';
@@ -33,6 +33,11 @@ export function menuListo(importe?: number | null): string {
     return `¡Menú listo! La compra sale por unos ${Math.round(importe)} euros.`;
   }
   return '¡Menú listo! Ya tenéis comida y cena para toda la semana.';
+}
+
+/** Aviso cuando ni sustituyendo platos se llega al presupuesto. */
+export function presupuestoSuperado(presupuesto: number, importe: number): string {
+  return `No he podido bajar de ${Math.round(presupuesto)} €: el menú sale por unos ${Math.round(importe)} €.`;
 }
 
 export const consejos = [
@@ -101,4 +106,34 @@ export function consejoDelDia(fecha: Date | string, platosDeManana: PlatoMenu[] 
 /** Elige un elemento de la lista según una semilla numérica (estable). */
 export function elegir<T>(lista: T[], semilla: number): T {
   return lista[Math.abs(Math.floor(semilla)) % lista.length];
+}
+
+/** Aviso al hacer la lista de la compra, con el importe aproximado si se conoce. */
+export function listaHecha(importe?: number | null): string {
+  if (importe != null && Number.isFinite(importe) && importe > 0) {
+    return `¡Lista hecha! La compra os saldrá por unos ${Math.round(importe)} euros.`;
+  }
+  return '¡Lista hecha! Ya tenéis la compra de la semana.';
+}
+
+/** Celebración al tachar lo último de la lista. */
+export function compraTerminada(total?: number | null): string {
+  if (total != null && Number.isFinite(total) && total > 0) {
+    return `¡Compra terminada! Hoy os ha salido por unos ${Math.round(total)} euros. ¡A guardarlo todo!`;
+  }
+  return '¡Compra terminada! Todo en el carro. ¡A guardarlo todo!';
+}
+
+/** Consejo al abrir la nevera con cosas que llevan días: nombra hasta 3 ingredientes. */
+export function ojoNevera(nombres: string[]): string {
+  const lista = [...new Set(nombres.map((n) => n.trim().toLowerCase()).filter(Boolean))];
+  if (lista.length === 0) return '';
+  if (lista.length === 1) return `Ojo, lleva días en la nevera: ${lista[0]}. Conviene gastarlo pronto.`;
+  const vistos = lista.slice(0, 3);
+  const resto = lista.length - vistos.length;
+  const texto =
+    resto > 0
+      ? `${vistos.join(', ')} y ${resto === 1 ? 'otro más' : `otros ${resto} más`}`
+      : `${vistos.slice(0, -1).join(', ')} y ${vistos[vistos.length - 1]}`;
+  return `Ojo, llevan días en la nevera: ${texto}. Conviene gastarlos pronto.`;
 }

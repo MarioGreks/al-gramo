@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { consejoDelDia, consejos, elegir, menuListo } from './frases';
+import { compraTerminada, consejoDelDia, consejos, elegir, listaHecha, menuListo, ojoNevera, presupuestoSuperado } from './frases';
 
 describe('consejoDelDia', () => {
   it('hay al menos 20 consejos distintos', () => {
@@ -41,8 +41,41 @@ describe('otras frases', () => {
     expect(menuListo(0)).not.toContain('euros');
   });
 
+  it('presupuestoSuperado dice el presupuesto y el importe real', () => {
+    const f = presupuestoSuperado(60, 71.4);
+    expect(f).toContain('60 €');
+    expect(f).toContain('71 €');
+  });
+
   it('elegir es estable y no se sale de la lista', () => {
     expect(elegir(['a', 'b', 'c'], 4)).toBe('b');
     expect(elegir(['a', 'b', 'c'], -1)).toBe('b');
+  });
+});
+
+describe('frases de la compra', () => {
+  it('mencionan el importe solo si se conoce', () => {
+    expect(listaHecha(38.4)).toContain('38 euros');
+    expect(listaHecha()).not.toContain('euros');
+    expect(compraTerminada(41.6)).toContain('42 euros');
+    expect(compraTerminada(0)).not.toContain('euros');
+  });
+});
+
+describe('ojoNevera', () => {
+  it('sin nada que avisar no dice nada', () => {
+    expect(ojoNevera([])).toBe('');
+  });
+
+  it('avisa de una sola cosa', () => {
+    const frase = ojoNevera(['Espinacas']);
+    expect(frase).toContain('espinacas');
+    expect(frase).toContain('pronto');
+  });
+
+  it('nombra varias y resume las que sobran', () => {
+    expect(ojoNevera(['Espinacas', 'Tomate'])).toContain('espinacas y tomate');
+    expect(ojoNevera(['a', 'b', 'c', 'd', 'e'])).toContain('a, b, c y otros 2 más');
+    expect(ojoNevera(['a', 'b', 'c', 'd'])).toContain('y otro más');
   });
 });
