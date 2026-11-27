@@ -1,0 +1,77 @@
+import { supabase } from '@/lib/supabase';
+
+import { fetchAll } from './fetchAll';
+
+/** Datos de una receta que el catálogo del planificador no incluye. */
+export type RecipeDetail = {
+  description: string | null;
+  steps: string[];
+  prepMinutes: number | null;
+  photoUrl: string | null;
+};
+
+let cache: Map<string, RecipeDetail> | null = null;
+
+/** Descripción, pasos, minutos y foto de todas las recetas visibles (cacheado en memoria). */
+export async function loadRecipeDetails(): Promise<Map<string, RecipeDetail>> {
+  if (cache) return cache;
+  const rows = await fetchAll((from, to) =>
+    supabase
+      .from('recipes')
+      .select('id, description, steps, prep_minutes, photo_url')
+      .order('id')
+      .range(from, to),
+  );
+  cache = new Map(
+    rows.map((r) => [
+      r.id,
+      {
+        description: r.description ?? null,
+        steps: r.steps ?? [],
+        prepMinutes: r.prep_minutes ?? null,
+        photoUrl: r.photo_url ?? null,
+      },
+    ]),
+  );
+  return cache;
+}
+
+/** Id del menú al que pertenece una comida, o null si no existe. */
+export async function menuIdOfMeal(menuMealId: string): Promise<string | null> {
+  const { data, error } = await supabase.from('menu_meals').select('menu_id').eq('id', menuMealId).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.menu_id ?? null;
+}
+
+/** Nombres de las personas activas del hogar (id → nombre), para mostrar iniciales. */
+export async function loadPersonNames(householdId: string): Promise<Map<string, string>> {
+  const { data, error } = await supabase
+    .from('people')
+    .select('id, name')
+    .eq('household_id', householdId)
+    .eq('is_active', true);
+  if (error) throw new Error(error.message);
+  return new Map((data ?? []).map((p) => [p.id, p.name]));
+}
+
+/** Añade un plato a un hueco vacío del menú, con sus comensales. Devuelve el id de la comida. */
+export async function addMeal(
+  menuId: string,
+  date: string,
+  slot: 'comida' | 'cena',
+  recipeId: string,
+  attendeeIds: string[],
+): Promise<string> {
+  const { data, error } = await supabase
+    .from('menu_meals')
+    .insert({ menu_id: menuId, date, slot, recipe_id: recipeId })
+    .select('id')
+    .single();
+  if (error) throw new Error(error.message);
+  const rows = [...new Set(attendeeIds)].map((personId) => ({ menu_meal_id: data.id, person_id: personId }));
+  if (rows.length > 0) {
+    const att = await supabase.from('meal_attendance').insert(rows);
+    if (att.error) throw new Error(att.error.message);
+  }
+  return data.id;
+}

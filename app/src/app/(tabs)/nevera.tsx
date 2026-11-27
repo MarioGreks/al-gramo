@@ -1,16 +1,13 @@
-import { EmptyState } from '@/components/EmptyState';
+import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
+import { vacioNevera } from '@/lib/pucherito/frases';
 
 export default function NeveraScreen() {
   return (
     <Screen>
       <ScreenTitle>Nevera</ScreenTitle>
-      <EmptyState
-        icon="snow-outline"
-        title="La nevera está vacía"
-        text="Aquí verás lo que tienes en casa y lo que caduca pronto, para no tirar comida."
-      />
+      <PucheritoEmpty text={vacioNevera} />
     </Screen>
   );
 }

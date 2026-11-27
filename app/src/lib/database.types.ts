@@ -44,9 +44,102 @@ export type Ingredient = {
   name: string;
   category: string;
   aisle: string;
-  unit: string;
+  unit: AmountUnit;
   grams_per_unit: number | null;
   allergens: string[];
+};
+
+export type AmountUnit = 'g' | 'ml' | 'ud';
+export type MealSlotName = 'comida' | 'cena';
+
+export type Supermarket = { id: string; created_at: string; slug: string; name: string };
+
+export type Product = {
+  id: string;
+  created_at: string;
+  supermarket_id: string;
+  external_id: string;
+  name: string;
+  brand: string | null;
+  package_amount: number | null;
+  package_unit: AmountUnit | null;
+  price: number | null;
+  unit_price: number | null;
+  ingredient_id: string | null;
+  category_path: string | null;
+  image_url: string | null;
+  is_active: boolean;
+  updated_at: string;
+};
+
+export type Recipe = {
+  id: string;
+  created_at: string;
+  title: string;
+  description: string | null;
+  steps: string[];
+  base_servings: number;
+  prep_minutes: number | null;
+  meal_slots: MealSlotName[];
+  category: string | null;
+  tags: string[];
+  photo_url: string | null;
+  photo_credit: string | null;
+  source: 'base' | 'ia' | 'hogar';
+  household_id: string | null;
+};
+
+export type RecipeIngredient = {
+  recipe_id: string;
+  ingredient_id: string;
+  grams_per_serving: number;
+  optional: boolean;
+};
+
+export type Menu = {
+  id: string;
+  created_at: string;
+  household_id: string;
+  week_start: string;
+  supermarket_id: string | null;
+};
+
+export type MenuMeal = {
+  id: string;
+  created_at: string;
+  menu_id: string;
+  date: string;
+  slot: MealSlotName;
+  recipe_id: string;
+  cooked_at: string | null;
+};
+
+export type MenuMealInsert = {
+  menu_id: string;
+  date: string;
+  slot: MealSlotName;
+  recipe_id: string;
+  cooked_at?: string | null;
+};
+
+export type MealAttendance = { menu_meal_id: string; person_id: string };
+
+export type PantryItem = {
+  id: string;
+  created_at: string;
+  household_id: string;
+  ingredient_id: string;
+  amount: number;
+  unit: AmountUnit;
+  updated_at: string;
+};
+
+export type PantryItemInsert = {
+  household_id: string;
+  ingredient_id: string;
+  amount: number;
+  unit?: AmountUnit;
+  updated_at?: string;
 };
 
 export type Database = {
@@ -74,6 +167,34 @@ export type Database = {
         Row: Ingredient;
         Insert: never;
         Update: never;
+        Relationships: [];
+      };
+      supermarkets: { Row: Supermarket; Insert: never; Update: never; Relationships: [] };
+      products: { Row: Product; Insert: never; Update: never; Relationships: [] };
+      recipes: { Row: Recipe; Insert: never; Update: never; Relationships: [] };
+      recipe_ingredients: { Row: RecipeIngredient; Insert: never; Update: never; Relationships: [] };
+      menus: {
+        Row: Menu;
+        Insert: { household_id: string; week_start: string; supermarket_id?: string | null };
+        Update: { supermarket_id?: string | null };
+        Relationships: [];
+      };
+      menu_meals: {
+        Row: MenuMeal;
+        Insert: MenuMealInsert;
+        Update: Partial<MenuMealInsert>;
+        Relationships: [];
+      };
+      meal_attendance: {
+        Row: MealAttendance;
+        Insert: MealAttendance;
+        Update: Partial<MealAttendance>;
+        Relationships: [];
+      };
+      pantry_items: {
+        Row: PantryItem;
+        Insert: PantryItemInsert;
+        Update: Partial<PantryItemInsert>;
         Relationships: [];
       };
     };

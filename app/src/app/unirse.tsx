@@ -25,8 +25,11 @@ export default function Unirse() {
   const { household, refreshHousehold } = useSession();
   const params = useLocalSearchParams<{ codigo?: string }>();
   const [permission, requestPermission] = useCameraPermissions();
-  const [manual, setManual] = useState(false);
-  const [code, setCode] = useState('');
+  // Enlace profundo: algramo://unirse?codigo=XXXXXX
+  const linkCode = typeof params.codigo === 'string' ? params.codigo : undefined;
+  const linkCodeClean = linkCode ? extractCode(linkCode) : null;
+  const [manual, setManual] = useState(!!linkCodeClean);
+  const [code, setCode] = useState(linkCodeClean ?? '');
   const [busy, setBusy] = useState(false);
   const scanning = useRef(false);
 
@@ -52,19 +55,14 @@ export default function Unirse() {
     }
   }
 
-  // Enlace profundo: algramo://unirse?codigo=XXXXXX
-  const linkCode = typeof params.codigo === 'string' ? params.codigo : undefined;
+  // Si llega por enlace, se une directamente (el código ya está en el estado inicial).
   useEffect(() => {
-    if (linkCode) {
-      const c = extractCode(linkCode);
-      if (c) {
-        setCode(c);
-        setManual(true);
-        void join(c);
-      }
-    }
+    if (!linkCodeClean) return;
+    // Se aplaza un instante para no cambiar el estado de forma síncrona dentro del efecto.
+    const timer = setTimeout(() => void join(linkCodeClean), 0);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [linkCode]);
+  }, [linkCodeClean]);
 
   // Ya pertenece a un hogar (p. ej. justo después de unirse): a las pestañas.
   if (household) return <Redirect href={'/' as Href} />;

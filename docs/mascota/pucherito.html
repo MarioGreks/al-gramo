@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pucherito · prototipo de mascota de Al Gramo</title>
+<style>
+  :root { --crema:#FBF6EC; --texto:#2B2A26; --sec:#6B665A; --verde:#3F7D3A; --terracota:#C8623C; --borde:#E7DCC6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--crema); color:var(--texto); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: var(--sec); margin: 0 0 20px; font-size: 16px; }
+  .stage { background:#fff; border:1px solid var(--borde); border-radius: 24px; padding: 24px 16px 8px; display:flex; flex-direction:column; align-items:center; min-height: 520px; position: relative; overflow: hidden; }
+  .bubble { position: relative; max-width: 440px; min-height: 64px; background: var(--crema); border: 2px solid #5A2A1A; border-radius: 22px; padding: 14px 20px; font-size: 20px; line-height: 1.45; opacity: 0; transform: translateY(8px) scale(.96); transition: opacity .2s, transform .2s; }
+  .bubble.show { opacity: 1; transform: none; }
+  .bubble::after { content:""; position:absolute; left: 50%; bottom: -14px; width: 22px; height: 22px; background: var(--crema); border-right: 2px solid #5A2A1A; border-bottom: 2px solid #5A2A1A; transform: translateX(-50%) rotate(45deg); }
+  svg#pucherito { width: 300px; max-width: 80vw; height: auto; margin-top: 6px; overflow: visible; }
+  .controls { margin-top: 20px; display: grid; gap: 14px; }
+  .row { display:flex; flex-wrap: wrap; gap: 8px; align-items:center; }
+  .row strong { width: 100%; font-size: 15px; color: var(--sec); font-weight: 600; }
+  button { font: inherit; font-size: 16px; border: 1px solid var(--borde); background: #fff; color: var(--texto); border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+  button:hover { border-color: var(--verde); }
+  button.on { background: #DDEBD6; border-color: var(--verde); }
+
+  /* Animaciones base */
+  #body { transform-box: view-box; transform-origin: 120px 262px; animation: breathe 3.2s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.012,1.025); } }
+  .eye { transform-box: fill-box; transform-origin: center; transition: transform .08s; }
+  .blink .eye { transform: scaleY(.08); }
+  .steam path { animation: steam 2.6s ease-in infinite; opacity: 0; }
+  .steam path:nth-child(2) { animation-delay: .9s; }
+  .steam path:nth-child(3) { animation-delay: 1.7s; }
+  @keyframes steam { 0% { opacity:0; transform: translateY(6px); } 25% { opacity:.75; } 100% { opacity:0; transform: translateY(-26px); } }
+  .brow { transform-box: fill-box; transform-origin: center; transition: transform .25s; }
+  .pupils { transition: transform .25s; }
+  #lid, #hat { transform-box: view-box; transition: transform .2s; }
+  #lid { transform-origin: 120px 128px; }
+  #hat { transform-origin: 120px 100px; }
+  #sweat, #think, #confetti { opacity: 0; transition: opacity .2s; }
+
+  /* Contento: salta y la tapa bota */
+  .happy #rig { animation: jump .7s cubic-bezier(.3,.7,.4,1) 2; transform-box: view-box; transform-origin: 120px 262px; }
+  .happy #lid { animation: lidbounce .35s ease-in-out 4; }
+  @keyframes jump { 0%,100% { transform: translateY(0) scale(1,1); } 15% { transform: translateY(0) scale(1.06,.92); } 45% { transform: translateY(-22px) scale(.97,1.04); } 75% { transform: translateY(0) scale(1.04,.95); } }
+  @keyframes lidbounce { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-9px) rotate(-4deg); } }
+
+  /* Pensando */
+  .thinking .pupils { transform: translate(5px,-5px); }
+  .thinking #browL { transform: translateY(-4px) rotate(-6deg); }
+  .thinking #browR { transform: translateY(-6px) rotate(8deg); }
+  .thinking #think { opacity: 1; }
+  .thinking #think circle { animation: dot 1.2s ease-in-out infinite; }
+  .thinking #think circle:nth-child(2) { animation-delay: .2s; }
+  .thinking #think circle:nth-child(3) { animation-delay: .4s; }
+  @keyframes dot { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+  /* Celebrando */
+  .celebrate #hat { animation: hatspin .9s ease-in-out 2; }
+  .celebrate #rig { animation: wiggle .45s ease-in-out 4; transform-box: view-box; transform-origin: 120px 262px; }
+  .celebrate #confetti { opacity: 1; }
+  @keyframes hatspin { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-18px) rotate(-14deg); } 60% { transform: translateY(-22px) rotate(12deg); } }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+
+  /* Preocupado */
+  .worried #browL { transform: translateY(-2px) rotate(16deg); }
+  .worried #browR { transform: translateY(-2px) rotate(-16deg); }
+  .worried #sweat { opacity: 1; }
+  .worried #sweat path { animation: drip 1.6s ease-in infinite; transform-box: fill-box; }
+  .worried .pupils { transform: translateY(2px); }
+  @keyframes drip { 0% { transform: translateY(0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+
+  .confetti-bit { animation: fall 1.6s ease-in forwards; transform-box: fill-box; }
+  @keyframes fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(190px) rotate(540deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pucherito</h1>
+  <p class="sub">Prototipo de la mascota de Al Gramo. Prueba sus estados y frases con los botones.</p>
+
+  <section class="stage" id="stage">
+    <div class="bubble" id="bubble" aria-live="polite"></div>
+
+    <svg id="pucherito" viewBox="0 0 240 280" role="img" aria-label="Pucherito, una olla de barro con gorro de chef">
+      <defs>
+        <clipPath id="potClip"><path d="M48 140 H192 V204 Q192 250 150 252 H90 Q48 250 48 204 Z"/></clipPath>
+        <clipPath id="mouthClip"><ellipse id="mouthClipShape" cx="120" cy="214" rx="14" ry="1"/></clipPath>
+      </defs>
+
+      <ellipse cx="120" cy="263" rx="72" ry="9" fill="#2B1A12" opacity=".10"/>
+
+      <g id="rig">
+        <!-- Vapor -->
+        <g class="steam" fill="none" stroke="#D9CFBE" stroke-width="5" stroke-linecap="round">
+          <path d="M58 116 q-9 -10 0 -20 q9 -10 0 -20"/>
+          <path d="M182 116 q9 -10 0 -20 q-9 -10 0 -20"/>
+          <path d="M70 106 q-7 -8 0 -16 q7 -8 0 -16"/>
+        </g>
+
+        <g id="body">
+          <!-- Asas -->
+          <rect x="22" y="160" width="34" height="24" rx="12" fill="#A94F2E" stroke="#5A2A1A" stroke-width="3"/>
+          <rect x="184" y="160" width="34" height="24" rx="12" fill="#A94F2E" stroke="#5A2A1A" stroke-width="3"/>
+          <rect x="28" y="165" width="12" height="5" rx="2.5" fill="#CF7452"/>
+
+          <!-- Cuerpo de la olla -->
+          <path d="M48 140 H192 V204 Q192 250 150 252 H90 Q48 250 48 204 Z" fill="#C8623C"/>
+          <g clip-path="url(#potClip)">
+            <path d="M160 136 H200 V260 H128 Q176 246 172 200 Q170 160 160 136 Z" fill="#A94F2E"/>
+            <ellipse cx="120" cy="262" rx="80" ry="16" fill="#9A462A" opacity=".55"/>
+          </g>
+          <rect x="60" y="164" width="9" height="46" rx="4.5" fill="#E8906C"/>
+          <circle cx="64.5" cy="220" r="4" fill="#E8906C"/>
+          <path d="M48 140 H192 V204 Q192 250 150 252 H90 Q48 250 48 204 Z" fill="none" stroke="#5A2A1A" stroke-width="3" stroke-linejoin="round"/>
+
+          <!-- Pañuelo verde -->
+          <path d="M49 146 H191 V157 Q120 167 49 157 Z" fill="#4E8A3E" stroke="#2C4F24" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M60 150 H180" stroke="#6FAA5B" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M171 159 L163 182 L178 176 Z" fill="#4E8A3E" stroke="#2C4F24" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M180 159 L189 180 L175 177 Z" fill="#3F7D3A" stroke="#2C4F24" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="176" cy="160" r="6.5" fill="#5E9E4A" stroke="#2C4F24" stroke-width="2.5"/>
+
+          <!-- Borde -->
+          <rect x="38" y="125" width="164" height="21" rx="10.5" fill="#B5543A" stroke="#5A2A1A" stroke-width="3"/>
+          <rect x="50" y="129" width="118" height="4.5" rx="2.25" fill="#D97A58"/>
+
+          <!-- Cara -->
+          <g id="face">
+            <ellipse cx="82" cy="210" rx="11" ry="6.5" fill="#F08C72" opacity=".6"/>
+            <ellipse cx="158" cy="210" rx="11" ry="6.5" fill="#F08C72" opacity=".6"/>
+
+            <path id="browL" class="brow" d="M86 172 q12 -7 24 -1" fill="none" stroke="#5A2A1A" stroke-width="3.5" stroke-linecap="round"/>
+            <path id="browR" class="brow" d="M130 171 q12 -6 24 1" fill="none" stroke="#5A2A1A" stroke-width="3.5" stroke-linecap="round"/>
+
+            <g class="eye">
+              <ellipse cx="98" cy="190" rx="12" ry="14" fill="#FFFDF7" stroke="#5A2A1A" stroke-width="2.5"/>
+            </g>
+            <g class="eye">
+              <ellipse cx="142" cy="190" rx="12" ry="14" fill="#FFFDF7" stroke="#5A2A1A" stroke-width="2.5"/>
+            </g>
+            <g class="pupils">
+              <g class="eye"><circle cx="99" cy="193" r="7" fill="#2B1A12"/><circle cx="101.5" cy="190" r="2.6" fill="#fff"/><circle cx="97" cy="196" r="1.2" fill="#fff" opacity=".7"/></g>
+              <g class="eye"><circle cx="143" cy="193" r="7" fill="#2B1A12"/><circle cx="145.5" cy="190" r="2.6" fill="#fff"/><circle cx="141" cy="196" r="1.2" fill="#fff" opacity=".7"/></g>
+            </g>
+
+            <!-- Boca: cerrada (sonrisa) y abierta (se dibuja según las letras) -->
+            <path id="mouthClosed" d="M106 211 Q120 223 134 211" fill="none" stroke="#5A2A1A" stroke-width="3.5" stroke-linecap="round"/>
+            <g id="mouthOpen" opacity="0">
+              <ellipse id="mouthShape" cx="120" cy="214" rx="14" ry="1" fill="#6B2418" stroke="#5A2A1A" stroke-width="3"/>
+              <g clip-path="url(#mouthClip)">
+                <ellipse id="tongue" cx="120" cy="222" rx="9" ry="5" fill="#E86F5E"/>
+                <rect x="108" y="200" width="24" height="4" rx="2" fill="#FFFDF7" id="teeth"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Gota de sudor -->
+          <g id="sweat"><path d="M172 172 q-6 9 0 13 q6 -4 0 -13 z" fill="#8EC3E8" stroke="#3C6E91" stroke-width="2"/></g>
+        </g>
+
+        <!-- Tapa -->
+        <g id="lid">
+          <path d="M42 128 Q120 90 198 128 Z" fill="#C8623C" stroke="#5A2A1A" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M60 120 Q100 102 140 102" fill="none" stroke="#E08460" stroke-width="4" stroke-linecap="round"/>
+        </g>
+
+        <!-- Gorro de chef -->
+        <g id="hat">
+          <!-- Copa del gorro: una sola silueta -->
+          <path d="M88 96 C70 94 64 74 78 66 C76 47 97 37 111 45 C117 30 141 29 147 44 C162 37 178 52 168 68 C182 76 172 97 154 96 Z"
+                fill="#FFFDF7" stroke="#5A2A1A" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Sombra del lado derecho -->
+          <path d="M150 50 C162 47 172 58 166 70 C176 78 170 93 156 94 L140 94 C152 88 158 78 152 70 C158 62 156 54 150 50 Z" fill="#EFE6D4"/>
+          <!-- Brillo -->
+          <path d="M86 70 C84 58 94 50 104 52" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+          <!-- Pliegues de la tela -->
+          <path d="M104 95 C100 84 101 72 108 63" fill="none" stroke="#DCD1BC" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M122 95 C121 82 122 70 126 58" fill="none" stroke="#DCD1BC" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M140 95 C142 84 141 74 136 64" fill="none" stroke="#DCD1BC" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Banda -->
+          <path d="M84 93 Q120 99 156 93 L157 109 Q120 114 83 109 Z" fill="#FFFDF7" stroke="#5A2A1A" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M140 97 L156 95 L156.6 107 L140 109 Z" fill="#EFE6D4"/>
+          <path d="M88 101 Q120 106 152 101" fill="none" stroke="#E2D8C5" stroke-width="2" stroke-linecap="round"/>
+        </g>
+
+        <!-- Pensando -->
+        <g id="think">
+          <circle cx="196" cy="58" r="5" fill="#FFFDF7" stroke="#5A2A1A" stroke-width="2"/>
+          <circle cx="210" cy="44" r="6" fill="#FFFDF7" stroke="#5A2A1A" stroke-width="2"/>
+          <circle cx="224" cy="28" r="7" fill="#FFFDF7" stroke="#5A2A1A" stroke-width="2"/>
+        </g>
+
+        <g id="confetti"></g>
+      </g>
+    </svg>
+  </section>
+
+  <div class="controls">
+    <div class="row">
+      <strong>Estados</strong>
+      <button data-state="idle" class="on">Normal</button>
+      <button data-state="happy">Contento</button>
+      <button data-state="thinking">Pensando</button>
+      <button data-state="celebrate">Celebrando</button>
+      <button data-state="worried">Preocupado</button>
+    </div>
+    <div class="row">
+      <strong>Frases de ejemplo</strong>
+      <button data-say="¡Hola! Soy Pucherito. Te ayudo a preparar la comida de la semana sin tirar nada." data-mood="happy">Bienvenida</button>
+      <button data-say="Hoy toca lentejas con verduras. Si son secas, ponlas en remojo esta noche." data-mood="idle">Consejo del día</button>
+      <button data-say="Déjame pensar qué os apetece esta semana…" data-mood="thinking">Pensando</button>
+      <button data-say="¡Menú listo! La compra sale por unos 38 euros." data-mood="celebrate">¡Menú listo!</button>
+      <button data-say="Vaya, no consigo conectar. Mira si tienes internet y lo intentamos otra vez." data-mood="worried">Error</button>
+    </div>
+    <div class="row">
+      <strong>Sonido</strong>
+      <button id="mute" class="on">Bip al hablar: sí</button>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const svg = document.getElementById('pucherito');
+  const bubble = document.getElementById('bubble');
+  const mouthOpen = document.getElementById('mouthOpen');
+  const mouthClosed = document.getElementById('mouthClosed');
+  const mouthShape = document.getElementById('mouthShape');
+  const mouthClip = document.getElementById('mouthClipShape');
+  const tongue = document.getElementById('tongue');
+  const teeth = document.getElementById('teeth');
+  const confetti = document.getElementById('confetti');
+  const states = ['happy', 'thinking', 'celebrate', 'worried'];
+  let soundOn = true, audio = null, typing = null, stateTimer = null;
+
+  // Parpadeo natural cada 2,5-5,5 s (a veces doble)
+  function blink() {
+    svg.classList.add('blink');
+    setTimeout(() => svg.classList.remove('blink'), 110);
+    if (Math.random() < 0.25) setTimeout(() => { svg.classList.add('blink'); setTimeout(() => svg.classList.remove('blink'), 110); }, 260);
+    setTimeout(blink, 2500 + Math.random() * 3000);
+  }
+  setTimeout(blink, 1800);
+
+  // Boca: apertura 0 (cerrada) a 1 (muy abierta)
+  function setMouth(open) {
+    if (open <= 0.05) { mouthOpen.setAttribute('opacity', '0'); mouthClosed.setAttribute('opacity', '1'); return; }
+    const ry = 3 + open * 9, rx = 11 + open * 4;
+    for (const el of [mouthShape, mouthClip]) { el.setAttribute('ry', ry); el.setAttribute('rx', rx); }
+    tongue.setAttribute('cy', 214 + ry * 0.55);
+    teeth.setAttribute('y', 214 - ry + 1);
+    mouthOpen.setAttribute('opacity', '1');
+    mouthClosed.setAttribute('opacity', '0');
+  }
+
+  function blip(ch) {
+    if (!soundOn) return;
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    const base = { a: 520, e: 600, i: 680, o: 470, u: 430 }[ch] || 560;
+    o.type = 'triangle';
+    o.frequency.value = base + Math.random() * 30;
+    g.gain.setValueAtTime(0.0001, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.05, audio.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.07);
+    o.connect(g).connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + 0.08);
+  }
+
+  const norm = (c) => c.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const OPEN = { a: 1, o: 0.85, e: 0.7, u: 0.5, i: 0.45 };
+
+  function say(text) {
+    clearInterval(typing);
+    bubble.textContent = '';
+    bubble.classList.add('show');
+    let i = 0;
+    typing = setInterval(() => {
+      if (i >= text.length) { clearInterval(typing); setMouth(0); return; }
+      const ch = text[i++];
+      bubble.textContent += ch;
+      const n = norm(ch);
+      if (OPEN[n] !== undefined) { setMouth(OPEN[n]); blip(n); }
+      else if (/[a-zñ]/.test(n)) setMouth(0.25);
+      else setMouth(0);
+      if (/[.,;:!?…]/.test(ch)) { clearInterval(typing); setTimeout(() => say.resume(text, i), ch === ',' ? 160 : 320); }
+    }, 42);
+    say.resume = (t, from) => { i = from; const rest = t; typing = setInterval(() => {
+      if (i >= rest.length) { clearInterval(typing); setMouth(0); return; }
+      const ch = rest[i++];
+      bubble.textContent += ch;
+      const n = norm(ch);
+      if (OPEN[n] !== undefined) { setMouth(OPEN[n]); blip(n); }
+      else if (/[a-zñ]/.test(n)) setMouth(0.25);
+      else setMouth(0);
+      if (/[.,;:!?…]/.test(ch)) { clearInterval(typing); setTimeout(() => say.resume(rest, i), ch === ',' ? 160 : 320); }
+    }, 42); };
+  }
+
+  function burstConfetti() {
+    confetti.innerHTML = '';
+    const colors = ['#C8623C', '#3F7D3A', '#F2C94C', '#8EC3E8', '#F08C72'];
+    for (let k = 0; k < 26; k++) {
+      const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      r.setAttribute('x', 20 + Math.random() * 200);
+      r.setAttribute('y', -10 + Math.random() * 40);
+      r.setAttribute('width', 5 + Math.random() * 4);
+      r.setAttribute('height', 8 + Math.random() * 6);
+      r.setAttribute('rx', 1.5);
+      r.setAttribute('fill', colors[k % colors.length]);
+      r.setAttribute('class', 'confetti-bit');
+      r.style.animationDelay = (Math.random() * 0.4) + 's';
+      confetti.appendChild(r);
+    }
+  }
+
+  function setState(s) {
+    clearTimeout(stateTimer);
+    svg.classList.remove(...states);
+    void svg.getBoundingClientRect();
+    if (s !== 'idle') svg.classList.add(s);
+    if (s === 'celebrate') burstConfetti();
+    document.querySelectorAll('[data-state]').forEach(b => b.classList.toggle('on', b.dataset.state === s));
+    if (s === 'happy' || s === 'celebrate') stateTimer = setTimeout(() => setState('idle'), 2200);
+  }
+
+  document.querySelectorAll('[data-state]').forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+  document.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => { setState(b.dataset.mood); say(b.dataset.say); }));
+  document.getElementById('mute').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    e.currentTarget.textContent = 'Bip al hablar: ' + (soundOn ? 'sí' : 'no');
+    e.currentTarget.classList.toggle('on', soundOn);
+  });
+  svg.addEventListener('click', () => { setState('happy'); say('¡Ay, que me haces cosquillas!'); });
+
+  setTimeout(() => { setState('happy'); say('¡Hola! Soy Pucherito. Te ayudo a preparar la comida de la semana sin tirar nada.'); }, 600);
+})();
+</script>
+</body>
+</html>

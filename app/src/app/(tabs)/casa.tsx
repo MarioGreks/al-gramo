@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { usePucheritoSettings } from '@/components/pucherito/usePucheritoSettings';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { FontSize, FontWeight, Spacing, TouchTarget } from '@/constants/theme';
@@ -18,6 +19,7 @@ import { supabase } from '@/lib/supabase';
 export default function Casa() {
   const theme = useTheme();
   const { household, isAdmin, refreshHousehold } = useSession();
+  const { beep, setBeep } = usePucheritoSettings();
   const [people, setPeople] = useState<Person[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -124,6 +126,16 @@ export default function Casa() {
           </Pressable>
         ))}
         <Button title="Añadir persona" onPress={() => router.push('/persona/nueva' as Href)} />
+
+        <View style={[styles.beepRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <Text style={[styles.beepLabel, { color: theme.text }]}>Bip de Pucherito al hablar</Text>
+          <Switch
+            accessibilityLabel="Bip de Pucherito al hablar"
+            value={beep}
+            onValueChange={setBeep}
+            trackColor={{ true: theme.primary, false: theme.border }}
+          />
+        </View>
       </ScrollView>
     </Screen>
   );
@@ -154,5 +166,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   personText: { flex: 1 },
+  beepRow: {
+    minHeight: TouchTarget + 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.md,
+    borderWidth: 1,
+    borderRadius: Spacing.md,
+    padding: Spacing.md,
+  },
+  beepLabel: { flex: 1, fontSize: FontSize.bodyLarge, fontWeight: FontWeight.semibold },
   personName: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },
 });

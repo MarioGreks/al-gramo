@@ -1,16 +1,13 @@
-import { EmptyState } from '@/components/EmptyState';
+import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
+import { vacioLista } from '@/lib/pucherito/frases';
 
 export default function ListaScreen() {
   return (
     <Screen>
       <ScreenTitle>Lista</ScreenTitle>
-      <EmptyState
-        icon="cart-outline"
-        title="La lista está vacía"
-        text="Aquí aparecerán los ingredientes de tu menú, calculados al gramo y con productos reales del súper."
-      />
+      <PucheritoEmpty text={vacioLista} />
     </Screen>
   );
 }

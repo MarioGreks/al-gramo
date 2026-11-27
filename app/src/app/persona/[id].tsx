@@ -33,7 +33,8 @@ export default function PersonaEditor() {
   const [allergens, setAllergens] = useState<string[]>([]);
   const [disliked, setDisliked] = useState<IngredientOption[]>([]);
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<IngredientOption[]>([]);
+  const [foundOptions, setResults] = useState<IngredientOption[]>([]);
+  const results = query.trim().length < 2 ? [] : foundOptions;
 
   // Carga la persona existente y los nombres de los ingredientes que no le gustan.
   useEffect(() => {
@@ -67,10 +68,7 @@ export default function PersonaEditor() {
   // Buscador de ingredientes (con una pequeña espera mientras se escribe).
   useEffect(() => {
     const term = query.trim().replace(/[%_\\,()]/g, ' ').trim();
-    if (term.length < 2) {
-      setResults([]);
-      return;
-    }
+    if (term.length < 2) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
       const { data } = await supabase

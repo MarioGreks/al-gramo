@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, useColorScheme } from 'react-nativ
 
 import { Button } from '@/components/Button';
 import { Message } from '@/components/Message';
+import { PucheritoProvider } from '@/components/pucherito/PucheritoProvider';
 import { Screen } from '@/components/Screen';
 import { FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -53,7 +54,9 @@ export default function RootLayout() {
   return (
     <SessionProvider>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Gate />
+      <PucheritoProvider>
+        <Gate />
+      </PucheritoProvider>
     </SessionProvider>
   );
 }
