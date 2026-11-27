@@ -249,6 +249,9 @@ grant select, insert, update, delete on
 -- hogares y miembros: se crean solo por RPC
 grant select, update on households to authenticated;
 grant select, delete on household_members to authenticated;
+-- Los conectores de supermercados usan service_role (se salta RLS, pero necesita
+-- permisos de tabla si el proyecto no los concede automáticamente).
+grant all on all tables in schema public to service_role;
 
 -- Catálogo: solo lectura para usuarios autenticados.
 create policy supermarkets_select on supermarkets for select to authenticated using (true);

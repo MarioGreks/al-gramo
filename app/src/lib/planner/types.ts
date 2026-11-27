@@ -1,0 +1,124 @@
+/**
+ * Tipos de dominio del planificador. Son independientes de Supabase: quien los use
+ * (pantallas, repositorios) se encarga de transformar las filas de la base de datos.
+ * Todas las cantidades de ingredientes y de despensa están en la unidad del ingrediente.
+ */
+
+export type AmountUnit = 'g' | 'ml' | 'ud';
+export type MealSlot = 'comida' | 'cena';
+
+export type Ingredient = {
+  id: string;
+  slug: string;
+  name: string;
+  unit: AmountUnit;
+  /** Gramos que pesa una unidad (solo tiene sentido si unit = 'ud', pero sirve para convertir). */
+  gramsPerUnit: number | null;
+  allergens: string[];
+  aisle: string;
+};
+
+export type Product = {
+  id: string;
+  ingredientId: string;
+  name: string;
+  packageAmount: number;
+  packageUnit: AmountUnit;
+  /** Precio del paquete en euros. */
+  price: number;
+  /** €/kg, €/l o €/ud según packageUnit. */
+  unitPrice: number;
+};
+
+export type RecipeIngredient = {
+  ingredientId: string;
+  /** Cantidad por ración base, en la unidad del ingrediente. */
+  amountPerServing: number;
+  optional: boolean;
+};
+
+export type Recipe = {
+  id: string;
+  title: string;
+  category: string | null;
+  mealSlots: MealSlot[];
+  ingredients: RecipeIngredient[];
+};
+
+export type Person = {
+  id: string;
+  /** 1 = ración normal, 1.3 = grande, 0.75 = pequeña... */
+  portionFactor: number;
+  allergens: string[];
+  dislikedIngredientIds: string[];
+};
+
+export type PantryItem = {
+  ingredientId: string;
+  /** En la unidad del ingrediente. */
+  amount: number;
+  /** Marca lo que sobró de una compra anterior: el menú lo prioriza. */
+  isLeftover?: boolean;
+};
+
+/** Un hueco del menú (día + comida/cena) con quién come. */
+export type MealSlotPlan = {
+  /** 'YYYY-MM-DD' */
+  date: string;
+  slot: MealSlot;
+  attendeeIds: string[];
+};
+
+export type MenuAssignment = {
+  date: string;
+  slot: MealSlot;
+  /** null si no hay ninguna receta válida para el hueco. */
+  recipeId: string | null;
+  attendeeIds: string[];
+  /** Motivo cuando recipeId es null. */
+  reason?: string;
+};
+
+/** Básico fijo del hogar (leche, pan...) que se suma cada semana. */
+export type Staple = {
+  ingredientId: string;
+  /** En la unidad del ingrediente. */
+  weeklyAmount: number;
+};
+
+/** Sustitutos por defecto: slug del ingrediente → slugs sustitutos por orden de preferencia. */
+export type SubstituteMap = Record<string, string[]>;
+
+export type ShoppingItem = {
+  /** Ingrediente cuyo producto se compra (si hubo sustitución, es el sustituto). */
+  ingredientId: string;
+  /** Ingredientes pedidos por el menú que se han sustituido por este (vacío si ninguno). */
+  substitutesFor: string[];
+  productId: string;
+  /** En la unidad del ingrediente, ya restada la despensa. */
+  neededAmount: number;
+  unit: AmountUnit;
+  packages: number;
+  estimatedPrice: number;
+  /** Lo que sobra tras comprar, en la unidad del ingrediente. */
+  leftoverAmount: number;
+  aisle: string;
+};
+
+export type MissingItem = {
+  ingredientId: string;
+  neededAmount: number;
+  unit: AmountUnit;
+};
+
+export type ShoppingList = {
+  items: ShoppingItem[];
+  missing: MissingItem[];
+  total: number;
+};
+
+export type PantryChange = {
+  ingredientId: string;
+  /** Positivo al comprar, negativo al cocinar (lo realmente descontado). */
+  delta: number;
+};

@@ -1,5 +1,5 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
@@ -22,7 +22,7 @@ function extractCode(raw: string): string | null {
 
 export default function Unirse() {
   const theme = useTheme();
-  const { refreshHousehold } = useSession();
+  const { household, refreshHousehold } = useSession();
   const params = useLocalSearchParams<{ codigo?: string }>();
   const [permission, requestPermission] = useCameraPermissions();
   const [manual, setManual] = useState(false);
@@ -44,7 +44,7 @@ export default function Unirse() {
       Alert.alert('No se pudo unir', error.message);
       return;
     }
-    // Al cargar el hogar, la puerta del layout raíz lleva sola a las pestañas.
+    // Al cargar el hogar, esta pantalla redirige sola a las pestañas.
     try {
       await refreshHousehold();
     } finally {
@@ -65,6 +65,9 @@ export default function Unirse() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [linkCode]);
+
+  // Ya pertenece a un hogar (p. ej. justo después de unirse): a las pestañas.
+  if (household) return <Redirect href={'/' as Href} />;
 
   function onScanned(data: string) {
     if (scanning.current) return;
@@ -142,7 +145,7 @@ export default function Unirse() {
         </>
       )}
 
-      <Button title="Volver" variant="secondary" onPress={() => router.back()} disabled={busy} />
+      <Button title="Volver" variant="secondary" onPress={() => (router.canGoBack() ? router.back() : router.replace('/bienvenida' as Href))} disabled={busy} />
     </FormScreen>
   );
 }

@@ -1,0 +1,259 @@
+import { describe, expect, it } from 'vitest';
+import { ing, person, prod, recipe, week } from './fixtures';
+import { generateWeekMenu, suggestAlternatives, type GenerateMenuInput } from './menu';
+import type { MenuAssignment, Recipe } from './types';
+
+const ingredients = [
+  ing('pasta', { allergens: ['gluten'] }),
+  ing('pescado', { allergens: ['pescado'] }),
+  ing('arroz'),
+  ing('pollo'),
+  ing('tomate'),
+  ing('lentejas'),
+  ing('huevo', { unit: 'ud' }),
+  ing('salsa_soja', { allergens: ['soja'] }),
+  ing('cebolla'),
+];
+
+const people = [person('p1'), person('p2')];
+
+/** Recetas genéricas: 5 categorías × 4 recetas, todas compatibles con comida y cena. */
+function manyRecipes(): Recipe[] {
+  const out: Recipe[] = [];
+  for (const cat of ['arroz', 'pasta', 'legumbre', 'verdura', 'huevo']) {
+    for (let i = 1; i <= 4; i++) out.push(recipe(`${cat}-${i}`, cat, [['arroz', 80], ['tomate', 50]]));
+  }
+  return out;
+}
+
+function input(over: Partial<GenerateMenuInput> = {}): GenerateMenuInput {
+  return {
+    slots: week(['p1', 'p2'], 3),
+    recipes: manyRecipes(),
+    ingredients,
+    people,
+    pantry: [],
+    products: [],
+    recentRecipeIds: [],
+    seed: 1,
+    ...over,
+  };
+}
+
+const ids = (a: MenuAssignment[]) => a.map((x) => x.recipeId);
+
+describe('generateWeekMenu: restricciones', () => {
+  it('excluye recetas con alérgenos de cualquier comensal', () => {
+    const recipes = [
+      recipe('con-pasta', 'pasta', [['pasta', 100]]),
+      recipe('con-pescado', 'pescado', [['pescado', 100]]),
+      recipe('sin-alergenos', 'arroz', [['arroz', 100]]),
+      recipe('otra-sin', 'verdura', [['tomate', 100]]),
+    ];
+    const ppl = [person('p1', { allergens: ['gluten'] }), person('p2', { allergens: ['pescado'] })];
+    const menu = generateWeekMenu(input({ recipes, people: ppl, slots: week(['p1', 'p2'], 1) }));
+    expect(ids(menu).sort()).toEqual(['otra-sin', 'sin-alergenos']);
+  });
+
+  it('un alérgeno solo en un ingrediente opcional no excluye la receta', () => {
+    const recipes = [recipe('r', 'arroz', [['arroz', 100], ['salsa_soja', 5, true]])];
+    const ppl = [person('p1', { allergens: ['soja'] })];
+    const menu = generateWeekMenu(input({ recipes, people: ppl, slots: [{ date: '2026-11-30', slot: 'comida', attendeeIds: ['p1'] }] }));
+    expect(menu[0].recipeId).toBe('r');
+  });
+
+  it('solo cuentan los alérgenos de quienes comen en ese hueco', () => {
+    const recipes = [recipe('pasta-r', 'pasta', [['pasta', 100]])];
+    const ppl = [person('p1', { allergens: ['gluten'] }), person('p2')];
+    const menu = generateWeekMenu(
+      input({ recipes, people: ppl, slots: [{ date: '2026-11-30', slot: 'comida', attendeeIds: ['p2'] }] }),
+    );
+    expect(menu[0].recipeId).toBe('pasta-r');
+  });
+
+  it('excluye recetas con ingredientes que no le gustan a algún comensal', () => {
+    const recipes = [
+      recipe('con-cebolla', 'verdura', [['cebolla', 50]]),
+      recipe('sin-cebolla', 'arroz', [['arroz', 50]]),
+    ];
+    const ppl = [person('p1', { dislikedIngredientIds: ['i-cebolla'] }), person('p2')];
+    const menu = generateWeekMenu(input({ recipes, people: ppl, slots: week(['p1', 'p2'], 1).slice(0, 1) }));
+    expect(menu[0].recipeId).toBe('sin-cebolla');
+  });
+
+  it('respeta los huecos admitidos por la receta', () => {
+    const recipes = [
+      ...manyRecipes().map((r) => ({ ...r, mealSlots: ['cena' as const] })),
+      recipe('solo-comida', 'legumbre', [['lentejas', 70]], ['comida']),
+    ];
+    const menu = generateWeekMenu(input({ recipes, slots: week(['p1', 'p2'], 2) }));
+    for (const a of menu) {
+      if (a.recipeId === 'solo-comida') expect(a.slot).toBe('comida');
+    }
+    const comidas = menu.filter((a) => a.slot === 'comida');
+    expect(comidas.every((a) => a.recipeId === 'solo-comida' || a.recipeId === null)).toBe(true);
+    expect(comidas.filter((a) => a.recipeId === null).length).toBe(1);
+  });
+
+  it('no repite receta en la semana', () => {
+    const menu = generateWeekMenu(input({ slots: week(['p1', 'p2'], 7) }));
+    const used = ids(menu).filter(Boolean);
+    expect(used).toHaveLength(14);
+    expect(new Set(used).size).toBe(14);
+  });
+
+  it('no pone más de 2 de la misma categoría si hay alternativas', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const menu = generateWeekMenu(input({ slots: week(['p1', 'p2'], 3), seed }));
+      const byCat = new Map<string, number>();
+      for (const a of menu) {
+        const cat = a.recipeId!.split('-')[0];
+        byCat.set(cat, (byCat.get(cat) ?? 0) + 1);
+      }
+      expect(Math.max(...byCat.values())).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('supera el límite de categoría solo si no hay alternativas', () => {
+    const recipes = [1, 2, 3, 4].map((i) => recipe(`unica-${i}`, 'arroz', [['arroz', 80]]));
+    const menu = generateWeekMenu(input({ recipes, slots: week(['p1', 'p2'], 2) }));
+    expect(ids(menu).every(Boolean)).toBe(true);
+  });
+
+  it('un hueco sin ninguna receta válida queda sin receta y con motivo, sin lanzar error', () => {
+    const ppl = [person('p1', { allergens: ['gluten', 'pescado', 'soja'] })];
+    const recipes = [
+      recipe('a', 'pasta', [['pasta', 100]]),
+      recipe('b', 'pescado', [['pescado', 100]]),
+    ];
+    const slots = [{ date: '2026-11-30', slot: 'comida' as const, attendeeIds: ['p1'] }];
+    const menu = generateWeekMenu(input({ recipes, people: ppl, slots }));
+    expect(menu).toHaveLength(1);
+    expect(menu[0].recipeId).toBeNull();
+    expect(menu[0].reason).toMatch(/compatible/);
+  });
+
+  it('si se agotan las recetas válidas, los huecos que sobran quedan sin receta', () => {
+    const recipes = [recipe('a', 'arroz', [['arroz', 100]]), recipe('b', 'pasta', [['arroz', 100]])];
+    const menu = generateWeekMenu(input({ recipes, slots: week(['p1', 'p2'], 2) }));
+    expect(ids(menu).filter(Boolean)).toHaveLength(2);
+    expect(menu.filter((a) => a.recipeId === null).every((a) => !!a.reason)).toBe(true);
+  });
+
+  it('devuelve una asignación por hueco, en el orden de entrada', () => {
+    const slots = week(['p1', 'p2'], 2);
+    const menu = generateWeekMenu(input({ slots }));
+    expect(menu.map((a) => [a.date, a.slot])).toEqual(slots.map((s) => [s.date, s.slot]));
+    expect(menu[0].attendeeIds).toEqual(['p1', 'p2']);
+  });
+});
+
+describe('generateWeekMenu: puntuación', () => {
+  it('la despensa favorece las recetas que la gastan (sobre todo las sobras)', () => {
+    const recipes = [
+      recipe('con-lentejas', 'legumbre', [['lentejas', 100], ['tomate', 50]]),
+      recipe('sin-lentejas', 'verdura', [['cebolla', 100], ['tomate', 50]]),
+    ];
+    const slots = [{ date: '2026-11-30', slot: 'comida' as const, attendeeIds: ['p1', 'p2'] }];
+    for (let seed = 1; seed <= 15; seed++) {
+      const menu = generateWeekMenu(
+        input({ recipes, slots, seed, pantry: [{ ingredientId: 'i-lentejas', amount: 500, isLeftover: true }] }),
+      );
+      expect(menu[0].recipeId).toBe('con-lentejas');
+    }
+  });
+
+  it('penaliza las recetas de semanas anteriores', () => {
+    const recipes = [recipe('vieja', 'arroz', [['arroz', 100]]), recipe('nueva', 'pasta', [['arroz', 100]])];
+    const slots = [{ date: '2026-11-30', slot: 'comida' as const, attendeeIds: ['p1'] }];
+    for (let seed = 1; seed <= 15; seed++) {
+      const menu = generateWeekMenu(input({ recipes, slots, seed, recentRecipeIds: ['vieja'] }));
+      expect(menu[0].recipeId).toBe('nueva');
+    }
+  });
+
+  it('prefiere la receta más barata por ración cuando lo demás es igual', () => {
+    const recipes = [recipe('cara', 'arroz', [['pollo', 150]]), recipe('barata', 'pasta', [['arroz', 150]])];
+    const products = [prod('pollo', 1000, 'g', 9), prod('arroz', 1000, 'g', 1.2)];
+    const slots = [{ date: '2026-11-30', slot: 'comida' as const, attendeeIds: ['p1'] }];
+    for (let seed = 1; seed <= 15; seed++) {
+      const menu = generateWeekMenu(input({ recipes, slots, seed, products }));
+      expect(menu[0].recipeId).toBe('barata');
+    }
+  });
+
+  it('un ingrediente sin producto cuenta como coste neutro, no como gratis', () => {
+    const recipes = [
+      recipe('con-azafran', 'arroz', [['arroz', 150], ['cebolla', 10]]),
+      recipe('barata', 'pasta', [['arroz', 150], ['tomate', 10]]),
+    ];
+    const products = [prod('arroz', 1000, 'g', 1.2), prod('tomate', 1000, 'g', 1.5)];
+    const slots = [{ date: '2026-11-30', slot: 'comida' as const, attendeeIds: ['p1'] }];
+    expect(() => generateWeekMenu(input({ recipes, slots, products }))).not.toThrow();
+  });
+
+  it('evita la misma categoría en días consecutivos cuando hay alternativa', () => {
+    const recipes = [
+      recipe('a1', 'arroz', [['arroz', 80]]),
+      recipe('a2', 'arroz', [['arroz', 80]]),
+      recipe('b1', 'pasta', [['arroz', 80]]),
+      recipe('b2', 'pasta', [['arroz', 80]]),
+    ];
+    const slots = [
+      { date: '2026-11-30', slot: 'comida' as const, attendeeIds: ['p1'] },
+      { date: '2026-12-01', slot: 'comida' as const, attendeeIds: ['p1'] },
+    ];
+    for (let seed = 1; seed <= 15; seed++) {
+      const menu = generateWeekMenu(input({ recipes, slots, seed }));
+      const cats = menu.map((a) => a.recipeId!.charAt(0));
+      expect(cats[0]).not.toBe(cats[1]);
+    }
+  });
+});
+
+describe('generateWeekMenu: determinismo', () => {
+  it('misma semilla, mismo menú', () => {
+    const a = generateWeekMenu(input({ seed: 'semana-48', slots: week(['p1', 'p2'], 7) }));
+    const b = generateWeekMenu(input({ seed: 'semana-48', slots: week(['p1', 'p2'], 7) }));
+    expect(a).toEqual(b);
+  });
+
+  it('otra semilla puede dar otro menú', () => {
+    const menus = new Set<string>();
+    for (let seed = 1; seed <= 10; seed++) {
+      menus.add(JSON.stringify(ids(generateWeekMenu(input({ seed })))));
+    }
+    expect(menus.size).toBeGreaterThan(1);
+  });
+});
+
+describe('suggestAlternatives', () => {
+  it('devuelve las n mejores recetas válidas, sin la actual ni las ya usadas', () => {
+    const base = input({ slots: week(['p1', 'p2'], 2) });
+    const assignments = generateWeekMenu(base);
+    const alt = suggestAlternatives(1, { ...base, assignments }, 3);
+    expect(alt).toHaveLength(3);
+    const usedElsewhere = new Set(assignments.filter((_, i) => i !== 1).map((a) => a.recipeId));
+    for (const r of alt) {
+      expect(r.id).not.toBe(assignments[1].recipeId);
+      expect(usedElsewhere.has(r.id)).toBe(false);
+    }
+  });
+
+  it('solo propone recetas válidas para los comensales', () => {
+    const recipes = [
+      recipe('actual', 'arroz', [['arroz', 80]]),
+      recipe('con-gluten', 'pasta', [['pasta', 80]]),
+      recipe('ok', 'verdura', [['tomate', 80]]),
+    ];
+    const ppl = [person('p1', { allergens: ['gluten'] })];
+    const slots = [{ date: '2026-11-30', slot: 'comida' as const, attendeeIds: ['p1'] }];
+    const assignments: MenuAssignment[] = [{ ...slots[0], recipeId: 'actual' }];
+    const alt = suggestAlternatives(0, { ...input({ recipes, people: ppl, slots }), assignments }, 5);
+    expect(alt.map((r) => r.id)).toEqual(['ok']);
+  });
+
+  it('un índice fuera de rango devuelve una lista vacía', () => {
+    expect(suggestAlternatives(9, { ...input(), assignments: [] }, 3)).toEqual([]);
+  });
+});

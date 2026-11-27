@@ -1,4 +1,4 @@
-import { router, type Href } from 'expo-router';
+import { Redirect, router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text } from 'react-native';
 
@@ -12,7 +12,8 @@ import { supabase } from '@/lib/supabase';
 
 export default function Bienvenida() {
   const theme = useTheme();
-  const { refreshHousehold } = useSession();
+  const { household, refreshHousehold } = useSession();
+  const [justCreated, setJustCreated] = useState(false);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -24,9 +25,11 @@ export default function Bienvenida() {
       return;
     }
     setBusy(true);
+    setJustCreated(true);
     const { error } = await supabase.rpc('create_household', { p_name: trimmed });
     if (error) {
       setBusy(false);
+      setJustCreated(false);
       Alert.alert('No se pudo crear el hogar', error.message);
       return;
     }
@@ -37,6 +40,8 @@ export default function Bienvenida() {
     }
     router.replace('/persona/nueva?primera=1' as Href);
   }
+
+  if (household && !justCreated) return <Redirect href={'/' as Href} />;
 
   return (
     <FormScreen>

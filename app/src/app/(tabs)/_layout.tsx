@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs, type Href } from 'expo-router';
 
 import { FontSize, FontWeight } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useSession } from '@/lib/session';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -15,6 +16,8 @@ const tabs: { name: string; title: string; icon: IconName; iconActive: IconName 
 
 export default function TabsLayout() {
   const theme = useTheme();
+  const { household } = useSession();
+  if (!household) return <Redirect href={'/bienvenida' as Href} />;
   return (
     <Tabs
       screenOptions={{

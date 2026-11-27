@@ -11,7 +11,7 @@ import { SessionProvider, useSession } from '@/lib/session';
 
 /** Puerta de entrada: decide qué se ve según el estado de la sesión y del hogar. */
 function Gate() {
-  const { status, household, retry } = useSession();
+  const { status, retry } = useSession();
   const theme = useTheme();
 
   if (status === 'not-configured') {
@@ -44,19 +44,8 @@ function Gate() {
     );
   }
 
-  const hasHousehold = household !== null;
-  return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={hasHousehold}>
-        <Stack.Screen name="(tabs)" />
-      </Stack.Protected>
-      <Stack.Protected guard={!hasHousehold}>
-        <Stack.Screen name="bienvenida" />
-        <Stack.Screen name="unirse" />
-      </Stack.Protected>
-      <Stack.Screen name="persona/[id]" />
-    </Stack>
-  );
+  // Cada pantalla redirige según haya hogar o no (ver (tabs)/_layout, bienvenida y unirse).
+  return <Stack screenOptions={{ headerShown: false }} />;
 }
 
 export default function RootLayout() {
