@@ -1,0 +1,55 @@
+# Actualiza a diario el catálogo de productos de los supermercados en Supabase.
+#
+# Nota: esta ejecución diaria además mantiene activo el proyecto gratuito de
+# Supabase, que se pausa tras una semana sin actividad.
+name: Catálogos de supermercados
+
+on:
+  schedule:
+    - cron: '0 4 * * *' # cada día a las 04:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: catalogos
+  cancel-in-progress: false
+
+jobs:
+  mercadona:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: scrapers
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      MERCADONA_WAREHOUSE: ${{ vars.MERCADONA_WAREHOUSE || 'mad1' }}
+    steps:
+      - name: Comprobar secretos
+        id: secretos
+        working-directory: .
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::warning::Faltan los secretos SUPABASE_URL y/o SUPABASE_SERVICE_ROLE_KEY. No se sincroniza nada."
+            echo "disponibles=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "disponibles=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secretos.outputs.disponibles == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.secretos.outputs.disponibles == 'true'
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: scrapers/package-lock.json
+
+      - name: Instalar dependencias
+        if: steps.secretos.outputs.disponibles == 'true'
+        run: npm ci
+
+      - name: Sincronizar Mercadona
+        if: steps.secretos.outputs.disponibles == 'true'
+        run: npm run sync -- --super mercadona

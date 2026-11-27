@@ -1,0 +1,451 @@
+{
+ "id": 120,
+ "name": "Pasta y fideos",
+ "order": 1,
+ "layout": 1,
+ "published": true,
+ "is_extended": false,
+ "categories": [
+  {
+   "id": 1200,
+   "name": "Spaghetti y tallarines",
+   "products": [
+    {
+     "id": "6246",
+     "slug": "tallarines-hacendado-paquete",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Paquete",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/6246/tallarines-hacendado-paquete",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/7b60c169e6f22118d5d9ea21c4d8fe59.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 13,
+       "name": "Arroz, legumbres y pasta",
+       "level": 0,
+       "order": 10
+      }
+     ],
+     "display_name": "Tallarines Hacendado",
+     "main_feature": null,
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 0.5,
+      "bulk_price": "1.70",
+      "unit_price": "0.85",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "10.000",
+      "price_decreased": false,
+      "reference_price": "1.700",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "is_new_arrival": false
+    },
+    {
+     "id": "6277",
+     "slug": "spaghetti-fino-hacendado-paquete",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Paquete",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/6277/spaghetti-fino-hacendado-paquete",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/7b32e47b55f4139fe18951f48b4823b8.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 13,
+       "name": "Arroz, legumbres y pasta",
+       "level": 0,
+       "order": 10
+      }
+     ],
+     "display_name": "Spaghetti fino Hacendado",
+     "main_feature": null,
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 0.5,
+      "bulk_price": "1.70",
+      "unit_price": "0.85",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "10.000",
+      "price_decreased": false,
+      "reference_price": "1.700",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "is_new_arrival": false
+    }
+   ]
+  },
+  {
+   "id": 1201,
+   "name": "Lasaña y canelones",
+   "products": [
+    {
+     "id": "6856",
+     "slug": "placas-lasana-precocidas-pavo-caja",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Caja",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/6856/placas-lasana-precocidas-pavo-caja",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/96cc14f684c1d79e23f394f2ce293c7a.jpeg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 13,
+       "name": "Arroz, legumbres y pasta",
+       "level": 0,
+       "order": 10
+      }
+     ],
+     "display_name": "Placas para lasaña precocidas El Pavo",
+     "main_feature": "",
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": "placas",
+      "unit_size": 0.2,
+      "bulk_price": "8.25",
+      "unit_price": "1.65",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": 18,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "10.000",
+      "price_decreased": false,
+      "reference_price": "8.250",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "is_new_arrival": false
+    }
+   ]
+  },
+  {
+   "id": 1202,
+   "name": "Fideos",
+   "products": [
+    {
+     "id": "13577",
+     "slug": "fideo-cabello-angel-hacendado-paquete",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Paquete",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/13577/fideo-cabello-angel-hacendado-paquete",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/66992393aeb518b19a12b4844845ac21.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 13,
+       "name": "Arroz, legumbres y pasta",
+       "level": 0,
+       "order": 10
+      }
+     ],
+     "display_name": "Fideo cabello de ángel Hacendado",
+     "main_feature": null,
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 0.5,
+      "bulk_price": "1.70",
+      "unit_price": "0.85",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "10.000",
+      "price_decreased": false,
+      "reference_price": "1.700",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "is_new_arrival": false
+    }
+   ]
+  },
+  {
+   "id": 1203,
+   "name": "Fideos orientales",
+   "products": [
+    {
+     "id": "8645",
+     "slug": "fideos-orientales-yatekomo-sabor-pollo-gallina-blanca-pack-3",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": null,
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/8645/fideos-orientales-yatekomo-sabor-pollo-gallina-blanca-pack-3",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/7b16a9e40a1acc0213f397e27b6201a4.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 13,
+       "name": "Arroz, legumbres y pasta",
+       "level": 0,
+       "order": 10
+      }
+     ],
+     "display_name": "Fideos orientales Yatekomo sabor pollo Gallina Blanca",
+     "main_feature": "",
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": true,
+      "pack_size": 0.06,
+      "unit_name": "vasos",
+      "unit_size": 0.18,
+      "bulk_price": "19.17",
+      "unit_price": "3.45",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": 3,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "10.000",
+      "price_decreased": false,
+      "reference_price": "19.167",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": "        4.10",
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "availability_restrictions": null,
+     "is_new_arrival": false
+    },
+    {
+     "id": "8618",
+     "slug": "fideos-orientales-yatekomo-sabor-pollo-gallina-blanca-vaso",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Vaso",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/8618/fideos-orientales-yatekomo-sabor-pollo-gallina-blanca-vaso",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/085b0053a48bef5ecfdc30df939ede63.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 13,
+       "name": "Arroz, legumbres y pasta",
+       "level": 0,
+       "order": 10
+      }
+     ],
+     "display_name": "Fideos orientales Yatekomo sabor pollo Gallina Blanca",
+     "main_feature": null,
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 0.06,
+      "bulk_price": "23.33",
+      "unit_price": "1.40",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "10.000",
+      "price_decreased": false,
+      "reference_price": "23.334",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": "        1.65",
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "availability_restrictions": null,
+     "is_new_arrival": false
+    },
+    {
+     "id": "24528",
+     "slug": "noodles-orientales-hacendado",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": null,
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/24528/noodles-orientales-hacendado",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/2b23e615db55b083f3bcb8ef1faa9837.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 13,
+       "name": "Arroz, legumbres y pasta",
+       "level": 0,
+       "order": 10
+      }
+     ],
+     "display_name": "Noodles orientales Hacendado",
+     "main_feature": "",
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": true,
+      "pack_size": 0.055,
+      "unit_name": "paquetes",
+      "unit_size": 0.22,
+      "bulk_price": "7.73",
+      "unit_price": "1.70",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": 4,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "10.000",
+      "price_decreased": false,
+      "reference_price": "7.728",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "is_new_arrival": true
+    }
+   ]
+  },
+  {
+   "id": 1204,
+   "name": "Macarrones, pajaritas y hélices",
+   "products": [
+    {
+     "id": "35777",
+     "slug": "pasta-penne-integral-hacendado-paquete",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Paquete",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/35777/pasta-penne-integral-hacendado-paquete",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/231ef027d5b28f7040b3075da848399f.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 13,
+       "name": "Arroz, legumbres y pasta",
+       "level": 0,
+       "order": 10
+      }
+     ],
+     "display_name": "Macarrón rayado integral Hacendado",
+     "main_feature": "",
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 0.5,
+      "bulk_price": "2.40",
+      "unit_price": "1.20",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "10.000",
+      "price_decreased": false,
+      "reference_price": "2.400",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "is_new_arrival": false
+    }
+   ]
+  }
+ ],
+ "next_category": null
+}

@@ -1,0 +1,142 @@
+{
+ "count": 7,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "id": 12,
+   "name": "Aceite, especias y salsas",
+   "order": 7,
+   "is_extended": false,
+   "categories": [
+    {
+     "id": 112,
+     "name": "Aceite, vinagre y sal",
+     "order": 7,
+     "layout": 1,
+     "published": true,
+     "is_extended": false
+    }
+   ],
+   "icon_url": null
+  },
+  {
+   "id": 13,
+   "name": "Arroz, legumbres y pasta",
+   "order": 10,
+   "is_extended": false,
+   "categories": [
+    {
+     "id": 120,
+     "name": "Pasta y fideos",
+     "order": 10,
+     "layout": 1,
+     "published": true,
+     "is_extended": false
+    }
+   ],
+   "icon_url": null
+  },
+  {
+   "id": 3,
+   "name": "Carne",
+   "order": 17,
+   "is_extended": false,
+   "categories": [
+    {
+     "id": 38,
+     "name": "Aves y pollo",
+     "order": 17,
+     "layout": 1,
+     "published": true,
+     "is_extended": false
+    },
+    {
+     "id": 47,
+     "name": "Carne congelada",
+     "order": 17,
+     "layout": 1,
+     "published": true,
+     "is_extended": false
+    }
+   ],
+   "icon_url": null
+  },
+  {
+   "id": 1,
+   "name": "Fruta y verdura",
+   "order": 306,
+   "is_extended": false,
+   "categories": [
+    {
+     "id": 27,
+     "name": "Fruta",
+     "order": 306,
+     "layout": 1,
+     "published": true,
+     "is_extended": false
+    }
+   ],
+   "icon_url": null
+  },
+  {
+   "id": 6,
+   "name": "Huevos, leche y mantequilla",
+   "order": 373,
+   "is_extended": false,
+   "categories": [
+    {
+     "id": 77,
+     "name": "Huevos",
+     "order": 373,
+     "layout": 1,
+     "published": true,
+     "is_extended": false
+    },
+    {
+     "id": 72,
+     "name": "Leche y bebidas vegetales",
+     "order": 373,
+     "layout": 1,
+     "published": true,
+     "is_extended": false
+    }
+   ],
+   "icon_url": null
+  },
+  {
+   "id": 2,
+   "name": "Marisco y pescado",
+   "order": 442,
+   "is_extended": false,
+   "categories": [
+    {
+     "id": 32,
+     "name": "Marisco",
+     "order": 442,
+     "layout": 1,
+     "published": true,
+     "is_extended": false
+    }
+   ],
+   "icon_url": null
+  },
+  {
+   "id": 26,
+   "name": "Limpieza y hogar",
+   "order": 26,
+   "is_extended": false,
+   "categories": [
+    {
+     "id": 226,
+     "name": "Cocina",
+     "order": 1,
+     "layout": 1,
+     "published": true,
+     "is_extended": false
+    }
+   ],
+   "icon_url": null
+  }
+ ]
+}

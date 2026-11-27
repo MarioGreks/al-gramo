@@ -1,0 +1,389 @@
+{
+ "id": 112,
+ "name": "Aceite, vinagre y sal",
+ "order": 1,
+ "layout": 1,
+ "published": true,
+ "is_extended": false,
+ "categories": [
+  {
+   "id": 1120,
+   "name": "Vinagre y otros aderezos",
+   "products": [
+    {
+     "id": "4908",
+     "slug": "crema-vinagre-balsamico-modena-hacendado-botella",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Botella",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/4908/crema-vinagre-balsamico-modena-hacendado-botella",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/883340a038ef8c74f085947925aabae5.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 12,
+       "name": "Aceite, especias y salsas",
+       "level": 0,
+       "order": 7
+      }
+     ],
+     "display_name": "Crema de vinagre balsámico de Módena Hacendado",
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": 10,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 0.25,
+      "bulk_price": "7.20",
+      "unit_price": "1.80",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "10.000",
+      "price_decreased": false,
+      "reference_price": "7.200",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "is_new_arrival": false
+    }
+   ]
+  },
+  {
+   "id": 1121,
+   "name": "Aceite de oliva",
+   "products": [
+    {
+     "id": "4241",
+     "slug": "aceite-oliva-04o-hacendado-garrafa",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Garrafa",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/4241/aceite-oliva-04o-hacendado-garrafa",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/3b8cde7b3cb069ee0316029012cf8562.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 12,
+       "name": "Aceite, especias y salsas",
+       "level": 0,
+       "order": 7
+      }
+     ],
+     "display_name": "Aceite de oliva 0,4º Hacendado",
+     "main_feature": "",
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 5,
+      "bulk_price": "3.35",
+      "unit_price": "16.75",
+      "approx_size": false,
+      "size_format": "l",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "4.000",
+      "price_decreased": false,
+      "reference_price": "3.350",
+      "min_bunch_amount": 1,
+      "reference_format": "L",
+      "previous_unit_price": "       17.25",
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "availability_restrictions": null,
+     "is_new_arrival": false
+    },
+    {
+     "id": "4240",
+     "slug": "aceite-oliva-04o-hacendado-botella",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Botella",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/4240/aceite-oliva-04o-hacendado-botella",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/65c2349950feb1958362e06217003b10.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 12,
+       "name": "Aceite, especias y salsas",
+       "level": 0,
+       "order": 7
+      }
+     ],
+     "display_name": "Aceite de oliva 0,4º Hacendado",
+     "main_feature": null,
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 1,
+      "bulk_price": "3.60",
+      "unit_price": "3.60",
+      "approx_size": false,
+      "size_format": "l",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "4.000",
+      "price_decreased": false,
+      "reference_price": "3.600",
+      "min_bunch_amount": 1,
+      "reference_format": "L",
+      "previous_unit_price": "        3.70",
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "availability_restrictions": null,
+     "is_new_arrival": false
+    },
+    {
+     "id": "4717",
+     "slug": "aceite-oliva-virgen-extra-hacendado-garrafa",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Garrafa",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/4717/aceite-oliva-virgen-extra-hacendado-garrafa",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/cd149804838dc230dad3c2a314cf2286.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 12,
+       "name": "Aceite, especias y salsas",
+       "level": 0,
+       "order": 7
+      }
+     ],
+     "display_name": "Aceite de oliva virgen extra Hacendado",
+     "main_feature": null,
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 3,
+      "bulk_price": "3.75",
+      "unit_price": "11.25",
+      "approx_size": false,
+      "size_format": "l",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "4.000",
+      "price_decreased": false,
+      "reference_price": "3.750",
+      "min_bunch_amount": 1,
+      "reference_format": "L",
+      "previous_unit_price": "       12.15",
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "availability_restrictions": null,
+     "is_new_arrival": false
+    },
+    {
+     "id": "4740",
+     "slug": "aceite-oliva-virgen-extra-hacendado-botella",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Botella",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/4740/aceite-oliva-virgen-extra-hacendado-botella",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/a5648e373920a10023a7ab6304eb0dc0.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 12,
+       "name": "Aceite, especias y salsas",
+       "level": 0,
+       "order": 7
+      }
+     ],
+     "display_name": "Aceite de oliva virgen extra Hacendado",
+     "main_feature": null,
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 1,
+      "bulk_price": "4.10",
+      "unit_price": "4.10",
+      "approx_size": false,
+      "size_format": "l",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "4.000",
+      "price_decreased": false,
+      "reference_price": "4.100",
+      "min_bunch_amount": 1,
+      "reference_format": "L",
+      "previous_unit_price": "        4.35",
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "availability_restrictions": null,
+     "is_new_arrival": false
+    }
+   ]
+  },
+  {
+   "id": 1122,
+   "name": "Sal y bicarbonato",
+   "products": [
+    {
+     "id": "19731",
+     "slug": "sal-fina-hacendado-paquete",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Paquete",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/19731/sal-fina-hacendado-paquete",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/5097b3d7450edab7c2d9586299f5f3b9.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 12,
+       "name": "Aceite, especias y salsas",
+       "level": 0,
+       "order": 7
+      }
+     ],
+     "display_name": "Sal fina Hacendado",
+     "main_feature": null,
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 1,
+      "bulk_price": "0.45",
+      "unit_price": "0.45",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "10.000",
+      "price_decreased": false,
+      "reference_price": "0.450",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "is_new_arrival": false
+    },
+    {
+     "id": "16864",
+     "slug": "sal-fina-mesa-hacendado-bote",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Bote",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/16864/sal-fina-mesa-hacendado-bote",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/14d233ae4aee44619f27e63caaed1f2e.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 12,
+       "name": "Aceite, especias y salsas",
+       "level": 0,
+       "order": 7
+      }
+     ],
+     "display_name": "Sal fina de mesa Hacendado",
+     "main_feature": null,
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 0.3,
+      "bulk_price": "2.67",
+      "unit_price": "0.80",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "10.000",
+      "price_decreased": false,
+      "reference_price": "2.667",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "is_new_arrival": false
+    }
+   ]
+  }
+ ],
+ "next_category": null
+}

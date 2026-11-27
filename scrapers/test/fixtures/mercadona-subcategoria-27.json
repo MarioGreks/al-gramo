@@ -1,0 +1,345 @@
+{
+ "id": 27,
+ "name": "Fruta",
+ "order": 1,
+ "layout": 1,
+ "published": true,
+ "is_extended": false,
+ "categories": [
+  {
+   "id": 270,
+   "name": "Plátano y uva",
+   "products": [
+    {
+     "id": "3819",
+     "slug": "platano-canarias-igp-pieza",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Pieza",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/3819/platano-canarias-igp-pieza",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/e4a37940916985bf5ca166e266580c37.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 1,
+       "name": "Fruta y verdura",
+       "level": 0,
+       "order": 306
+      }
+     ],
+     "display_name": "Plátano de Canarias IGP",
+     "main_feature": null,
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 0.16,
+      "bulk_price": "3.20",
+      "unit_price": "0.51",
+      "approx_size": true,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "4.000",
+      "price_decreased": false,
+      "reference_price": "3.200",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "availability_restrictions": null,
+     "is_new_arrival": false
+    }
+   ]
+  },
+  {
+   "id": 271,
+   "name": "Manzana y pera",
+   "products": [
+    {
+     "id": "3269",
+     "slug": "manzanas-golden-bolsa",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": null,
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/3269/manzanas-golden-bolsa",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/022fa8e1cd6c9d9ee18a41ed06d71c35.jpg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 1,
+       "name": "Fruta y verdura",
+       "level": 0,
+       "order": 306
+      }
+     ],
+     "display_name": "Manzanas Golden",
+     "main_feature": "",
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": true,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 1.55,
+      "bulk_price": "1.80",
+      "unit_price": "2.79",
+      "approx_size": true,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "4.000",
+      "price_decreased": false,
+      "reference_price": "1.800",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "is_new_arrival": false
+    }
+   ]
+  },
+  {
+   "id": 272,
+   "name": "Cítricos",
+   "products": [
+    {
+     "id": "30501",
+     "slug": "mandarinas-bandeja",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": null,
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/30501/mandarinas-bandeja",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/cb421f8ce6110b55d7d5496dc5ea58fd.jpeg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 1,
+       "name": "Fruta y verdura",
+       "level": 0,
+       "order": 306
+      }
+     ],
+     "display_name": "Mandarinas",
+     "main_feature": "",
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": true,
+      "pack_size": 1.5,
+      "unit_name": null,
+      "unit_size": 1.5,
+      "bulk_price": "2.33",
+      "unit_price": "3.50",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "4.000",
+      "price_decreased": false,
+      "reference_price": "2.334",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "availability_restrictions": null,
+     "is_new_arrival": false
+    },
+    {
+     "id": "3236",
+     "slug": "limones-malla",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Malla",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/3236/limones-malla",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/1d482fa781e179d28c83a714efe1beaa.jpeg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 1,
+       "name": "Fruta y verdura",
+       "level": 0,
+       "order": 306
+      }
+     ],
+     "display_name": "Limones",
+     "main_feature": "",
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": false,
+      "pack_size": null,
+      "unit_name": null,
+      "unit_size": 1,
+      "bulk_price": "2.20",
+      "unit_price": "2.20",
+      "approx_size": false,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "4.000",
+      "price_decreased": false,
+      "reference_price": "2.200",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": "        2.30",
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "availability_restrictions": null,
+     "is_new_arrival": false
+    }
+   ]
+  },
+  {
+   "id": 273,
+   "name": "Fruta tropical",
+   "products": [
+    {
+     "id": "3858",
+     "slug": "aguacates-bandeja",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": null,
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/3858/aguacates-bandeja",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/3626a39afce23381b73d55fb7a4a3c7d.jpeg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 1,
+       "name": "Fruta y verdura",
+       "level": 0,
+       "order": 306
+      }
+     ],
+     "display_name": "Aguacates",
+     "main_feature": "",
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": true,
+      "pack_size": 0.6,
+      "unit_name": null,
+      "unit_size": 0.73,
+      "bulk_price": "5.30",
+      "unit_price": "3.87",
+      "approx_size": true,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "4.000",
+      "price_decreased": false,
+      "reference_price": "5.300",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "is_new_arrival": false
+    },
+    {
+     "id": "3832",
+     "slug": "kiwis-verdes-bandeja",
+     "limit": 999,
+     "badges": {
+      "is_water": false,
+      "requires_age_check": false
+     },
+     "status": null,
+     "packaging": "Bandeja",
+     "published": true,
+     "share_url": "https://tienda.mercadona.es/product/3832/kiwis-verdes-bandeja",
+     "thumbnail": "https://prod-mercadona.imgix.net/images/e887a535440a80f19a036df7d70f124a.jpeg?fit=crop&h=300&w=300",
+     "categories": [
+      {
+       "id": 1,
+       "name": "Fruta y verdura",
+       "level": 0,
+       "order": 306
+      }
+     ],
+     "display_name": "Kiwis verdes",
+     "main_feature": null,
+     "unavailable_from": null,
+     "price_instructions": {
+      "iva": null,
+      "is_new": false,
+      "is_pack": true,
+      "pack_size": 1,
+      "unit_name": null,
+      "unit_size": 1.1,
+      "bulk_price": "3.25",
+      "unit_price": "3.58",
+      "approx_size": true,
+      "size_format": "kg",
+      "total_units": null,
+      "unit_selector": true,
+      "bunch_selector": false,
+      "drained_weight": null,
+      "selling_method": 0,
+      "tax_percentage": "4.000",
+      "price_decreased": false,
+      "reference_price": "3.250",
+      "min_bunch_amount": 1,
+      "reference_format": "kg",
+      "previous_unit_price": null,
+      "increment_bunch_amount": 1
+     },
+     "unavailable_weekdays": [],
+     "availability_restrictions": null,
+     "is_new_arrival": false
+    }
+   ]
+  }
+ ],
+ "next_category": null
+}
