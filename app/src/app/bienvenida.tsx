@@ -1,0 +1,80 @@
+import { router, type Href } from 'expo-router';
+import { useState } from 'react';
+import { Alert, StyleSheet, Text } from 'react-native';
+
+import { Button } from '@/components/Button';
+import { FormScreen } from '@/components/FormScreen';
+import { TextField } from '@/components/TextField';
+import { FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useSession } from '@/lib/session';
+import { supabase } from '@/lib/supabase';
+
+export default function Bienvenida() {
+  const theme = useTheme();
+  const { refreshHousehold } = useSession();
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function createHousehold() {
+    const trimmed = name.trim();
+    if (!trimmed) {
+      Alert.alert('Falta el nombre', 'Escribe un nombre para tu hogar, por ejemplo «Casa de los abuelos».');
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.rpc('create_household', { p_name: trimmed });
+    if (error) {
+      setBusy(false);
+      Alert.alert('No se pudo crear el hogar', error.message);
+      return;
+    }
+    try {
+      await refreshHousehold();
+    } finally {
+      setBusy(false);
+    }
+    router.replace('/persona/nueva?primera=1' as Href);
+  }
+
+  return (
+    <FormScreen>
+      <Text style={[styles.title, { color: theme.text }]}>Bienvenido a Al Gramo</Text>
+      <Text style={[styles.text, { color: theme.textSecondary }]}>
+        Para empezar, crea el hogar de tu familia o únete al que ya han creado otras personas.
+      </Text>
+
+      {creating ? (
+        <>
+          <TextField
+            label="¿Cómo se llama tu hogar?"
+            value={name}
+            onChangeText={setName}
+            placeholder="Casa de los abuelos"
+            autoFocus
+            maxLength={60}
+            returnKeyType="done"
+            onSubmitEditing={createHousehold}
+          />
+          <Button title="Crear mi hogar" onPress={createHousehold} loading={busy} />
+          <Button title="Volver" variant="secondary" onPress={() => setCreating(false)} disabled={busy} />
+        </>
+      ) : (
+        <>
+          <Button title="Crear mi hogar" onPress={() => setCreating(true)} />
+          <Button
+            title="Unirme a un hogar"
+            variant="secondary"
+            onPress={() => router.push('/unirse' as Href)}
+          />
+        </>
+      )}
+    </FormScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { fontSize: FontSize.display, fontWeight: FontWeight.bold, marginTop: Spacing.xl },
+  text: { fontSize: FontSize.bodyLarge, lineHeight: 28 },
+});

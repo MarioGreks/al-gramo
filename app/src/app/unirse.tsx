@@ -1,0 +1,160 @@
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '@/components/Button';
+import { FormScreen } from '@/components/FormScreen';
+import { TextField } from '@/components/TextField';
+import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useSession } from '@/lib/session';
+import { supabase } from '@/lib/supabase';
+
+/** Extrae el código de 6 caracteres de un QR (enlace algramo://unirse?codigo=XXXXXX o el código a secas). */
+function extractCode(raw: string): string | null {
+  const text = raw.trim();
+  const match = /codigo=([A-Za-z0-9]{6})/.exec(text);
+  if (match) return match[1].toUpperCase();
+  if (/^[A-Za-z0-9]{6}$/.test(text)) return text.toUpperCase();
+  return null;
+}
+
+export default function Unirse() {
+  const theme = useTheme();
+  const { refreshHousehold } = useSession();
+  const params = useLocalSearchParams<{ codigo?: string }>();
+  const [permission, requestPermission] = useCameraPermissions();
+  const [manual, setManual] = useState(false);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const scanning = useRef(false);
+
+  async function join(rawCode: string) {
+    const clean = rawCode.trim().toUpperCase();
+    if (clean.length !== 6) {
+      Alert.alert('Código incompleto', 'El código tiene 6 letras y números.');
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.rpc('join_household', { p_code: clean });
+    if (error) {
+      setBusy(false);
+      scanning.current = false;
+      Alert.alert('No se pudo unir', error.message);
+      return;
+    }
+    // Al cargar el hogar, la puerta del layout raíz lleva sola a las pestañas.
+    try {
+      await refreshHousehold();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Enlace profundo: algramo://unirse?codigo=XXXXXX
+  const linkCode = typeof params.codigo === 'string' ? params.codigo : undefined;
+  useEffect(() => {
+    if (linkCode) {
+      const c = extractCode(linkCode);
+      if (c) {
+        setCode(c);
+        setManual(true);
+        void join(c);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkCode]);
+
+  function onScanned(data: string) {
+    if (scanning.current) return;
+    const c = extractCode(data);
+    scanning.current = true;
+    if (!c) {
+      Alert.alert('Ese QR no es de Al Gramo', 'Pide que te enseñen el QR de «Invitar a alguien» en la pestaña Casa.', [
+        { text: 'Vale', onPress: () => (scanning.current = false) },
+      ]);
+      return;
+    }
+    void join(c);
+  }
+
+  const cameraAvailable = permission?.granted && !manual;
+
+  return (
+    <FormScreen>
+      <Text style={[styles.title, { color: theme.text }]}>Unirme a un hogar</Text>
+
+      {manual ? (
+        <>
+          <Text style={[styles.text, { color: theme.textSecondary }]}>
+            Escribe el código de 6 letras y números que aparece en la pestaña Casa del otro móvil.
+          </Text>
+          <TextField
+            label="Código del hogar"
+            value={code}
+            onChangeText={(t) => setCode(t.toUpperCase())}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={6}
+            placeholder="ABC234"
+            style={styles.codeInput}
+          />
+          <Button title="Unirme" onPress={() => join(code)} loading={busy} />
+          <Button
+            title="Escanear el QR"
+            variant="secondary"
+            onPress={() => setManual(false)}
+            disabled={busy}
+          />
+        </>
+      ) : !permission ? null : permission.granted ? (
+        <>
+          <Text style={[styles.text, { color: theme.textSecondary }]}>
+            Apunta la cámara al QR que aparece en la pestaña Casa del otro móvil.
+          </Text>
+          {cameraAvailable ? (
+            <View style={[styles.camera, { borderColor: theme.primary }]}>
+              <CameraView
+                style={StyleSheet.absoluteFill}
+                facing="back"
+                barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+                onBarcodeScanned={busy ? undefined : ({ data }) => onScanned(data)}
+              />
+            </View>
+          ) : null}
+          <Button title="Prefiero escribir el código" variant="secondary" onPress={() => setManual(true)} />
+        </>
+      ) : (
+        <>
+          <Text style={[styles.text, { color: theme.textSecondary }]}>
+            Para leer el QR necesitamos usar la cámara. Solo se usa para escanear el código, no se
+            guarda ninguna foto.
+          </Text>
+          {permission.canAskAgain ? (
+            <Button title="Permitir la cámara" onPress={requestPermission} />
+          ) : (
+            <Text style={[styles.text, { color: theme.accent }]}>
+              La cámara está bloqueada. Puedes escribir el código a mano.
+            </Text>
+          )}
+          <Button title="Escribir el código" variant="secondary" onPress={() => setManual(true)} />
+        </>
+      )}
+
+      <Button title="Volver" variant="secondary" onPress={() => router.back()} disabled={busy} />
+    </FormScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { fontSize: FontSize.display, fontWeight: FontWeight.bold, marginTop: Spacing.lg },
+  text: { fontSize: FontSize.bodyLarge, lineHeight: 28 },
+  codeInput: { fontSize: 32, letterSpacing: 6, textAlign: 'center', fontWeight: FontWeight.bold },
+  camera: {
+    height: 320,
+    borderRadius: Radius.lg,
+    borderWidth: 3,
+    overflow: 'hidden',
+  },
+});

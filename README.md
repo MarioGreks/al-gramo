@@ -35,10 +35,13 @@ npx expo start
 ```
 
 Copia `.env.example` a `.env` y rellena los valores cuando la app los necesite.
+Las variables `EXPO_PUBLIC_*` van en `app/.env`. Para conectar la app con Supabase sigue
+[docs/CONFIGURAR-SUPABASE.md](docs/CONFIGURAR-SUPABASE.md).
 
 ## Documentación
 
 El diseño completo está en [docs/DISENO.md](docs/DISENO.md).
+La guía para conectar Supabase está en [docs/CONFIGURAR-SUPABASE.md](docs/CONFIGURAR-SUPABASE.md).
 
 ## Licencia
 

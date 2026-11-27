@@ -10,6 +10,7 @@ const tabs: { name: string; title: string; icon: IconName; iconActive: IconName 
   { name: 'index', title: 'Menú', icon: 'restaurant-outline', iconActive: 'restaurant' },
   { name: 'lista', title: 'Lista', icon: 'cart-outline', iconActive: 'cart' },
   { name: 'nevera', title: 'Nevera', icon: 'snow-outline', iconActive: 'snow' },
+  { name: 'casa', title: 'Casa', icon: 'home-outline', iconActive: 'home' },
 ];
 
 export default function TabsLayout() {
