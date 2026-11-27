@@ -1,0 +1,13 @@
+{
+  "name": "al-gramo-supabase",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Comprobación local del esquema SQL de Al Gramo con PGlite",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-sql.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0"
+  }
+}
