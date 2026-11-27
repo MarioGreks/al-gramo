@@ -1,0 +1,44 @@
+# Dependencias y artefactos de Expo
+node_modules/
+.expo/
+dist/
+web-build/
+scratch-export/
+
+# Builds
+*.apk
+*.aab
+
+# Proyectos nativos generados por prebuild
+android/
+ios/
+
+# Variables de entorno (solo se versiona el ejemplo)
+.env
+.env.*
+!.env.example
+
+# Claves y certificados
+*.keystore
+*.jks
+*.p8
+*.p12
+*.pem
+*.key
+credentials.json
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+
+# Logs
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Salida de los conectores
+scrapers/out/

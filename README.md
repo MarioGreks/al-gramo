@@ -1,0 +1,45 @@
+# Al Gramo
+
+App Android para hogares: menú semanal, lista de la compra calculada al gramo con
+productos reales de supermercados españoles y control de la nevera para no tirar comida.
+
+> Estado: MVP en desarrollo. Todavía no hay versión estable.
+
+> Al Gramo es un proyecto independiente y de código abierto. No está afiliado a ningún
+> supermercado ni a otras aplicaciones del sector.
+
+## Estructura del repositorio
+
+```
+al-gramo/
+├─ app/                  # App Expo (React Native + TypeScript, expo-router)
+├─ supabase/             # Migraciones y configuración del backend
+├─ scrapers/             # Conectores de supermercados
+├─ .github/workflows/    # Tareas programadas (actualización de catálogos)
+└─ docs/                 # Documentación y diseño
+```
+
+Algunas carpetas aparecerán a medida que avance el desarrollo.
+
+## Requisitos
+
+- Node.js LTS y npm.
+- Cuenta gratuita de Supabase y de Expo (se detallará en `docs/`).
+
+## Arrancar la app en desarrollo
+
+```bash
+cd app
+npm install
+npx expo start
+```
+
+Copia `.env.example` a `.env` y rellena los valores cuando la app los necesite.
+
+## Documentación
+
+El diseño completo está en [docs/DISENO.md](docs/DISENO.md).
+
+## Licencia
+
+[MIT](LICENSE)
