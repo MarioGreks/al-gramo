@@ -1,12 +1,16 @@
 import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
+import Constants from 'expo-constants';
 import { AppState } from 'react-native';
 
 import type { Database } from '@/lib/database.types';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+// Primero las variables EXPO_PUBLIC_* (desarrollo); si no llegaron al empaquetar (EAS),
+// las mismas claves públicas desde la configuración de la app (app.config.ts → extra).
+const extra = (Constants.expoConfig?.extra ?? {}) as { supabaseUrl?: string; supabaseAnonKey?: string };
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL || extra.supabaseUrl;
+const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || extra.supabaseAnonKey;
 
 /** Es true cuando app/.env tiene la URL y la clave pública de Supabase. */
 export const isSupabaseConfigured = Boolean(url && anonKey);

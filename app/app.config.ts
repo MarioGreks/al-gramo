@@ -41,6 +41,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     extra: {
       ...config.extra,
       ...(projectId ? { eas: { projectId } } : {}),
+      // Claves PÚBLICAS de Supabase (la seguridad la ponen las reglas RLS). Van aquí además de en
+      // EXPO_PUBLIC_*, porque EAS Build y EAS Update no siempre cargan app/.env al empaquetar.
+      supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
+      supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
     },
   };
 };
