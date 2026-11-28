@@ -4,10 +4,11 @@ import {
   addMeal,
   getOrCreateMenu,
   loadMenu,
-  loadPersonNames,
+  loadPersonBadges,
   loadRecipeDetails,
   saveGeneratedMenu,
   type MenuMealInfo,
+  type PersonBadge,
   type RecipeDetail,
 } from '@/lib/data';
 import { bumpRegenCount, loadPlanContext, weekSlots, type PlanContext } from '@/lib/menuPlan';
@@ -29,7 +30,7 @@ export type WeekData = {
   menuId: string;
   meals: MenuMealInfo[];
   ctx: PlanContext;
-  names: Map<string, string>;
+  people: Map<string, PersonBadge>;
   details: Map<string, RecipeDetail>;
 };
 
@@ -63,14 +64,14 @@ export function useWeekMenu(householdId: string, week: string, filters?: PrepFil
     const id = ++seq.current;
     try {
       const menuId = await getOrCreateMenu(householdId, week);
-      const [meals, ctx, names, details] = await Promise.all([
+      const [meals, ctx, people, details] = await Promise.all([
         loadMenu(menuId),
         loadPlanContext(householdId, week),
-        loadPersonNames(householdId),
+        loadPersonBadges(householdId),
         loadRecipeDetails(),
       ]);
       if (id !== seq.current) return;
-      setData({ week, menuId, meals, ctx, names, details });
+      setData({ week, menuId, meals, ctx, people, details });
       setErrorWeek(null);
     } catch (e) {
       console.warn('Error al cargar el menú', e);

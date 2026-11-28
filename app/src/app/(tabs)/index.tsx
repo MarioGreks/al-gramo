@@ -153,7 +153,7 @@ function MenuContent({ householdId }: { householdId: string }) {
       category: recipe.category,
       minutes: minutesById.get(recipe.id) ?? null,
       cooked: !!m.cookedAt,
-      names: m.attendeeIds.flatMap((id) => data.names.get(id) ?? []),
+      people: m.attendeeIds.flatMap((id) => data.people.get(id) ?? []),
     };
   };
 

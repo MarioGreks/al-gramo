@@ -1,16 +1,17 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { dialog } from '@/components/dialog/DialogProvider';
 import { FormScreen } from '@/components/FormScreen';
 import { TextField } from '@/components/TextField';
-import { FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import { ALLERGENS, PORTIONS } from '@/lib/allergens';
+import { PERSON_ICONS } from '@/lib/personIcons';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
@@ -31,6 +32,7 @@ export default function PersonaEditor() {
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState('');
+  const [icon, setIcon] = useState<string | null>(null);
   const [portion, setPortion] = useState(1);
   const [allergens, setAllergens] = useState<string[]>([]);
   const [disliked, setDisliked] = useState<IngredientOption[]>([]);
@@ -55,6 +57,7 @@ export default function PersonaEditor() {
         return;
       }
       setName(data.name);
+      setIcon(data.icon ?? null);
       setPortion(data.portion_factor);
       setAllergens(data.allergens);
       if (data.disliked_ingredient_ids.length > 0) {
@@ -111,6 +114,7 @@ export default function PersonaEditor() {
     setSaving(true);
     const values = {
       name: trimmed,
+      icon,
       portion_factor: portion,
       allergens,
       disliked_ingredient_ids: disliked.map((d) => d.id),
@@ -162,6 +166,40 @@ export default function PersonaEditor() {
       ) : null}
 
       <TextField label="Nombre" value={name} onChangeText={setName} placeholder="Nombre" maxLength={40} />
+
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>Icono</Text>
+        <Text style={[styles.hint, { color: theme.textSecondary }]}>
+          Sale en el menú para ver de un vistazo quién come cada plato.
+        </Text>
+        <View style={styles.icons}>
+          {PERSON_ICONS.map((emoji) => {
+            const selected = icon === emoji;
+            return (
+              <Pressable
+                key={emoji}
+                accessibilityRole="button"
+                accessibilityLabel={`Icono ${emoji}`}
+                accessibilityState={{ selected }}
+                onPress={() => setIcon(selected ? null : emoji)}
+                style={[
+                  styles.iconCell,
+                  {
+                    backgroundColor: selected ? theme.primarySoft : theme.surface,
+                    borderColor: selected ? theme.primary : theme.border,
+                  },
+                ]}>
+                <Text style={styles.iconText} allowFontScaling={false}>
+                  {emoji}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {icon ? (
+          <Button title="Quitar icono (usar iniciales)" variant="secondary" onPress={() => setIcon(null)} />
+        ) : null}
+      </View>
 
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: theme.text }]}>Ración</Text>
@@ -239,4 +277,14 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.sm },
   flex: { flex: 1 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  icons: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  iconCell: {
+    width: 52,
+    height: 52,
+    borderWidth: 2,
+    borderRadius: Radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconText: { fontSize: 28 },
 });

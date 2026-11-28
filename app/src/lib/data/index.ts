@@ -33,7 +33,7 @@ export {
   mapProducts,
   pantryItemToRow,
 } from './mappers';
-export { loadRecipeDetails, menuIdOfMeal, loadPersonNames, addMeal } from './recipeView';
+export { loadRecipeDetails, menuIdOfMeal, loadPersonBadges, addMeal, type PersonBadge } from './recipeView';
 export type { RecipeDetail } from './recipeView';
 export {
   loadShoppingList,

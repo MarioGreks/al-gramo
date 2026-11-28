@@ -97,7 +97,13 @@ export default function Casa() {
             onPress={() => router.push(`/persona/${p.id}` as Href)}
             style={[styles.person, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={[styles.avatar, { backgroundColor: theme.primarySoft }]}>
-              <Ionicons name="person" size={24} color={theme.primary} />
+              {p.icon ? (
+                <Text style={styles.avatarEmoji} allowFontScaling={false}>
+                  {p.icon}
+                </Text>
+              ) : (
+                <Ionicons name="person" size={24} color={theme.primary} />
+              )}
             </View>
             <View style={styles.personText}>
               <Text style={[styles.personName, { color: theme.text }]}>{p.name}</Text>
@@ -166,6 +172,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarEmoji: { fontSize: 24 },
   personText: { flex: 1 },
   beepRow: {
     minHeight: Compact.row,

@@ -29,6 +29,8 @@ export type Person = {
   allergens: string[];
   disliked_ingredient_ids: string[];
   is_active: boolean;
+  /** Emoji que eligió la persona; null = iniciales. */
+  icon: string | null;
 };
 
 export type PersonInsert = {
@@ -38,6 +40,7 @@ export type PersonInsert = {
   allergens?: string[];
   disliked_ingredient_ids?: string[];
   is_active?: boolean;
+  icon?: string | null;
 };
 
 export type Ingredient = {

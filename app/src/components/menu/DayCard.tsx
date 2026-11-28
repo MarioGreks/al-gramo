@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { Compact, FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import type { PersonBadge } from '@/lib/data';
 import type { MealSlot } from '@/lib/planner';
 
 import { MealRow } from './MealRow';
@@ -13,7 +14,7 @@ export type MealView = {
   category: string | null;
   minutes: number | null;
   cooked: boolean;
-  names: string[];
+  people: PersonBadge[];
 };
 
 type DayCardProps = {
@@ -49,7 +50,7 @@ export function DayCard({ label, isToday, meals, notices, onOpen, onChoose }: Da
               category={meal?.category ?? null}
               minutes={meal?.minutes ?? null}
               cooked={meal?.cooked ?? false}
-              names={meal?.names ?? []}
+              people={meal?.people ?? []}
               notice={notices?.[slot] ?? null}
               onOpen={() => meal && onOpen(meal.id)}
               onChoose={() => onChoose(slot)}

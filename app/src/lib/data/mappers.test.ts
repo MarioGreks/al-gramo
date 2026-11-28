@@ -134,6 +134,7 @@ describe('mapPerson y mapPantryItem', () => {
       allergens: ['lactosa'],
       disliked_ingredient_ids: ['i9'],
       is_active: true,
+      icon: null,
     };
     expect(mapPerson(row)).toEqual({
       id: 'a',

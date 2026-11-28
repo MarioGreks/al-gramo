@@ -5,6 +5,8 @@ import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { fs, fsm } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 
+import type { PersonBadge } from '@/lib/data';
+
 import { Avatars } from './Avatars';
 import { categoryStyle, softColor } from './categories';
 
@@ -14,7 +16,7 @@ type MealRowProps = {
   category: string | null;
   minutes: number | null;
   cooked: boolean;
-  names: string[];
+  people: PersonBadge[];
   /** Aviso de la última generación (p. ej. no había recetas tan rápidas). */
   notice?: string | null;
   onOpen: () => void;
@@ -22,7 +24,7 @@ type MealRowProps = {
 };
 
 /** Una comida o cena dentro de la tarjeta del día. */
-export function MealRow({ slotLabel, title, category, minutes, cooked, names, notice, onOpen, onChoose }: MealRowProps) {
+export function MealRow({ slotLabel, title, category, minutes, cooked, people, notice, onOpen, onChoose }: MealRowProps) {
   const theme = useTheme();
   const cat = categoryStyle(category);
 
@@ -63,7 +65,7 @@ export function MealRow({ slotLabel, title, category, minutes, cooked, names, no
             {slotLabel}
             {minutes ? ` · ${minutes} min` : ''}
           </Text>
-          <Avatars names={names} />
+          <Avatars people={people} />
           {cooked ? (
             <View style={[styles.stamp, { backgroundColor: theme.primarySoft }]}>
               <Ionicons name="checkmark-circle" size={16} color={theme.primary} />

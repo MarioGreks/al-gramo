@@ -43,15 +43,18 @@ export async function menuIdOfMeal(menuMealId: string): Promise<string | null> {
   return data?.menu_id ?? null;
 }
 
-/** Nombres de las personas activas del hogar (id → nombre), para mostrar iniciales. */
-export async function loadPersonNames(householdId: string): Promise<Map<string, string>> {
+/** Nombre e icono de una persona, para mostrarla en el menú. */
+export type PersonBadge = { name: string; icon: string | null };
+
+/** Personas activas del hogar (id → nombre e icono). */
+export async function loadPersonBadges(householdId: string): Promise<Map<string, PersonBadge>> {
   const { data, error } = await supabase
     .from('people')
-    .select('id, name')
+    .select('id, name, icon')
     .eq('household_id', householdId)
     .eq('is_active', true);
   if (error) throw new Error(error.message);
-  return new Map((data ?? []).map((p) => [p.id, p.name]));
+  return new Map((data ?? []).map((p) => [p.id, { name: p.name, icon: p.icon ?? null }]));
 }
 
 /** Añade un plato a un hueco vacío del menú, con sus comensales. Devuelve el id de la comida. */

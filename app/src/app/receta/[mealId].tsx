@@ -18,7 +18,7 @@ import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import {
   loadMenu,
-  loadPersonNames,
+  loadPersonBadges,
   loadRecipeDetails,
   markCooked,
   menuIdOfMeal,
@@ -27,9 +27,11 @@ import {
   setAttendance,
   weekStart,
   type MenuMealInfo,
+  type PersonBadge,
   type RecipeDetail,
 } from '@/lib/data';
 import { loadPlanContext, type PlanContext } from '@/lib/menuPlan';
+import { badgeLabel } from '@/lib/personIcons';
 import { suggestAlternatives, type Recipe } from '@/lib/planner';
 import { platoCocinado } from '@/lib/pucherito/frases';
 import { buildIngredientLines } from '@/lib/recipeAmounts';
@@ -39,7 +41,7 @@ type Loaded = {
   meals: MenuMealInfo[];
   meal: MenuMealInfo;
   ctx: PlanContext;
-  names: Map<string, string>;
+  people: Map<string, PersonBadge>;
   details: Map<string, RecipeDetail>;
 };
 
@@ -66,12 +68,12 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
         setState('missing');
         return;
       }
-      const [ctx, names, details] = await Promise.all([
+      const [ctx, people, details] = await Promise.all([
         loadPlanContext(householdId, weekStart(parseDateString(meal.date))),
-        loadPersonNames(householdId),
+        loadPersonBadges(householdId),
         loadRecipeDetails(),
       ]);
-      setData({ meals, meal, ctx, names, details });
+      setData({ meals, meal, ctx, people, details });
       setAttendees(meal.attendeeIds);
       setState('ready');
     } catch (e) {
@@ -105,7 +107,7 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
     );
   }
 
-  const { meal, ctx, names, details, meals } = data;
+  const { meal, ctx, people, details, meals } = data;
   const recipe = ctx.recipes.find((r) => r.id === meal.recipeId);
   if (!recipe) {
     return (
@@ -222,7 +224,7 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
             <Chip
               compact
               key={p.id}
-              label={names.get(p.id) ?? 'Persona'}
+              label={badgeLabel(people.get(p.id))}
               selected={attendees.includes(p.id)}
               onPress={() => void toggle(p.id)}
             />
