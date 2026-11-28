@@ -8,6 +8,7 @@ import { dialog } from '@/components/dialog/DialogProvider';
 import { FormScreen } from '@/components/FormScreen';
 import { TextField } from '@/components/TextField';
 import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
+import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
@@ -161,8 +162,8 @@ export default function Unirse() {
 
 const styles = StyleSheet.create({
   title: { fontSize: FontSize.display, fontWeight: FontWeight.bold, marginTop: Spacing.lg },
-  text: { fontSize: FontSize.bodyLarge, lineHeight: 28 },
-  codeInput: { fontSize: 32, letterSpacing: 6, textAlign: 'center', fontWeight: FontWeight.bold },
+  text: { fontSize: FontSize.bodyLarge, lineHeight: fs(28) },
+  codeInput: { fontSize: fs(32), letterSpacing: 6, textAlign: 'center', fontWeight: FontWeight.bold },
   camera: {
     height: 320,
     borderRadius: Radius.lg,

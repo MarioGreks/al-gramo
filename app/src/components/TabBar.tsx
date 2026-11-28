@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Radius } from '@/constants/theme';
+import { fs, fsm } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -24,7 +25,7 @@ export const TAB_ITEMS: { name: string; title: string; icon: IconName; iconActiv
 
 const BAR_PADDING = 4;
 /** Altura total de la barra flotante (alto táctil de cada pestaña = alto - 2 * relleno). */
-export const TAB_BAR_HEIGHT = 68;
+export const TAB_BAR_HEIGHT = fsm(68);
 export const TAB_BAR_SIDE_MARGIN = 16;
 export const TAB_BAR_BOTTOM_MARGIN = 12;
 
@@ -63,9 +64,9 @@ function TabItem({ title, icon, iconActive, focused, reduceMotion, onPress, onLo
       onLongPress={onLongPress}
       style={({ pressed }) => [styles.item, { opacity: pressed ? 0.6 : 1 }]}>
       <Animated.View style={iconStyle}>
-        <Ionicons name={focused ? iconActive : icon} size={28} color={color} />
+        <Ionicons name={focused ? iconActive : icon} size={fsm(28)} color={color} />
       </Animated.View>
-      <Text style={[styles.label, { color, fontWeight: focused ? '700' : '600' }]} numberOfLines={1}>
+      <Text style={[styles.label, { color, fontWeight: focused ? '700' : '600' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
         {title}
       </Text>
     </Pressable>
@@ -147,6 +148,6 @@ const styles = StyleSheet.create({
   },
   inner: { flex: 1, flexDirection: 'row' },
   pill: { position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: Radius.lg },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 56 },
-  label: { fontSize: 13 },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: fsm(56) },
+  label: { fontSize: fs(13) },
 });

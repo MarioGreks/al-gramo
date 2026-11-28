@@ -143,3 +143,9 @@ export function fotoAnadida(n: number): string {
   if (n <= 1) return '¡Apuntado! He añadido 1 cosa a la nevera.';
   return `¡Apuntado! He añadido ${n} cosas a la nevera.`;
 }
+
+/** Aviso tras añadir a la nevera lo que se ha dicho por audio. */
+export function vozAnadida(n: number): string {
+  if (n <= 1) return '¡Te he oído! He apuntado 1 cosa en la nevera.';
+  return `¡Te he oído! He apuntado ${n} cosas en la nevera.`;
+}

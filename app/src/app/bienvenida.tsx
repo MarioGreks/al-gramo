@@ -8,6 +8,7 @@ import { FormScreen } from '@/components/FormScreen';
 import { PucheritoTalk } from '@/components/pucherito/PucheritoTalk';
 import { TextField } from '@/components/TextField';
 import { FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import { bienvenida } from '@/lib/pucherito/frases';
 import { useSession } from '@/lib/session';
@@ -89,5 +90,5 @@ export default function Bienvenida() {
 
 const styles = StyleSheet.create({
   title: { fontSize: FontSize.display, fontWeight: FontWeight.bold, marginTop: Spacing.md },
-  text: { fontSize: FontSize.bodyLarge, lineHeight: 28 },
+  text: { fontSize: FontSize.bodyLarge, lineHeight: fs(28) },
 });

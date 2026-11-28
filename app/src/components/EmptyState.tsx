@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
+import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 
 type EmptyStateProps = {
@@ -41,5 +42,5 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   title: { fontSize: FontSize.title, fontWeight: FontWeight.bold, textAlign: 'center' },
-  text: { fontSize: FontSize.body, lineHeight: 26, textAlign: 'center', maxWidth: 360 },
+  text: { fontSize: FontSize.body, lineHeight: fs(26), textAlign: 'center', maxWidth: 360 },
 });

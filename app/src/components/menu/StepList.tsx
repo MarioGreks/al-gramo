@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 
 /** Pasos numerados con letra grande. */
@@ -25,5 +26,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.md, alignItems: 'flex-start' },
   number: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   numberText: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },
-  text: { flex: 1, fontSize: FontSize.bodyLarge, lineHeight: 30 },
+  text: { flex: 1, fontSize: FontSize.bodyLarge, lineHeight: fs(30) },
 });

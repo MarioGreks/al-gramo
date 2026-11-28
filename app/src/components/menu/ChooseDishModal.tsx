@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import type { Recipe } from '@/lib/planner';
 
@@ -75,7 +76,7 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: FontSize.title, fontWeight: FontWeight.bold },
   list: { gap: Spacing.sm },
-  empty: { fontSize: FontSize.body, lineHeight: 26 },
+  empty: { fontSize: FontSize.body, lineHeight: fs(26) },
   item: {
     minHeight: TouchTarget + 16,
     flexDirection: 'row',

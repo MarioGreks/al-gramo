@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { FontWeight } from '@/constants/theme';
+import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 
 import { initials } from './categories';
@@ -41,5 +42,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: { fontSize: 12, fontWeight: FontWeight.bold },
+  text: { fontSize: fs(12), fontWeight: FontWeight.bold },
 });

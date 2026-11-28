@@ -22,9 +22,13 @@ type Props = {
   onAdd: (entries: PhotoEntry[]) => Promise<void>;
   /** Vuelve a abrir la cámara. */
   onRetry: () => void;
-  /** Elegir una foto de la galería en vez de hacerla. */
-  onLibrary: () => void;
+  /** Elegir una foto de la galería en vez de hacerla (solo en modo foto). */
+  onLibrary?: () => void;
   onClose: () => void;
+  /** 'photo' (por defecto) o 'voice': cambia los textos y quita la galería. */
+  mode?: 'photo' | 'voice';
+  /** Texto que se ha entendido del audio ("He entendido: …"). */
+  transcript?: string;
 };
 
 type Row = { checked: boolean; amount: number };
@@ -46,7 +50,7 @@ function RoundButton({ symbol, label, onPress }: { symbol: string; label: string
   );
 }
 
-function ReviewList({ matches, onAdd, onClose }: Pick<Props, 'matches' | 'onAdd' | 'onClose'>) {
+function ReviewList({ matches, onAdd, onClose, transcript }: Pick<Props, 'matches' | 'onAdd' | 'onClose' | 'transcript'>) {
   const theme = useTheme();
   const [rows, setRows] = useState<Row[]>(() =>
     matches.map((m) => ({ checked: m.confidence >= 0.5, amount: m.amount })),
@@ -68,6 +72,7 @@ function ReviewList({ matches, onAdd, onClose }: Pick<Props, 'matches' | 'onAdd'
 
   return (
     <>
+      {transcript ? <Text style={[styles.hint, { color: theme.text }]}>He entendido: «{transcript}»</Text> : null}
       <Text style={[styles.hint, { color: theme.textSecondary }]}>Marca lo que sea correcto y ajusta las cantidades.</Text>
       <ScrollView contentContainerStyle={styles.list}>
         {matches.map((m, i) => {
@@ -115,18 +120,19 @@ function ReviewList({ matches, onAdd, onClose }: Pick<Props, 'matches' | 'onAdd'
   );
 }
 
-function Sheet({ phase, matches, error, onAdd, onRetry, onLibrary, onClose }: Omit<Props, 'visible'>) {
+function Sheet({ phase, matches, error, onAdd, onRetry, onLibrary, onClose, mode = 'photo', transcript }: Omit<Props, 'visible'>) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const voice = mode === 'voice';
   const empty = phase === 'error' || (phase === 'done' && matches.length === 0);
 
   return (
     <View style={[styles.sheet, { backgroundColor: theme.background, paddingBottom: 24 + insets.bottom }]}>
-      <Text style={[styles.title, { color: theme.text }]}>Foto de la nevera</Text>
+      <Text style={[styles.title, { color: theme.text }]}>{voice ? 'Lo que has dicho' : 'Foto de la nevera'}</Text>
       {phase === 'analyzing' ? (
         <View style={styles.center}>
           <Pucherito size={120} mood="thinking" />
-          <Text style={[styles.status, { color: theme.text }]}>Mirando la foto…</Text>
+          <Text style={[styles.status, { color: theme.text }]}>{voice ? 'Escuchando…' : 'Mirando la foto…'}</Text>
         </View>
       ) : empty ? (
         <>
@@ -134,16 +140,18 @@ function Sheet({ phase, matches, error, onAdd, onRetry, onLibrary, onClose }: Om
             <Pucherito size={120} mood={phase === 'error' ? 'worried' : 'idle'} />
             <Text style={[styles.status, { color: theme.text }]}>
               {phase === 'error'
-                ? (error ?? 'No se pudo analizar la foto.')
-                : 'No he reconocido nada que pueda apuntar. Prueba con más luz o más cerca.'}
+                ? (error ?? (voice ? 'No se pudo entender el audio.' : 'No se pudo analizar la foto.'))
+                : voice
+                  ? `${transcript ? `He entendido: «${transcript}». ` : ''}No he reconocido nada que pueda apuntar. Prueba a hablar más cerca y más despacio.`
+                  : 'No he reconocido nada que pueda apuntar. Prueba con más luz o más cerca.'}
             </Text>
           </View>
-          <Button title="Probar otra foto" onPress={onRetry} />
-          <Button title="Elegir de la galería" variant="secondary" onPress={onLibrary} />
+          <Button title={voice ? 'Probar otra vez' : 'Probar otra foto'} onPress={onRetry} />
+          {!voice && onLibrary ? <Button title="Elegir de la galería" variant="secondary" onPress={onLibrary} /> : null}
           <Button title="Cancelar" variant="text" onPress={onClose} />
         </>
       ) : phase === 'done' ? (
-        <ReviewList matches={matches} onAdd={onAdd} onClose={onClose} />
+        <ReviewList matches={matches} onAdd={onAdd} onClose={onClose} transcript={transcript} />
       ) : null}
     </View>
   );

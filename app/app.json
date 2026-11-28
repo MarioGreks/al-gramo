@@ -34,6 +34,15 @@
         }
       ],
       [
+        "expo-audio",
+        {
+          "microphonePermission": "Al Gramo usa el micrófono solo cuando mantienes pulsado el botón para decir qué alimentos tienes.",
+          "recordAudioAndroid": true,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#FBF6EC",

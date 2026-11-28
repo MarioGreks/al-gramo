@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
+import { fs, fsm } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Avatars } from './Avatars';
@@ -54,7 +55,7 @@ export function MealRow({ slotLabel, title, category, minutes, cooked, names, no
       onPress={onOpen}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <View style={[styles.icon, { backgroundColor: softColor(cat.color) }]}>
-        <Ionicons name={cat.icon} size={26} color={cat.color} />
+        <Ionicons name={cat.icon} size={fsm(26)} color={cat.color} />
       </View>
       <View style={styles.body}>
         <View style={styles.meta}>
@@ -83,10 +84,10 @@ export function MealRow({ slotLabel, title, category, minutes, cooked, names, no
 const styles = StyleSheet.create({
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: Spacing.md - 4 },
   pressed: { opacity: 0.7 },
-  icon: { width: 54, height: 54, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: fsm(54), height: fsm(54), borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, gap: 0 },
   slot: { fontSize: FontSize.label, fontWeight: FontWeight.semibold },
-  title: { fontSize: FontSize.body + 1, fontWeight: FontWeight.bold, lineHeight: 24 },
+  title: { fontSize: FontSize.body + 1, fontWeight: FontWeight.bold, lineHeight: fs(24) },
   notice: { fontSize: FontSize.label, fontWeight: FontWeight.semibold },
   empty: { fontSize: FontSize.bodyLarge, fontStyle: 'italic' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },

@@ -14,17 +14,19 @@ const JPEG_QUALITY = 0.6;
 export type PhotoSource = 'camera' | 'library';
 export type PhotoPhase = 'idle' | 'analyzing' | 'done' | 'error';
 
-/** Pregunta (solo la primera vez) si el usuario acepta enviar la foto a Google. */
-async function confirmPrivacy(): Promise<boolean> {
+/**
+ * Pregunta (solo la primera vez, para foto y audio a la vez) si el usuario acepta enviar la
+ * foto o el audio a Google.
+ */
+export async function confirmPrivacy(what: 'foto' | 'audio' = 'foto'): Promise<boolean> {
   try {
     if ((await AsyncStorage.getItem(PRIVACY_KEY)) === '1') return true;
   } catch {
     // Si no se puede leer, se vuelve a preguntar.
   }
   const accepted = await dialog.confirm({
-    title: 'Antes de la foto',
-    message:
-      'La foto se envía a Google (Gemini) para reconocer los alimentos. En el plan gratuito, Google puede usarla para mejorar sus productos. ¿Seguimos?',
+    title: what === 'audio' ? 'Antes de grabar' : 'Antes de la foto',
+    message: `${what === 'audio' ? 'El audio' : 'La foto'} se envía a Google (Gemini) para reconocer los alimentos. En el plan gratuito, Google puede usarlo para mejorar sus productos. ¿Seguimos?`,
     confirmText: 'Aceptar',
     mood: 'thinking',
   });
@@ -62,7 +64,7 @@ export function useFridgePhoto() {
   }, []);
 
   const start = useCallback(async (source: PhotoSource) => {
-    if (!(await confirmPrivacy())) return;
+    if (!(await confirmPrivacy('foto'))) return;
     const id = ++run.current;
     try {
       let picked: ImagePicker.ImagePickerResult;

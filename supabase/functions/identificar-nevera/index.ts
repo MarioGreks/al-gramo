@@ -1,6 +1,7 @@
 // Edge Function "identificar-nevera" (Deno, Supabase Edge Runtime).
-// Recibe una foto (base64 JPEG) y el catálogo de ingredientes; pide a Gemini que reconozca
-// los alimentos usando SOLO esos ingredientes y devuelve { items: [{ slug, amount, confidence }] }.
+// Recibe una foto (base64 JPEG) O un audio corto (base64) y el catálogo de ingredientes; pide a
+// Gemini que reconozca los alimentos usando SOLO esos ingredientes y devuelve
+// { items: [{ slug, amount, confidence }], transcript? } (transcript solo con audio).
 //
 // Seguridad: la clave de Gemini vive como secreto (GEMINI_API_KEY) y nunca llega a la app.
 // verify_jwt queda activado (valor por defecto) y además se valida al usuario aquí dentro.
@@ -8,6 +9,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const MODEL = Deno.env.get('GEMINI_MODEL') ?? 'gemini-3.1-flash-lite';
 const MAX_IMAGE_B64 = 1_500_000; // ~1,1 MB de imagen real
+const MAX_AUDIO_B64 = 1_500_000; // ~1,1 MB de audio real (de sobra para 60 s en AAC de voz)
+const AUDIO_MIMES = ['audio/mp4', 'audio/m4a', 'audio/x-m4a', 'audio/aac', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/webm'];
 const MAX_INGREDIENTS = 1500;
 const MAX_ITEMS = 40;
 
@@ -53,6 +56,23 @@ function buildPrompt(ingredients: Ingredient[]): string {
   ].join('\n');
 }
 
+function buildAudioPrompt(ingredients: Ingredient[]): string {
+  const list = ingredients.map((i) => `${i.slug} | ${i.name} | ${i.unit}`).join('\n');
+  return [
+    'Eres el ayudante de cocina de una app para hogares. Escucha el audio: una persona dice en español qué alimentos tiene en casa.',
+    'Entiende lo que dice y asócialo ÚNICAMENTE a ingredientes de esta lista (formato: slug | nombre | unidad):',
+    list,
+    'Reglas:',
+    '- Usa solo slugs de la lista. Ignora todo lo que no esté en la lista y todo lo que no sea comida.',
+    '- No repitas un slug: suma lo dicho de ese ingrediente en una sola entrada.',
+    '- "amount" es la cantidad dicha, convertida a la unidad del ingrediente (g, ml o ud): "medio kilo" son 500 g, "un kilo" 1000 g, "una docena" 12 ud, "un litro" 1000 ml, "medio litro" 500 ml, "seis huevos" 6 ud.',
+    '- Si no dice cantidad, pon una cantidad razonable (por ejemplo 1 ud o una ración normal) y una confianza baja (menos de 0,5).',
+    '- "confidence" va de 0 a 1 y refleja lo seguro que estás de haber entendido bien ese ingrediente y su cantidad.',
+    '- "transcript" es el texto que has entendido, en español y en una sola frase corta.',
+    '- Si no entiendes nada de la lista, devuelve items vacío.',
+  ].join('\n');
+}
+
 const RESPONSE_SCHEMA = {
   type: 'OBJECT',
   properties: {
@@ -72,6 +92,11 @@ const RESPONSE_SCHEMA = {
   required: ['items'],
 };
 
+const AUDIO_RESPONSE_SCHEMA = {
+  ...RESPONSE_SCHEMA,
+  properties: { ...RESPONSE_SCHEMA.properties, transcript: { type: 'STRING' } },
+};
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'Método no permitido.' }, 405);
@@ -88,36 +113,46 @@ Deno.serve(async (req) => {
   const apiKey = Deno.env.get('GEMINI_API_KEY');
   if (!apiKey) return json({ error: 'Falta el secreto GEMINI_API_KEY en Supabase.' }, 500);
 
-  // Entrada.
-  let body: { image?: unknown; ingredients?: unknown };
+  // Entrada: exactamente una de las dos, `image` o `audio`.
+  let body: { image?: unknown; audio?: unknown; audioMime?: unknown; ingredients?: unknown };
   try {
     body = await req.json();
   } catch {
     return json({ error: 'El cuerpo no es JSON válido.' }, 400);
   }
   const image = typeof body.image === 'string' ? body.image.replace(/^data:image\/\w+;base64,/, '') : '';
-  if (!image) return json({ error: 'Falta la imagen.' }, 400);
-  if (image.length > MAX_IMAGE_B64) {
+  const audio = typeof body.audio === 'string' ? body.audio.replace(/^data:audio\/[\w.+-]+;base64,/, '') : '';
+  if ((image ? 1 : 0) + (audio ? 1 : 0) !== 1) {
+    return json({ error: 'Envía exactamente uno de los dos: la imagen (image) o el audio (audio).' }, 400);
+  }
+  let audioMime = '';
+  if (audio) {
+    audioMime = typeof body.audioMime === 'string' ? body.audioMime.toLowerCase().split(';')[0].trim() : '';
+    if (!AUDIO_MIMES.includes(audioMime)) return json({ error: 'El formato de audio no está permitido.' }, 400);
+    if (audio.length > MAX_AUDIO_B64) {
+      return json({ error: 'El audio es demasiado largo (máximo 1,5 MB en base64, unos 60 segundos).' }, 400);
+    }
+  } else if (image.length > MAX_IMAGE_B64) {
     return json({ error: 'La imagen es demasiado grande (máximo 1,5 MB en base64). Reduce su tamaño.' }, 400);
   }
   const ingredients = parseIngredients(body.ingredients);
   if (!ingredients) return json({ error: 'La lista de ingredientes no es válida.' }, 400);
   const bySlug = new Map(ingredients.map((i) => [i.slug, i]));
 
-  // Llamada a Gemini (sin registrar la imagen).
+  // Llamada a Gemini (sin registrar la imagen ni el audio).
+  const media = audio ? { mime_type: audioMime, data: audio } : { mime_type: 'image/jpeg', data: image };
+  const prompt = audio ? buildAudioPrompt(ingredients) : buildPrompt(ingredients);
   let res: Response;
   try {
     res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
-        contents: [
-          { parts: [{ text: buildPrompt(ingredients) }, { inline_data: { mime_type: 'image/jpeg', data: image } }] },
-        ],
+        contents: [{ parts: [{ text: prompt }, { inline_data: media }] }],
         generationConfig: {
           temperature: 0.2,
           responseMimeType: 'application/json',
-          responseSchema: RESPONSE_SCHEMA,
+          responseSchema: audio ? AUDIO_RESPONSE_SCHEMA : RESPONSE_SCHEMA,
         },
       }),
     });
@@ -127,11 +162,11 @@ Deno.serve(async (req) => {
   if (res.status === 429) return json({ error: 'Se ha agotado la cuota gratuita de Gemini. Prueba más tarde.' }, 429);
   if (!res.ok) {
     console.error('Gemini respondió con estado', res.status);
-    return json({ error: 'Gemini no pudo analizar la foto.' }, 502);
+    return json({ error: audio ? 'Gemini no pudo entender el audio.' : 'Gemini no pudo analizar la foto.' }, 502);
   }
 
   // Validación de la respuesta.
-  let parsed: { items?: unknown };
+  let parsed: { items?: unknown; transcript?: unknown };
   try {
     const data = await res.json();
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -151,6 +186,10 @@ Deno.serve(async (req) => {
     seen.add(it.slug);
     items.push({ slug: it.slug, amount: Math.round(amount), confidence });
     if (items.length >= MAX_ITEMS) break;
+  }
+  if (audio) {
+    const transcript = typeof parsed.transcript === 'string' ? parsed.transcript.trim().slice(0, 300) : '';
+    return json({ items, transcript });
   }
   return json({ items });
 });

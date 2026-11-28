@@ -29,6 +29,23 @@ hay que activarla una vez. No hace falta instalar nada en el ordenador.
 Abre la app, ve a **Nevera** y pulsa **📷 Hacer foto**. La primera vez avisa de que la foto se envía
 a Google. Revisa lo reconocido, corrige cantidades y pulsa **Añadir a la nevera**.
 
+## Decirlo por audio
+
+Además de la foto, en **Nevera** hay un botón **🎤 Decirlo**: mantén pulsado el micrófono y di, por
+ejemplo, «tengo seis huevos, un litro de leche y medio kilo de tomates». También puedes tocar una vez
+para empezar y otra para parar. Dura como máximo 60 segundos. La app enseña lo que ha entendido y la
+misma pantalla de revisión que la foto, y no añade nada hasta que pulses **Añadir a la nevera**.
+
+- **Hay que volver a pegar el código de la función.** Si ya habías creado `identificar-nevera` para la
+  foto, abre **Edge Functions → identificar-nevera → Code**, borra el código, pega el contenido nuevo de
+  `supabase/functions/identificar-nevera/index.ts` y pulsa **Deploy**. No hay que cambiar secretos.
+- Hay que reinstalar la app (nueva compilación): el micrófono es un permiso nuevo del móvil.
+- Si aparece "Para usar el audio hay que actualizar la función", es que la función desplegada todavía
+  es la antigua (solo entiende fotos).
+- La primera vez avisa de que el audio se envía a Google (es el mismo aviso que el de la foto).
+- Si el permiso del micrófono está denegado, la app ofrece abrir los ajustes del móvil.
+- Habla cerca y despacio. Si no dices cantidad, la app apunta una estimada con poca confianza (sin marcar).
+
 ## Cosas a saber
 
 - **Privacidad:** en el plan gratuito Google puede usar las fotos para mejorar sus productos. Evita

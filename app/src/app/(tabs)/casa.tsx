@@ -6,11 +6,13 @@ import { afterTransition } from '@/lib/afterTransition';
 
 import { Button } from '@/components/Button';
 import { dialog } from '@/components/dialog/DialogProvider';
+import { FontScalePicker } from '@/components/casa/FontScalePicker';
 import { InviteModal } from '@/components/casa/InviteModal';
 import { usePucheritoSettings } from '@/components/pucherito/usePucheritoSettings';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Compact, FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import { portionLabel } from '@/lib/allergens';
 import type { Person } from '@/lib/database.types';
@@ -117,6 +119,7 @@ export default function Casa() {
             trackColor={{ true: theme.primary, false: theme.border }}
           />
         </View>
+        <FontScalePicker />
       </ScrollView>
       <InviteModal
         visible={inviting}
@@ -134,7 +137,7 @@ const styles = StyleSheet.create({
   content: { gap: Compact.gap + 2, paddingBottom: Spacing.xl },
   householdName: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.semibold },
   cardTitle: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },
-  hint: { fontSize: FontSize.label, lineHeight: 22 },
+  hint: { fontSize: FontSize.label, lineHeight: fs(22) },
   person: {
     minHeight: Compact.row,
     flexDirection: 'row',

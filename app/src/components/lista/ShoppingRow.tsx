@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Compact, FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { fsm } from '@/lib/fontScale';
 import { detailLine, formatPrice, type ShoppingEntry } from '@/lib/data';
 
 type Props = {
@@ -37,7 +38,7 @@ export function ShoppingRow({ entry, onToggle, onLongPress }: Props) {
           { borderColor: theme.primary },
           done && { backgroundColor: theme.primary },
         ]}>
-        {done ? <Ionicons name="checkmark" size={18} color={theme.onPrimary} /> : null}
+        {done ? <Ionicons name="checkmark" size={fsm(18)} color={theme.onPrimary} /> : null}
       </View>
       <View style={[styles.texts, done && styles.dim]}>
         <Text
@@ -60,7 +61,7 @@ export function ShoppingRow({ entry, onToggle, onLongPress }: Props) {
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: 56,
+    minHeight: Compact.row,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md - 2,
@@ -71,8 +72,8 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.8 },
   circle: {
-    width: 28,
-    height: 28,
+    width: fsm(28),
+    height: fsm(28),
     borderRadius: 20,
     borderWidth: 2,
     alignItems: 'center',

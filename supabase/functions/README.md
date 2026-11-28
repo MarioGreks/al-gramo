@@ -2,13 +2,20 @@
 
 ## `identificar-nevera`
 
-Recibe una foto (JPEG en base64) y la lista de ingredientes del catálogo, se la manda a Gemini
-(Google AI Studio) y devuelve `{ items: [{ slug, amount, confidence }] }`. La clave de Gemini
+Recibe una foto (JPEG en base64) **o** un audio corto (base64) y la lista de ingredientes del catálogo,
+se lo manda a Gemini (Google AI Studio) y devuelve `{ items: [{ slug, amount, confidence }] }`
+(con audio, además `transcript`: el texto entendido). La clave de Gemini
 vive como secreto en Supabase y nunca llega a la app.
 
 - Solo acepta `POST` de usuarios con sesión (se deja `verify_jwt` activado, que es lo normal, y
   además la función comprueba el usuario).
 - Rechaza imágenes de más de ~1,5 MB en base64.
+- Entrada: exactamente uno de `image` (JPEG base64) o `audio` (base64) + `audioMime` (`audio/mp4`,
+  `audio/m4a`, `audio/x-m4a`, `audio/aac`, `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/webm`).
+  Con audio, el prompt pide interpretar lo dicho contra el catálogo y convertir cantidades a la unidad
+  del ingrediente ("medio kilo" → 500 g). Máximo ~1,5 MB de audio en base64 (≈ 60 s de voz en AAC).
+- Las llamadas de foto de versiones anteriores de la app siguen funcionando igual.
+- Al actualizar el código hay que volver a pegarlo en el Dashboard (o desplegar con la CLI).
 - Códigos: `400` entrada no válida, `401` sin sesión, `429` cuota de Gemini agotada, `502` fallo de Gemini.
 - No registra la imagen en los logs.
 
@@ -27,8 +34,8 @@ vive como secreto en Supabase y nunca llega a la app.
 2. Pulsa **Get API key** y crea una clave en un proyecto nuevo (plan gratuito, sin tarjeta).
 3. Cópiala; se guarda en Supabase como secreto (siguiente apartado).
 
-Aviso: en el plan gratuito Google puede usar el contenido enviado (las fotos) para mejorar sus productos.
-La app lo avisa la primera vez que se hace una foto.
+Aviso: en el plan gratuito Google puede usar el contenido enviado (fotos y audios) para mejorar sus productos.
+La app lo avisa la primera vez que se hace una foto o se graba un audio.
 
 ### Desplegar sin instalar nada (Dashboard)
 

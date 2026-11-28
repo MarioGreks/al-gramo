@@ -4,6 +4,7 @@ import QRCode from 'react-native-qrcode-svg';
 
 import { Button } from '@/components/Button';
 import { FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { fsm } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 
 type Props = {
@@ -48,6 +49,6 @@ const styles = StyleSheet.create({
   title: { fontSize: FontSize.title, fontWeight: FontWeight.bold },
   hint: { fontSize: FontSize.bodyLarge, textAlign: 'center' },
   qrBox: { backgroundColor: '#FFFFFF', padding: Spacing.md, borderRadius: Spacing.md },
-  code: { fontSize: 56, fontWeight: FontWeight.bold, letterSpacing: 8 },
+  code: { fontSize: fsm(56), fontWeight: FontWeight.bold, letterSpacing: 8 },
   actions: { gap: Spacing.sm },
 });

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { fs } from '@/lib/fontScale';
 
 const INK = '#5A2A1A';
 const CREAM = '#FBF6EC';
@@ -70,8 +71,8 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   compact: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18 },
-  text: { fontSize: 20, lineHeight: 28, color: '#2B2A26' },
-  textCompact: { fontSize: 18, lineHeight: 25 },
+  text: { fontSize: fs(20), lineHeight: fs(28), color: '#2B2A26' },
+  textCompact: { fontSize: fs(18), lineHeight: fs(25) },
   hidden: { color: 'transparent' },
   tailDown: { position: 'absolute', bottom: -13, left: '50%', marginLeft: -14 },
   tailLeft: { position: 'absolute', left: -13, top: '50%', marginTop: -14 },

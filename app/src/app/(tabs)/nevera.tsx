@@ -8,6 +8,7 @@ import { EditAmountModal } from '@/components/nevera/EditAmountModal';
 import { NeveraHeader } from '@/components/nevera/NeveraHeader';
 import { NeveraSections } from '@/components/nevera/NeveraSections';
 import { PhotoReviewModal, type PhotoEntry } from '@/components/nevera/PhotoReviewModal';
+import { VoiceRecordSheet } from '@/components/nevera/VoiceRecordSheet';
 import { usePucherito } from '@/components/pucherito/PucheritoProvider';
 import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
 import { Screen } from '@/components/Screen';
@@ -15,10 +16,11 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { Compact, FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { NeveraItem } from '@/lib/data';
-import { errorConexion, fotoAnadida, vacioNevera } from '@/lib/pucherito/frases';
+import { errorConexion, fotoAnadida, vacioNevera, vozAnadida } from '@/lib/pucherito/frases';
 import { useSession } from '@/lib/session';
 import { adjustPantry } from '@/lib/data';
 import { useFridgePhoto } from '@/lib/useFridgePhoto';
+import { useFridgeVoice } from '@/lib/useFridgeVoice';
 import { useNevera } from '@/lib/useNevera';
 
 function NeveraContent({ householdId }: { householdId: string }) {
@@ -28,13 +30,18 @@ function NeveraContent({ householdId }: { householdId: string }) {
   const [editing, setEditing] = useState<NeveraItem | null>(null);
   const [adding, setAdding] = useState(false);
   const photo = useFridgePhoto();
+  const voice = useFridgeVoice();
   const { say } = usePucherito();
 
   function takePhoto() {
     void photo.start('camera');
   }
 
-  async function addPhoto(entries: PhotoEntry[]) {
+  function speak() {
+    void voice.open();
+  }
+
+  async function addPhoto(entries: PhotoEntry[], fromVoice = false) {
     await warn(async () => {
       await adjustPantry(
         householdId,
@@ -42,7 +49,7 @@ function NeveraContent({ householdId }: { householdId: string }) {
       );
       await load();
     });
-    say(fotoAnadida(entries.length), 'happy');
+    say(fromVoice ? vozAnadida(entries.length) : fotoAnadida(entries.length), 'happy');
   }
 
   const refresh = useCallback(async () => {
@@ -110,6 +117,7 @@ function NeveraContent({ householdId }: { householdId: string }) {
           <View style={styles.empty}>
             <PucheritoEmpty text={vacioNevera}>
               <Button title="📷 Hacer foto" onPress={takePhoto} />
+              <Button title="🎤 Decirlo" onPress={speak} />
               <Button title="Añadir algo a mano" variant="secondary" onPress={() => setAdding(true)} />
             </PucheritoEmpty>
           </View>
@@ -118,6 +126,7 @@ function NeveraContent({ householdId }: { householdId: string }) {
             <NeveraHeader items={data.items} />
             <NeveraSections items={data.items} onPick={setEditing} />
             <Button title="📷 Hacer foto" onPress={takePhoto} />
+            <Button title="🎤 Decirlo" onPress={speak} />
             <Button title="Añadir algo a mano" variant="secondary" onPress={() => setAdding(true)} />
             <Button
               title="Vaciar la nevera"
@@ -148,6 +157,27 @@ function NeveraContent({ householdId }: { householdId: string }) {
         onRetry={takePhoto}
         onLibrary={() => void photo.start('library')}
         onClose={photo.reset}
+      />
+      <VoiceRecordSheet
+        visible={voice.phase === 'ready' || voice.phase === 'recording'}
+        phase={voice.phase}
+        seconds={voice.seconds}
+        level={voice.level}
+        hint={voice.hint}
+        onStart={() => void voice.startRecording()}
+        onStop={() => void voice.stopRecording()}
+        onClose={voice.reset}
+      />
+      <PhotoReviewModal
+        mode="voice"
+        visible={voice.phase === 'analyzing' || voice.phase === 'done' || voice.phase === 'error'}
+        phase={voice.phase === 'analyzing' || voice.phase === 'done' || voice.phase === 'error' ? voice.phase : 'idle'}
+        matches={voice.matches}
+        transcript={voice.transcript}
+        error={voice.error}
+        onAdd={(entries) => addPhoto(entries, true)}
+        onRetry={speak}
+        onClose={voice.reset}
       />
     </Screen>
   );

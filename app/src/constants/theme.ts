@@ -3,6 +3,8 @@
  * espaciado, radios y tipografía grande pensada para que se lea bien.
  */
 
+import { fs, fsm } from '@/lib/fontScale';
+
 export const Colors = {
   light: {
     background: '#FBF6EC', // crema
@@ -51,7 +53,7 @@ export const Compact = {
   gap: 6, // separación entre filas o tarjetas
   pad: 12, // relleno interior de una tarjeta
   rowV: 6, // relleno vertical de una fila
-  row: 56, // altura de fila de una línea
+  row: fsm(56), // altura de fila de una línea (crece moderadamente con la letra)
 } as const;
 
 export const Radius = {
@@ -61,13 +63,13 @@ export const Radius = {
   pill: 999,
 } as const;
 
-/** Tamaños grandes: el cuerpo de texto parte de 18 para facilitar la lectura. */
+/** Tamaños grandes: el cuerpo de texto parte de 18 y escala con el ajuste «Tamaño de la letra». */
 export const FontSize = {
-  body: 18,
-  bodyLarge: 20,
-  label: 16,
-  title: 28,
-  display: 34,
+  body: fs(18),
+  bodyLarge: fs(20),
+  label: fs(16),
+  title: fs(28),
+  display: fs(34),
 } as const;
 
 export const FontWeight = {
@@ -77,4 +79,4 @@ export const FontWeight = {
 } as const;
 
 /** Altura mínima de los elementos tocables (accesibilidad). */
-export const TouchTarget = 56;
+export const TouchTarget = fsm(56);

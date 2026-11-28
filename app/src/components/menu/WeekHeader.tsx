@@ -21,7 +21,7 @@ export function WeekHeader({ label, onPrev, onNext }: WeekHeaderProps) {
   return (
     <View style={styles.row}>
       {arrow('chevron-back', 'Semana anterior', onPrev)}
-      <Text style={[styles.label, { color: theme.text }]} numberOfLines={1}>
+      <Text style={[styles.label, { color: theme.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
         {label}
       </Text>
       {arrow('chevron-forward', 'Semana siguiente', onNext)}

@@ -11,6 +11,7 @@ import Animated, {
 import { Button } from '@/components/Button';
 import { Pucherito } from '@/components/pucherito/Pucherito';
 import { FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 
 import type { DialogRequest } from './dialogBus';
@@ -104,7 +105,7 @@ const styles = StyleSheet.create({
   },
   content: { padding: Spacing.lg, gap: Spacing.sm },
   mascot: { alignItems: 'center', marginBottom: Spacing.xs },
-  title: { fontSize: 22, fontWeight: FontWeight.bold, textAlign: 'center' },
-  message: { fontSize: FontSize.body, lineHeight: 26, textAlign: 'center' },
+  title: { fontSize: fs(22), fontWeight: FontWeight.bold, textAlign: 'center' },
+  message: { fontSize: FontSize.body, lineHeight: fs(26), textAlign: 'center' },
   buttons: { gap: Spacing.sm, marginTop: Spacing.md },
 });

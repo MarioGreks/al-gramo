@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Compact, FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import type { IngredientLine } from '@/lib/recipeAmounts';
 
@@ -56,7 +57,7 @@ const styles = StyleSheet.create({
   },
   check: { width: 48, alignItems: 'center' },
   missing: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, opacity: 0.8 },
-  missingText: { fontSize: 13, fontWeight: FontWeight.semibold },
+  missingText: { fontSize: fs(13), fontWeight: FontWeight.semibold },
   name: { flex: 1, flexShrink: 1, fontSize: FontSize.body + 1 },
   amount: { flexShrink: 0, fontSize: FontSize.body + 1, fontWeight: FontWeight.bold, textAlign: 'right' },
 });

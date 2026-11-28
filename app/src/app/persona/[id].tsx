@@ -8,6 +8,7 @@ import { dialog } from '@/components/dialog/DialogProvider';
 import { FormScreen } from '@/components/FormScreen';
 import { TextField } from '@/components/TextField';
 import { FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import { ALLERGENS, PORTIONS } from '@/lib/allergens';
 import { useSession } from '@/lib/session';
@@ -232,7 +233,7 @@ export default function PersonaEditor() {
 
 const styles = StyleSheet.create({
   title: { fontSize: FontSize.display, fontWeight: FontWeight.bold },
-  hint: { fontSize: FontSize.body, lineHeight: 26 },
+  hint: { fontSize: FontSize.body, lineHeight: fs(26) },
   section: { gap: Spacing.sm },
   sectionTitle: { fontSize: FontSize.title - 4, fontWeight: FontWeight.bold },
   row: { flexDirection: 'row', gap: Spacing.sm },

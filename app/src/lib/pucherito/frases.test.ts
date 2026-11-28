@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { compraTerminada, consejoDelDia, consejos, elegir, fotoAnadida, listaHecha, menuListo, ojoNevera, presupuestoSuperado } from './frases';
+import { compraTerminada, consejoDelDia, consejos, elegir, fotoAnadida, listaHecha, menuListo, ojoNevera, presupuestoSuperado, vozAnadida } from './frases';
 
 describe('consejoDelDia', () => {
   it('hay al menos 20 consejos distintos', () => {
@@ -87,5 +87,15 @@ describe('fotoAnadida', () => {
 
   it('habla en plural con varias', () => {
     expect(fotoAnadida(5)).toContain('5 cosas');
+  });
+});
+
+describe('vozAnadida', () => {
+  it('habla en singular con una cosa', () => {
+    expect(vozAnadida(1)).toContain('1 cosa ');
+  });
+
+  it('habla en plural con varias', () => {
+    expect(vozAnadida(4)).toContain('4 cosas');
   });
 });

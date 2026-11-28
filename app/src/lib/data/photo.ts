@@ -12,23 +12,52 @@ type FunctionItem = { slug?: unknown; amount?: unknown; confidence?: unknown };
 /** Mensaje para el usuario cuando la función de la foto no está desplegada. */
 export const PHOTO_NOT_ENABLED = 'La foto aún no está activada. Mira docs/FOTO-NEVERA.md';
 
+/** Mensaje cuando la función desplegada es una versión antigua que no entiende el audio. */
+export const AUDIO_NOT_UPDATED = 'Para usar el audio hay que actualizar la función. Mira docs/FOTO-NEVERA.md';
+
 /** Traduce el error de la Edge Function a un mensaje en español. */
-async function explain(error: unknown): Promise<string> {
+async function explain(error: unknown, kind: 'foto' | 'audio' = 'foto'): Promise<string> {
   if (error instanceof FunctionsFetchError) return 'No hay conexión. Comprueba internet e inténtalo de nuevo.';
   if (error instanceof FunctionsRelayError) return PHOTO_NOT_ENABLED;
   if (error instanceof FunctionsHttpError) {
     const res = error.context as Response;
     if (res.status === 404) return PHOTO_NOT_ENABLED;
-    if (res.status === 429) return 'Hoy se ha agotado la cuota gratuita de fotos. Prueba más tarde.';
+    if (res.status === 429) return 'Hoy se ha agotado la cuota gratuita de Gemini. Prueba más tarde.';
     if (res.status === 401) return 'Tu sesión ha caducado. Cierra la app y vuelve a entrar.';
     try {
       const body = (await res.json()) as { error?: unknown };
-      if (typeof body.error === 'string' && body.error) return body.error;
+      if (typeof body.error === 'string' && body.error) {
+        // Una función antigua pide `image` y rechaza el audio con un 400.
+        if (kind === 'audio' && res.status === 400 && /imagen|formato/i.test(body.error)) return AUDIO_NOT_UPDATED;
+        return body.error;
+      }
     } catch {
       // Sin cuerpo legible: mensaje genérico.
     }
+    if (kind === 'audio' && res.status === 400) return AUDIO_NOT_UPDATED;
   }
-  return 'No se pudo analizar la foto. Inténtalo de nuevo.';
+  return kind === 'audio'
+    ? 'No se pudo entender el audio. Inténtalo de nuevo.'
+    : 'No se pudo analizar la foto. Inténtalo de nuevo.';
+}
+
+/** Envía a la función la foto o el audio junto con el catálogo y cruza la respuesta con él. */
+async function callFunction(
+  media: { image: string } | { audio: string; audioMime: string },
+  kind: 'foto' | 'audio',
+): Promise<{ matches: PhotoMatch[]; transcript: string }> {
+  const catalog = await loadCatalog();
+  const bySlug = new Map(catalog.ingredients.map((i) => [i.slug, i]));
+  const ingredients = catalog.ingredients.map((i) => ({ slug: i.slug, name: i.name, unit: i.unit }));
+
+  const { data, error } = await supabase.functions.invoke('identificar-nevera', {
+    body: { ...media, ingredients },
+  });
+  if (error) throw new Error(await explain(error, kind));
+
+  const items: FunctionItem[] = Array.isArray(data?.items) ? data.items : [];
+  const transcript = typeof data?.transcript === 'string' ? data.transcript.trim() : '';
+  return { matches: matchItems(items, bySlug), transcript };
 }
 
 /**
@@ -36,17 +65,18 @@ async function explain(error: unknown): Promise<string> {
  * con el catálogo, y devuelve lo reconocido. Lanza Error con un mensaje en español.
  */
 export async function identifyFridgePhoto(base64: string): Promise<PhotoMatch[]> {
-  const catalog = await loadCatalog();
-  const bySlug = new Map(catalog.ingredients.map((i) => [i.slug, i]));
-  const ingredients = catalog.ingredients.map((i) => ({ slug: i.slug, name: i.name, unit: i.unit }));
+  return (await callFunction({ image: base64 }, 'foto')).matches;
+}
 
-  const { data, error } = await supabase.functions.invoke('identificar-nevera', {
-    body: { image: base64, ingredients },
-  });
-  if (error) throw new Error(await explain(error));
-
-  const items: FunctionItem[] = Array.isArray(data?.items) ? data.items : [];
-  return matchItems(items, bySlug);
+/**
+ * Envía un audio corto (base64, sin prefijo; `mime` p. ej. 'audio/mp4') a la misma función y
+ * devuelve lo reconocido y el texto que ha entendido. Lanza Error con un mensaje en español.
+ */
+export async function identifyFridgeAudio(
+  base64: string,
+  mime: string,
+): Promise<{ matches: PhotoMatch[]; transcript: string }> {
+  return callFunction({ audio: base64, audioMime: mime }, 'audio');
 }
 
 /** Cruza la respuesta con el catálogo y descarta lo que no encaja. Exportada para pruebas. */

@@ -14,6 +14,7 @@ import { categoryStyle, softColor } from '@/components/menu/categories';
 import { IngredientList } from '@/components/menu/IngredientList';
 import { StepList } from '@/components/menu/StepList';
 import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
+import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import {
   loadMenu,
@@ -277,7 +278,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xs,
   },
   badgeText: { fontSize: FontSize.body, fontWeight: FontWeight.bold },
-  title: { fontSize: FontSize.display, fontWeight: FontWeight.bold, lineHeight: 42 },
+  title: { fontSize: FontSize.display, fontWeight: FontWeight.bold, lineHeight: fs(42) },
   stamp: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -288,7 +289,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xs,
   },
   stampText: { fontSize: FontSize.body, fontWeight: FontWeight.bold },
-  body: { fontSize: FontSize.bodyLarge, lineHeight: 30 },
+  body: { fontSize: FontSize.bodyLarge, lineHeight: fs(30) },
   section: { fontSize: FontSize.title - 4, fontWeight: FontWeight.bold, marginTop: Spacing.sm },
   chips: { flexDirection: 'row', gap: Spacing.sm, paddingRight: Spacing.md },
   actions: { gap: Spacing.md, marginTop: Spacing.lg },
