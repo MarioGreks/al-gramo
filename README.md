@@ -8,6 +8,46 @@ productos reales de supermercados españoles y control de la nevera para no tira
 > Al Gramo es un proyecto independiente y de código abierto. No está afiliado a ningún
 > supermercado ni a otras aplicaciones del sector.
 
+## Cómo funciona
+
+### Uso en casa
+
+```mermaid
+flowchart TD
+    A([Abrir la app]) --> B{¿Ya hay hogar?}
+    B -- No --> C[Crear mi hogar]
+    B -- No --> D[Unirme con QR o código]
+    C --> E[Añadir personas<br/>ración, alergias, lo que no le gusta]
+    D --> F
+    E --> F[Menú de la semana<br/>filtros de tiempo y presupuesto]
+    F --> G[Lista de la compra al gramo<br/>paquetes y precios reales]
+    G --> H[Tachar en el súper<br/>se ve en todos los móviles]
+    H --> I[(Nevera compartida)]
+    J[📷 Foto o 🎤 audio<br/>Gemini reconoce los alimentos] --> K[Revisar y confirmar] --> I
+    I --> L[Cocinar una receta del menú]
+    L -- resta lo usado --> I
+    I -- sobras --> F
+```
+
+### Por dentro
+
+```mermaid
+flowchart LR
+    subgraph Móviles del hogar
+        M1[App Expo<br/>Android]
+    end
+    subgraph Supabase gratuito
+        DB[(Postgres + RLS<br/>hogares, menú, lista, nevera)]
+        RT[Realtime]
+        FN[Edge Function<br/>identificar-nevera]
+    end
+    GH[GitHub Actions<br/>cada noche] --> SC[Conector Mercadona] -->|productos y precios| DB
+    M1 <-->|datos del hogar| DB
+    RT -->|cambios al momento| M1
+    M1 -->|foto o audio| FN -->|clave en secreto| GM[Gemini]
+    EAS[EAS Update] -->|versiones nuevas| M1
+```
+
 ## Estructura del repositorio
 
 ```
@@ -19,7 +59,7 @@ al-gramo/
 └─ docs/                 # Documentación y diseño
 ```
 
-Algunas carpetas aparecerán a medida que avance el desarrollo.
+
 
 ## Requisitos
 
