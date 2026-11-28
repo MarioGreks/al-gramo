@@ -11,8 +11,7 @@ import type {
   Recipe as RecipeRow,
   RecipeIngredient as RecipeIngredientRow,
 } from '@/lib/database.types';
-import type { Ingredient, PantryItem, Person, Product, Recipe } from '@/lib/planner';
-import type { AmountUnit } from '@/lib/planner';
+import type { AmountUnit, Ingredient, PantryItem, Person, Product, Recipe } from '@/lib/planner';
 
 /** Convierte a número (numeric de Postgres puede llegar como texto) con valor por defecto. */
 function num(value: number | string | null | undefined, fallback: number): number {

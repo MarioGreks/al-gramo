@@ -16,6 +16,7 @@ import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import { portionLabel } from '@/lib/allergens';
 import type { Person } from '@/lib/database.types';
+import { useReminderSwitch } from '@/lib/useReminder';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
@@ -23,6 +24,7 @@ export default function Casa() {
   const theme = useTheme();
   const { household, isAdmin, refreshHousehold } = useSession();
   const { beep, setBeep } = usePucheritoSettings();
+  const reminder = useReminderSwitch();
   const [people, setPeople] = useState<Person[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -116,6 +118,15 @@ export default function Casa() {
             accessibilityLabel="Bip de Pucherito al hablar"
             value={beep}
             onValueChange={setBeep}
+            trackColor={{ true: theme.primary, false: theme.border }}
+          />
+        </View>
+        <View style={[styles.beepRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <Text style={[styles.beepLabel, { color: theme.text }]}>Recordatorio del domingo</Text>
+          <Switch
+            accessibilityLabel="Recordatorio del domingo"
+            value={reminder.enabled}
+            onValueChange={(v) => void reminder.toggle(v)}
             trackColor={{ true: theme.primary, false: theme.border }}
           />
         </View>

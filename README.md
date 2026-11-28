@@ -3,7 +3,7 @@
 App Android para hogares: menú semanal, lista de la compra calculada al gramo con
 productos reales de supermercados españoles y control de la nevera para no tirar comida.
 
-> Estado: MVP en desarrollo. Todavía no hay versión estable.
+> Estado: MVP funcional. Se puede instalar como APK en Android y recibir actualizaciones.
 
 > Al Gramo es un proyecto independiente y de código abierto. No está afiliado a ningún
 > supermercado ni a otras aplicaciones del sector.
@@ -43,6 +43,8 @@ Las variables `EXPO_PUBLIC_*` van en `app/.env`. Para conectar la app con Supaba
 El diseño completo está en [docs/DISENO.md](docs/DISENO.md).
 La guía para conectar Supabase está en [docs/CONFIGURAR-SUPABASE.md](docs/CONFIGURAR-SUPABASE.md).
 La guía para activar la foto de la nevera (Gemini) está en [docs/FOTO-NEVERA.md](docs/FOTO-NEVERA.md).
+Para generar la APK e instalarla en otros móviles, y para publicar actualizaciones, sigue [docs/INSTALAR-APK.md](docs/INSTALAR-APK.md).
+Los secretos y el lanzamiento manual de la actualización de catálogos están en [docs/GITHUB.md](docs/GITHUB.md).
 
 ## Licencia
 

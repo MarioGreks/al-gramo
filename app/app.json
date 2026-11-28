@@ -20,9 +20,6 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.algramo.app"
     },
-    "web": {
-      "favicon": "./assets/images/favicon.png"
-    },
     "plugins": [
       "expo-router",
       [
@@ -43,6 +40,13 @@
         }
       ],
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#3F7D3A"
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#FBF6EC",
@@ -54,6 +58,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     }
   }
 }

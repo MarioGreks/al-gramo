@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TAB_BAR_BOTTOM_MARGIN, TAB_BAR_HEIGHT, TAB_ITEMS, TabBar } from '@/components/TabBar';
 import { useTheme } from '@/hooks/use-theme';
+import { useReminderSetup } from '@/lib/useReminder';
 import { useSession } from '@/lib/session';
 
 /** Aire entre el contenido y la barra flotante. */
@@ -14,6 +15,7 @@ export default function TabsLayout() {
   const { household } = useSession();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
+  useReminderSetup();
   if (!household) return <Redirect href={'/bienvenida' as Href} />;
   return (
     <Tabs

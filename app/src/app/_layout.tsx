@@ -4,6 +4,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, useColorScheme } from 'react-native';
 
+import { AppUpdateWatcher } from '@/components/AppUpdateWatcher';
 import { Button } from '@/components/Button';
 import { DialogProvider } from '@/components/dialog/DialogProvider';
 import { Message } from '@/components/Message';
@@ -81,6 +82,7 @@ export default function RootLayout() {
       <PucheritoProvider>
         <DialogProvider>
           <Gate />
+          <AppUpdateWatcher />
         </DialogProvider>
       </PucheritoProvider>
     </SessionProvider>

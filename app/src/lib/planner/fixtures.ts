@@ -38,7 +38,7 @@ export function prod(
 export function recipe(
   id: string,
   category: string,
-  lines: Array<[slug: string, amount: number] | [slug: string, amount: number, optional: true]>,
+  lines: (readonly [slug: string, amount: number] | readonly [slug: string, amount: number, optional: true])[],
   mealSlots: Recipe['mealSlots'] = ['comida', 'cena'],
 ): Recipe {
   return {

@@ -1,0 +1,58 @@
+# EAS Build usa este archivo EN LUGAR de .gitignore para decidir qué sube al servidor.
+#
+# Por qué existe: app/.env (ignorado por git) contiene EXPO_OWNER, EAS_PROJECT_ID y las
+# claves PÚBLICAS de Supabase (EXPO_PUBLIC_*). Sin él, la compilación en la nube no
+# tendría owner, projectId ni conexión con Supabase. Aquí se repiten las reglas de
+# app/.gitignore y del .gitignore de la raíz, pero SIN excluir app/.env.
+# Nunca guardes en app/.env secretos reales (p. ej. la service_role de Supabase).
+
+# Dependencias y artefactos de Expo
+node_modules/
+.expo/
+dist/
+web-build/
+scratch-export/
+expo-env.d.ts
+
+# Builds
+*.apk
+*.aab
+
+# Proyectos nativos generados por prebuild
+/ios
+/android
+.kotlin/
+
+# Variables de entorno locales (app/.env SÍ se sube; el resto no)
+.env.*
+!.env.example
+
+# Claves y certificados
+*.keystore
+*.jks
+*.p8
+*.p12
+*.pem
+*.key
+*.mobileprovision
+credentials.json
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+
+# Logs y temporales
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.metro-health-check*
+*.tsbuildinfo
+example
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Herramientas locales
+.claude/
+.vscode/
