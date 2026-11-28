@@ -2,6 +2,7 @@
  * Lógica pura de la lista de la compra: filas de shopping_items <-> entradas de pantalla,
  * pasillos, formatos de cantidades y precios. No importa Supabase, así que se prueba con vitest.
  */
+import { unitQuantityLabel } from '@/lib/amountLabels';
 import type { ShoppingItemInsert, ShoppingItemRow } from '@/lib/database.types';
 import { applyPurchase, round2 } from '@/lib/planner';
 import type { AmountUnit, Ingredient, Product, ShoppingList } from '@/lib/planner';
@@ -86,17 +87,22 @@ export function packageLabel(packages: number, packageAmount: number | null, pac
   return packageAmount && packageUnit ? `${base} de ${formatAmount(packageAmount, packageUnit)}` : base;
 }
 
+/** Cantidad necesaria: por unidades usa el nombre ("4½ dientes de ajo"); si no, "70 g". */
+function neededLabel(e: ShoppingEntry): string {
+  return e.unit === 'ud' ? unitQuantityLabel(e.neededAmount, e.forName ?? e.name) : formatAmount(e.neededAmount, e.unit);
+}
+
 /** Segunda línea de la fila: "Usas 70 g · paquete de 210 g" o "Usas 1,2 kg · 2 paquetes de 1 kg". */
 export function detailLine(e: ShoppingEntry): string {
   if (e.kind === 'custom') return '';
-  if (e.kind === 'missing') return `Necesitas ${formatAmount(e.neededAmount, e.unit)}`;
+  if (e.kind === 'missing') return `Necesitas ${neededLabel(e)}`;
   const pack =
     e.packages === 1
       ? e.packageAmount && e.packageUnit
         ? `paquete de ${formatAmount(e.packageAmount, e.packageUnit)}`
         : 'paquete'
       : packageLabel(e.packages, e.packageAmount, e.packageUnit);
-  return `Usas ${formatAmount(e.neededAmount, e.unit)} · ${pack}`;
+  return `Usas ${neededLabel(e)} · ${pack}`;
 }
 
 /** Filas a insertar para una lista calculada: productos y, sin producto, recordatorios. */

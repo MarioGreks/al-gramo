@@ -1,49 +1,38 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Redirect, Tabs, type Href } from 'expo-router';
+import { Easing } from 'react-native';
+import { Redirect, type Href } from 'expo-router';
+import { Tabs } from 'expo-router/js-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FontSize, FontWeight } from '@/constants/theme';
+import { TAB_BAR_BOTTOM_MARGIN, TAB_BAR_HEIGHT, TAB_ITEMS, TabBar } from '@/components/TabBar';
 import { useTheme } from '@/hooks/use-theme';
 import { useSession } from '@/lib/session';
 
-type IconName = keyof typeof Ionicons.glyphMap;
-
-const tabs: { name: string; title: string; icon: IconName; iconActive: IconName }[] = [
-  { name: 'index', title: 'Menú', icon: 'restaurant-outline', iconActive: 'restaurant' },
-  { name: 'lista', title: 'Lista', icon: 'cart-outline', iconActive: 'cart' },
-  { name: 'nevera', title: 'Nevera', icon: 'snow-outline', iconActive: 'snow' },
-  { name: 'casa', title: 'Casa', icon: 'home-outline', iconActive: 'home' },
-];
+/** Aire entre el contenido y la barra flotante. */
+const CONTENT_GAP = 8;
 
 export default function TabsLayout() {
-  const theme = useTheme();
   const { household } = useSession();
+  const insets = useSafeAreaInsets();
+  const theme = useTheme();
   if (!household) return <Redirect href={'/bienvenida' as Href} />;
   return (
     <Tabs
+      tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: theme.primary,
-        tabBarInactiveTintColor: theme.textSecondary,
-        tabBarLabelStyle: { fontSize: FontSize.label, fontWeight: FontWeight.semibold },
-        tabBarStyle: {
-          backgroundColor: theme.surface,
-          borderTopColor: theme.border,
-          height: 72,
-          paddingTop: 6,
-          paddingBottom: 8,
-        },
+        // Transición nativa de React Navigation 7: desplazamiento corto + fundido.
+        // Fundido con frenado suave: sin desplazamiento lateral, que en móviles modestos se nota brusco.
+        animation: 'fade',
+        // Todas las pestañas se montan al entrar (sin montar en mitad de la animación)
+        // y las que no se ven se congelan para no gastar trabajo mientras tanto.
+        lazy: false,
+        freezeOnBlur: true,
+        transitionSpec: { animation: 'timing', config: { duration: 180, easing: Easing.out(Easing.cubic) } },
+        // La barra flota sobre el contenido: se deja su hueco en cada pantalla.
+        sceneStyle: { backgroundColor: theme.background, paddingBottom: TAB_BAR_HEIGHT + TAB_BAR_BOTTOM_MARGIN + insets.bottom + CONTENT_GAP },
       }}>
-      {tabs.map((t) => (
-        <Tabs.Screen
-          key={t.name}
-          name={t.name}
-          options={{
-            title: t.title,
-            tabBarIcon: ({ color, focused, size }) => (
-              <Ionicons name={focused ? t.iconActive : t.icon} size={size + 4} color={color as string} />
-            ),
-          }}
-        />
+      {TAB_ITEMS.map((t) => (
+        <Tabs.Screen key={t.name} name={t.name} options={{ title: t.title }} />
       ))}
     </Tabs>
   );

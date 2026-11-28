@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { afterTransition } from '@/lib/afterTransition';
 
 import { Button } from '@/components/Button';
+import { dialog } from '@/components/dialog/DialogProvider';
 import { InviteModal } from '@/components/casa/InviteModal';
 import { usePucheritoSettings } from '@/components/pucherito/usePucheritoSettings';
 import { Screen } from '@/components/Screen';
@@ -41,33 +43,27 @@ export default function Casa() {
 
   // Recarga al volver a la pestaña (por ejemplo tras guardar una persona).
   useFocusEffect(
-    useCallback(() => {
-      void loadPeople();
-    }, [loadPeople]),
+    useCallback(() => afterTransition(() => void loadPeople()), [loadPeople]),
   );
 
-  function changeCode() {
+  async function changeCode() {
     if (!household) return;
-    Alert.alert(
-      '¿Cambiar el código?',
-      'El código y el QR actuales dejarán de funcionar para nuevas personas. Quienes ya están en el hogar no se verán afectados.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Cambiar',
-          onPress: async () => {
-            setBusy(true);
-            const { error } = await supabase.rpc('regenerate_invite_code', { hid: household.id });
-            if (error) {
-              Alert.alert('No se pudo cambiar el código', error.message);
-            } else {
-              await refreshHousehold();
-            }
-            setBusy(false);
-          },
-        },
-      ],
-    );
+    const ok = await dialog.confirm({
+      title: '¿Cambiar el código?',
+      message:
+        'El código y el QR de ahora dejarán de valer para quien quiera unirse. Quienes ya están en el hogar no notarán nada.',
+      confirmText: 'Cambiar',
+      mood: 'thinking',
+    });
+    if (!ok) return;
+    setBusy(true);
+    const { error } = await supabase.rpc('regenerate_invite_code', { hid: household.id });
+    if (error) {
+      void dialog.notify({ title: 'No se pudo cambiar el código', message: error.message, mood: 'worried' });
+    } else {
+      await refreshHousehold();
+    }
+    setBusy(false);
   }
 
   if (!household) return null;

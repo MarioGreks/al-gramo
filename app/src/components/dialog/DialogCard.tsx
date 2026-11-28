@@ -1,0 +1,110 @@
+import { useEffect, useRef, type ComponentRef } from 'react';
+import { AccessibilityInfo, findNodeHandle, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+
+import { Button } from '@/components/Button';
+import { Pucherito } from '@/components/pucherito/Pucherito';
+import { FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+import type { DialogRequest } from './dialogBus';
+
+const DURATION = 180;
+const PUCHERITO_SIZE = 72;
+
+type Props = {
+  request: DialogRequest;
+  onAnswer: (value: unknown) => void;
+};
+
+/** Fondo oscurecido y tarjeta centrada con título, mensaje y botones apilados a lo ancho. */
+export function DialogCard({ request, onAnswer }: Props) {
+  const theme = useTheme();
+  const reduced = useReducedMotion();
+  const progress = useSharedValue(reduced ? 1 : 0);
+  const titleRef = useRef<ComponentRef<typeof Text>>(null);
+
+  useEffect(() => {
+    if (!reduced) {
+      progress.set(withTiming(1, { duration: DURATION, easing: Easing.out(Easing.quad) }));
+    }
+    // El lector de pantalla empieza por el título.
+    const timer = setTimeout(() => {
+      const node = titleRef.current ? findNodeHandle(titleRef.current) : null;
+      if (node) AccessibilityInfo.setAccessibilityFocus(node);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [progress, reduced]);
+
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
+  const cardStyle = useAnimatedStyle(() => ({
+    opacity: progress.get(),
+    transform: [{ scale: 0.96 + 0.04 * progress.get() }],
+  }));
+
+  return (
+    <View style={styles.root} accessibilityViewIsModal>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]} />
+      <Animated.View
+        accessibilityRole="alert"
+        style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }, cardStyle]}>
+        <ScrollView
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.content}>
+          {request.mood ? (
+            <View style={styles.mascot}>
+              <Pucherito size={PUCHERITO_SIZE} mood={request.mood} />
+            </View>
+          ) : null}
+          <Text
+            ref={titleRef}
+            accessible
+            accessibilityRole="header"
+            style={[styles.title, { color: theme.text }]}>
+            {request.title}
+          </Text>
+          {request.message ? (
+            <Text style={[styles.message, { color: theme.textSecondary }]}>{request.message}</Text>
+          ) : null}
+          <View style={styles.buttons}>
+            {request.buttons.map((b, i) => (
+              <Button
+                key={`${i}-${b.text}`}
+                title={b.text}
+                variant={b.style === 'cancel' ? 'text' : b.style === 'destructive' ? 'danger' : 'primary'}
+                onPress={() => onAnswer(b.value)}
+              />
+            ))}
+          </View>
+        </ScrollView>
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, justifyContent: 'center', paddingHorizontal: Spacing.lg },
+  backdrop: { backgroundColor: 'rgba(0,0,0,0.55)' },
+  card: {
+    borderRadius: 28,
+    borderWidth: 1,
+    maxHeight: '88%',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  content: { padding: Spacing.lg, gap: Spacing.sm },
+  mascot: { alignItems: 'center', marginBottom: Spacing.xs },
+  title: { fontSize: 22, fontWeight: FontWeight.bold, textAlign: 'center' },
+  message: { fontSize: FontSize.body, lineHeight: 26, textAlign: 'center' },
+  buttons: { gap: Spacing.sm, marginTop: Spacing.md },
+});

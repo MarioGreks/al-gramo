@@ -1,11 +1,14 @@
 import { router, type Href } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Alert, Dimensions, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedKeyboard, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 
 import { Button } from '@/components/Button';
+import { dialog } from '@/components/dialog/DialogProvider';
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { AddItemBar } from '@/components/lista/AddItemBar';
 import { ListSummary } from '@/components/lista/ListSummary';
+import { StickySummary } from '@/components/lista/StickySummary';
 import { ShoppingSections } from '@/components/lista/ShoppingSections';
 import { WeekHeader } from '@/components/menu/WeekHeader';
 import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
@@ -29,21 +32,9 @@ function ListaContent({ householdId, userId }: { householdId: string; userId: st
   // Estado "todo tachado" anterior (null = aún sin datos): la celebración solo salta al cambiar.
   const wasDone = useRef<boolean | null>(null);
 
-  // Teclado: el hueco inferior sigue la animación del teclado en el hilo de UI (sube y baja suave).
-  // Se descuenta lo que ya hay debajo de la pantalla (barra de pestañas).
-  const keyboard = useAnimatedKeyboard();
-  const belowScreen = useSharedValue(0);
-  const wrapRef = useRef<ComponentRef<typeof View>>(null);
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const keyboardPad = useAnimatedStyle(() => ({
-    paddingBottom: Math.max(0, keyboard.height.value - belowScreen.value),
-  }));
-  const measureBelow = () =>
-    wrapRef.current?.measureInWindow((_x: number, y: number, _w: number, h: number) => {
-      belowScreen.value = Math.max(0, Dimensions.get('screen').height - (y + h));
-    });
-  // Al tocar el campo de "Añadir algo suelto", baja sola hasta él cuando el teclado ya está fuera.
-  const scrollToInput = () => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 320);
+  // Posición del scroll (hilo de UI) y punto a partir del cual la tarjeta de resumen sale de la vista.
+  const scrollY = useSharedValue(0);
+  const summaryEnd = useSharedValue(0);
 
   const summary = data ? summarize(data.entries) : null;
   const allDone = summary?.allDone ?? null;
@@ -66,7 +57,11 @@ function ListaContent({ householdId, userId }: { householdId: string; userId: st
   }, [load]);
 
   function alertError(e: unknown) {
-    Alert.alert('No se pudo completar', e instanceof Error ? e.message : 'Inténtalo de nuevo.');
+    void dialog.notify({
+      title: 'No se pudo completar',
+      message: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+      mood: 'worried',
+    });
   }
 
   async function run(action: () => Promise<void>) {
@@ -84,33 +79,34 @@ function ListaContent({ householdId, userId }: { householdId: string; userId: st
     say(listaHecha(result.total), 'celebrate');
   }
 
-  function confirmRemake() {
-    Alert.alert(
-      '¿Rehacer la lista?',
-      'Se volverá a calcular lo que falta. Lo que ya habéis tachado se queda como está.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Rehacer', onPress: () => void run(makeList) },
-      ],
-    );
+  async function confirmRemake() {
+    const ok = await dialog.confirm({
+      title: '¿Rehacer la lista?',
+      message: 'Volveremos a calcular lo que falta. Lo que ya habéis tachado se queda como está.',
+      confirmText: 'Rehacer',
+      mood: 'thinking',
+    });
+    if (ok) void run(makeList);
   }
 
-  function confirmClear() {
-    Alert.alert(
-      '¿Vaciar la lista?',
-      'Se borra toda la lista de esta semana, también lo tachado. Lo que ya está en la nevera se queda.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Vaciar', style: 'destructive', onPress: () => void run(clear) },
-      ],
-    );
+  async function confirmClear() {
+    const ok = await dialog.confirm({
+      title: '¿Vaciar la lista?',
+      message: 'Se borra toda la lista de esta semana, también lo tachado. Lo que ya está en la nevera se queda.',
+      confirmText: 'Vaciar',
+      destructive: true,
+    });
+    if (ok) void run(clear);
   }
 
-  function confirmDelete(entry: ShoppingEntry) {
-    Alert.alert('¿Borrar de la lista?', entry.name, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Borrar', style: 'destructive', onPress: () => void run(() => remove(entry)) },
-    ]);
+  async function confirmDelete(entry: ShoppingEntry) {
+    const ok = await dialog.confirm({
+      title: '¿Borrar de la lista?',
+      message: entry.name,
+      confirmText: 'Borrar',
+      destructive: true,
+    });
+    if (ok) void run(() => remove(entry));
   }
 
   if (error && !data) {
@@ -137,47 +133,51 @@ function ListaContent({ householdId, userId }: { householdId: string; userId: st
 
   return (
     <Screen>
-      <View ref={wrapRef} style={styles.flex} onLayout={measureBelow}>
-      <Animated.View style={[styles.flex, keyboardPad]}>
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}>
-        <ScreenTitle>Lista</ScreenTitle>
-        <WeekHeader
-          label={formatWeekRangeShort(week)}
-          onPrev={() => setWeek(addDays(week, -7))}
-          onNext={() => setWeek(addDays(week, 7))}
-        />
-        {!data.hasMenu && !hasList ? (
-          <View style={styles.empty}>
-            <PucheritoEmpty text={`${vacioLista} Primero hay que preparar el menú.`}>
-              <Button title="Ir al menú" onPress={() => router.navigate('/' as Href)} />
-            </PucheritoEmpty>
-          </View>
-        ) : !hasList ? (
-          <View style={styles.empty}>
-            <PucheritoEmpty text="Ya hay menú. Hago la lista al gramo con los productos de Mercadona.">
-              <Button title="Hacer la lista de la compra" onPress={() => void run(makeList)} loading={busy} />
-            </PucheritoEmpty>
-          </View>
-        ) : (
-          <>
-            <ListSummary summary={summary} done={done} />
-            <ShoppingSections
-              entries={data.entries}
-              onToggle={(e) => void toggle(e).catch(alertError)}
-              onLongPress={confirmDelete}
-            />
-            <AddItemBar onAdd={addCustom} onFocus={scrollToInput} />
-            <Button title="Rehacer la lista" variant="secondary" onPress={confirmRemake} loading={busy} />
-            <Button title="Vaciar la lista" variant="text" onPress={confirmClear} disabled={busy} />
-          </>
-        )}
-        {data.hasMenu && !hasList ? <AddItemBar onAdd={addCustom} onFocus={scrollToInput} /> : null}
-      </ScrollView>
-      </Animated.View>
+      <View style={styles.flex}>
+        <KeyboardAwareScrollView
+          scrollY={scrollY}
+          contentContainerStyle={styles.content}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}>
+          <ScreenTitle>Lista</ScreenTitle>
+          <WeekHeader
+            label={formatWeekRangeShort(week)}
+            onPrev={() => setWeek(addDays(week, -7))}
+            onNext={() => setWeek(addDays(week, 7))}
+          />
+          {!data.hasMenu && !hasList ? (
+            <View style={styles.empty}>
+              <PucheritoEmpty text={`${vacioLista} Primero hay que preparar el menú.`}>
+                <Button title="Ir al menú" onPress={() => router.navigate('/' as Href)} />
+              </PucheritoEmpty>
+            </View>
+          ) : !hasList ? (
+            <View style={styles.empty}>
+              <PucheritoEmpty text="Ya hay menú. Hago la lista al gramo con los productos de Mercadona.">
+                <Button title="Hacer la lista de la compra" onPress={() => void run(makeList)} loading={busy} />
+              </PucheritoEmpty>
+            </View>
+          ) : (
+            <>
+              <View
+                onLayout={(e) => {
+                  const { y, height } = e.nativeEvent.layout;
+                  summaryEnd.value = y + height;
+                }}>
+                <ListSummary summary={summary} done={done} />
+              </View>
+              <ShoppingSections
+                entries={data.entries}
+                onToggle={(e) => void toggle(e).catch(alertError)}
+                onLongPress={confirmDelete}
+              />
+              <AddItemBar onAdd={addCustom} />
+              <Button title="Rehacer la lista" variant="secondary" onPress={confirmRemake} loading={busy} />
+              <Button title="Vaciar la lista" variant="text" onPress={confirmClear} disabled={busy} />
+            </>
+          )}
+          {data.hasMenu && !hasList ? <AddItemBar onAdd={addCustom} /> : null}
+        </KeyboardAwareScrollView>
+        {hasList ? <StickySummary summary={summary} done={done} scrollY={scrollY} threshold={summaryEnd} /> : null}
       </View>
     </Screen>
   );

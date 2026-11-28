@@ -97,6 +97,14 @@ describe('rowsToEntries', () => {
     expect(detailLine({ ...entries[0], neededAmount: 70, packageAmount: 210, packages: 1 })).toBe('Usas 70 g · paquete de 210 g');
   });
 
+  it('detalle por unidades usa el nombre del ingrediente con fracciones', () => {
+    const base = { ...entries[0], packages: 1, packageAmount: 150, packageUnit: 'g' as const, unit: 'ud' as const };
+    expect(detailLine({ ...base, forName: 'Diente de ajo', neededAmount: 4.5 })).toBe('Usas 4½ dientes de ajo · paquete de 150 g');
+    expect(detailLine({ ...base, forName: 'Limón', neededAmount: 1.25, packageAmount: 210 })).toBe('Usas 1¼ limones · paquete de 210 g');
+    expect(detailLine({ ...base, forName: 'Huevo', neededAmount: 1 })).toBe('Usas 1 huevo · paquete de 150 g');
+    expect(detailLine({ ...base, kind: 'missing', forName: 'Limón', neededAmount: 2 })).toBe('Necesitas 2 limones');
+  });
+
   it('importe dividido entre carro y pendiente', () => {
     const s = summarize([{ ...entries[0], checked: true, price: 2 }, { ...entries[0], id: 'z', price: 3.25 }, entries[1]]);
     expect(s.checkedTotal).toBe(2);

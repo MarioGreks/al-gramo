@@ -1,5 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { afterTransition } from '@/lib/afterTransition';
 
 import {
   addCustomItem,
@@ -59,7 +60,7 @@ export function useShoppingList(householdId: string, userId: string, week: strin
   // Recarga al volver a la pestaña y escucha cambios de otros móviles mientras está a la vista.
   useFocusEffect(
     useCallback(() => {
-      void load();
+      const cancelLoad = afterTransition(() => void load());
       let timer: ReturnType<typeof setTimeout> | null = null;
       const unsubscribe = subscribeShoppingList(householdId, (change) => {
         const rowId = change.row.id;
@@ -82,6 +83,7 @@ export function useShoppingList(householdId: string, userId: string, week: strin
         timer = setTimeout(() => void loadRef.current(), 400);
       });
       return () => {
+        cancelLoad();
         if (timer) clearTimeout(timer);
         unsubscribe();
       };

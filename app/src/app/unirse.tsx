@@ -1,9 +1,10 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { dialog } from '@/components/dialog/DialogProvider';
 import { FormScreen } from '@/components/FormScreen';
 import { TextField } from '@/components/TextField';
 import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
@@ -36,7 +37,11 @@ export default function Unirse() {
   async function join(rawCode: string) {
     const clean = rawCode.trim().toUpperCase();
     if (clean.length !== 6) {
-      Alert.alert('Código incompleto', 'El código tiene 6 letras y números.');
+      void dialog.notify({
+        title: 'Código incompleto',
+        message: 'El código tiene 6 letras y números.',
+        mood: 'thinking',
+      });
       return;
     }
     setBusy(true);
@@ -44,7 +49,7 @@ export default function Unirse() {
     if (error) {
       setBusy(false);
       scanning.current = false;
-      Alert.alert('No se pudo unir', error.message);
+      void dialog.notify({ title: 'No se pudo unir', message: error.message, mood: 'worried' });
       return;
     }
     // Al cargar el hogar, esta pantalla redirige sola a las pestañas.
@@ -72,9 +77,15 @@ export default function Unirse() {
     const c = extractCode(data);
     scanning.current = true;
     if (!c) {
-      Alert.alert('Ese QR no es de Al Gramo', 'Pide que te enseñen el QR de «Invitar a alguien» en la pestaña Casa.', [
-        { text: 'Vale', onPress: () => (scanning.current = false) },
-      ]);
+      void dialog
+        .notify({
+          title: 'Ese QR no es de Al Gramo',
+          message: 'Pide que te enseñen el QR de «Invitar a alguien» en la pestaña Casa.',
+          mood: 'thinking',
+        })
+        .then(() => {
+          scanning.current = false;
+        });
       return;
     }
     void join(c);

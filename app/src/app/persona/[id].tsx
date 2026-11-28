@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { dialog } from '@/components/dialog/DialogProvider';
 import { FormScreen } from '@/components/FormScreen';
 import { TextField } from '@/components/TextField';
 import { FontSize, FontWeight, Spacing } from '@/constants/theme';
@@ -44,7 +45,11 @@ export default function PersonaEditor() {
       const { data, error } = await supabase.from('people').select('*').eq('id', id).single();
       if (cancelled) return;
       if (error || !data) {
-        Alert.alert('No se pudo cargar a la persona', error?.message ?? 'No existe.');
+        void dialog.notify({
+          title: 'No se pudo cargar a la persona',
+          message: error?.message ?? 'No existe.',
+          mood: 'worried',
+        });
         goBack();
         return;
       }
@@ -98,7 +103,7 @@ export default function PersonaEditor() {
   async function save() {
     const trimmed = name.trim();
     if (!trimmed) {
-      Alert.alert('Falta el nombre', 'Escribe el nombre de la persona.');
+      void dialog.notify({ title: 'Falta el nombre', message: 'Escribe el nombre de la persona.', mood: 'thinking' });
       return;
     }
     if (!household) return;
@@ -114,28 +119,26 @@ export default function PersonaEditor() {
       : await supabase.from('people').update(values).eq('id', id);
     setSaving(false);
     if (error) {
-      Alert.alert('No se pudo guardar', error.message);
+      void dialog.notify({ title: 'No se pudo guardar', message: error.message, mood: 'worried' });
       return;
     }
     if (primera) router.replace('/casa' as Href);
     else goBack();
   }
 
-  function confirmDelete() {
-    Alert.alert('¿Borrar a esta persona?', `Se borrará a ${name.trim() || 'esta persona'} del hogar. No se puede deshacer.`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Borrar',
-        style: 'destructive',
-        onPress: async () => {
-          setSaving(true);
-          const { error } = await supabase.from('people').delete().eq('id', id);
-          setSaving(false);
-          if (error) Alert.alert('No se pudo borrar', error.message);
-          else goBack();
-        },
-      },
-    ]);
+  async function confirmDelete() {
+    const ok = await dialog.confirm({
+      title: '¿Borrar a esta persona?',
+      message: `Se borrará a ${name.trim() || 'esta persona'} del hogar. No se puede deshacer.`,
+      confirmText: 'Borrar',
+      destructive: true,
+    });
+    if (!ok) return;
+    setSaving(true);
+    const { error } = await supabase.from('people').delete().eq('id', id);
+    setSaving(false);
+    if (error) void dialog.notify({ title: 'No se pudo borrar', message: error.message, mood: 'worried' });
+    else goBack();
   }
 
   if (loading) {

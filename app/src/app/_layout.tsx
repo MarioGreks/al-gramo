@@ -1,10 +1,11 @@
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, useColorScheme } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { DialogProvider } from '@/components/dialog/DialogProvider';
 import { Message } from '@/components/Message';
 import { PucheritoProvider } from '@/components/pucherito/PucheritoProvider';
 import { Screen } from '@/components/Screen';
@@ -59,13 +60,31 @@ export default function RootLayout() {
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(theme.background).catch(() => {});
   }, [theme.background]);
+  // Tema de navegación con NUESTROS colores: el fondo que se transparenta durante las
+  // transiciones entre pantallas es el del tema (antes era gris claro por defecto).
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      background: theme.background,
+      card: theme.surface,
+      text: theme.text,
+      border: theme.border,
+      primary: theme.primary,
+    },
+  };
   return (
+    <ThemeProvider value={navTheme}>
     <SessionProvider>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <PucheritoProvider>
-        <Gate />
+        <DialogProvider>
+          <Gate />
+        </DialogProvider>
       </PucheritoProvider>
     </SessionProvider>
+    </ThemeProvider>
   );
 }
 

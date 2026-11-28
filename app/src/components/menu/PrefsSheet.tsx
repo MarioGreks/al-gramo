@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { dialog } from '@/components/dialog/DialogProvider';
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { TextField } from '@/components/TextField';
 import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -57,14 +59,18 @@ function Sheet({ prefs, onUseWeek, onSaveForever, onClose }: Omit<Props, 'visibl
       await action(draft());
       onClose();
     } catch (e) {
-      Alert.alert('No se pudo guardar', e instanceof Error ? e.message : 'Inténtalo de nuevo.');
+      void dialog.notify({
+        title: 'No se pudo guardar',
+        message: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+        mood: 'worried',
+      });
     }
     setBusy(false);
   }
 
   return (
     <View style={[styles.sheet, { backgroundColor: theme.background, paddingBottom: 24 + insets.bottom }]}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView contentContainerStyle={styles.content} avoidKeyboard={false} fill={false}>
         <Text style={[styles.title, { color: theme.text }]}>Ajustes del menú</Text>
         <TimeOptions label="Tiempo máximo entre semana" value={weekday} onChange={setWeekday} />
         <TimeOptions label="Tiempo máximo en fin de semana" value={weekend} onChange={setWeekend} />
@@ -86,7 +92,7 @@ function Sheet({ prefs, onUseWeek, onSaveForever, onClose }: Omit<Props, 'visibl
         <Button title="Usar solo esta semana" onPress={() => void run(onUseWeek)} disabled={invalid} loading={busy} />
         <Button title="Guardar para siempre" variant="secondary" onPress={() => void run(onSaveForever)} disabled={invalid || busy} />
         <Button title="Cancelar" variant="text" onPress={onClose} disabled={busy} />
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </View>
   );
 }

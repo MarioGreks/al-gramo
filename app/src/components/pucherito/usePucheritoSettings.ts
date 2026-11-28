@@ -12,24 +12,32 @@ function emit() {
   listeners.forEach((l) => l());
 }
 
+let started = false;
+
 async function load() {
-  if (loaded) return;
-  loaded = true;
+  if (started) return;
+  started = true;
   try {
     const raw = await AsyncStorage.getItem(KEY);
-    if (raw !== null) {
-      beep = raw === '1';
-      emit();
-    }
+    if (raw !== null) beep = raw === '1';
   } catch {
     // Sin almacenamiento se queda el valor por defecto (activado).
+  } finally {
+    // Solo ahora se sabe la preferencia real.
+    loaded = true;
+    emit();
   }
 }
 
 /** Valor actual de la preferencia, para código que no es un componente. */
 export function isBeepEnabled(): boolean {
-  return beep;
+  // Hasta haber leído la preferencia guardada, silencio: así nunca suena si se dejó quitado.
+  return loaded && beep;
 }
+
+// Se lee la preferencia en cuanto se carga este módulo (al arrancar la app),
+// no cuando se abre la pantalla Casa.
+void load();
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

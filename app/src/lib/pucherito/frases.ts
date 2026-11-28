@@ -137,3 +137,9 @@ export function ojoNevera(nombres: string[]): string {
       : `${vistos.slice(0, -1).join(', ')} y ${vistos[vistos.length - 1]}`;
   return `Ojo, llevan días en la nevera: ${texto}. Conviene gastarlos pronto.`;
 }
+
+/** Aviso tras añadir a la nevera lo reconocido en una foto. */
+export function fotoAnadida(n: number): string {
+  if (n <= 1) return '¡Apuntado! He añadido 1 cosa a la nevera.';
+  return `¡Apuntado! He añadido ${n} cosas a la nevera.`;
+}

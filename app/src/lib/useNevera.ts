@@ -1,5 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { afterTransition } from '@/lib/afterTransition';
 
 import {
   adjustPantry,
@@ -46,7 +47,7 @@ export function useNevera(householdId: string) {
 
   useFocusEffect(
     useCallback(() => {
-      void load();
+      const cancelLoad = afterTransition(() => void load());
       let timer: ReturnType<typeof setTimeout> | null = null;
       const unsubscribe = subscribePantry(householdId, () => {
         // Agrupa ráfagas de cambios en una sola recarga.
@@ -54,6 +55,7 @@ export function useNevera(householdId: string) {
         timer = setTimeout(() => void loadRef.current(), 250);
       });
       return () => {
+        cancelLoad();
         if (timer) clearTimeout(timer);
         unsubscribe();
       };

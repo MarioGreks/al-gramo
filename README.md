@@ -42,6 +42,7 @@ Las variables `EXPO_PUBLIC_*` van en `app/.env`. Para conectar la app con Supaba
 
 El diseño completo está en [docs/DISENO.md](docs/DISENO.md).
 La guía para conectar Supabase está en [docs/CONFIGURAR-SUPABASE.md](docs/CONFIGURAR-SUPABASE.md).
+La guía para activar la foto de la nevera (Gemini) está en [docs/FOTO-NEVERA.md](docs/FOTO-NEVERA.md).
 
 ## Licencia
 

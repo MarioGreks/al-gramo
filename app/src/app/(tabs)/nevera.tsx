@@ -1,19 +1,24 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { dialog } from '@/components/dialog/DialogProvider';
 import { AddByHandModal } from '@/components/nevera/AddByHandModal';
 import { EditAmountModal } from '@/components/nevera/EditAmountModal';
 import { NeveraHeader } from '@/components/nevera/NeveraHeader';
 import { NeveraSections } from '@/components/nevera/NeveraSections';
+import { PhotoReviewModal, type PhotoEntry } from '@/components/nevera/PhotoReviewModal';
+import { usePucherito } from '@/components/pucherito/PucheritoProvider';
 import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Compact, FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { NeveraItem } from '@/lib/data';
-import { errorConexion, vacioNevera } from '@/lib/pucherito/frases';
+import { errorConexion, fotoAnadida, vacioNevera } from '@/lib/pucherito/frases';
 import { useSession } from '@/lib/session';
+import { adjustPantry } from '@/lib/data';
+import { useFridgePhoto } from '@/lib/useFridgePhoto';
 import { useNevera } from '@/lib/useNevera';
 
 function NeveraContent({ householdId }: { householdId: string }) {
@@ -22,6 +27,23 @@ function NeveraContent({ householdId }: { householdId: string }) {
   const [refreshing, setRefreshing] = useState(false);
   const [editing, setEditing] = useState<NeveraItem | null>(null);
   const [adding, setAdding] = useState(false);
+  const photo = useFridgePhoto();
+  const { say } = usePucherito();
+
+  function takePhoto() {
+    void photo.start('camera');
+  }
+
+  async function addPhoto(entries: PhotoEntry[]) {
+    await warn(async () => {
+      await adjustPantry(
+        householdId,
+        entries.map((e) => ({ ingredientId: e.ingredient.id, delta: e.amount, unit: e.ingredient.unit })),
+      );
+      await load();
+    });
+    say(fotoAnadida(entries.length), 'happy');
+  }
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -34,8 +56,28 @@ function NeveraContent({ householdId }: { householdId: string }) {
     try {
       await action();
     } catch (e) {
-      Alert.alert('No se pudo completar', e instanceof Error ? e.message : 'Inténtalo de nuevo.');
+      void dialog.notify({
+        title: 'No se pudo completar',
+        message: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+        mood: 'worried',
+      });
       throw e;
+    }
+  }
+
+  async function confirmClear() {
+    const ok = await dialog.confirm({
+      title: '¿Vaciar la nevera?',
+      message: 'Se borra todo lo que hay apuntado en la nevera. No se puede deshacer.',
+      confirmText: 'Vaciar',
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await clear();
+    } catch (e) {
+      const text = e instanceof Error ? e.message : String((e as { message?: unknown })?.message ?? e);
+      void dialog.notify({ title: 'No se pudo vaciar', message: text, mood: 'worried' });
     }
   }
 
@@ -67,27 +109,20 @@ function NeveraContent({ householdId }: { householdId: string }) {
         {data.items.length === 0 ? (
           <View style={styles.empty}>
             <PucheritoEmpty text={vacioNevera}>
-              <Button title="Añadir algo a mano" onPress={() => setAdding(true)} />
+              <Button title="📷 Hacer foto" onPress={takePhoto} />
+              <Button title="Añadir algo a mano" variant="secondary" onPress={() => setAdding(true)} />
             </PucheritoEmpty>
           </View>
         ) : (
           <>
             <NeveraHeader items={data.items} />
             <NeveraSections items={data.items} onPick={setEditing} />
+            <Button title="📷 Hacer foto" onPress={takePhoto} />
             <Button title="Añadir algo a mano" variant="secondary" onPress={() => setAdding(true)} />
             <Button
               title="Vaciar la nevera"
               variant="text"
-              onPress={() =>
-                Alert.alert('¿Vaciar la nevera?', 'Se borra todo lo que hay apuntado en la nevera. No se puede deshacer.', [
-                  { text: 'Cancelar', style: 'cancel' },
-                  {
-                    text: 'Vaciar',
-                    style: 'destructive',
-                    onPress: () => void clear().catch((e) => Alert.alert('No se pudo vaciar', String(e?.message ?? e))),
-                  },
-                ])
-              }
+              onPress={() => void confirmClear()}
             />
           </>
         )}
@@ -103,6 +138,16 @@ function NeveraContent({ householdId }: { householdId: string }) {
         ingredients={data.ingredients}
         onAdd={(ingredient, amount) => warn(() => add(ingredient, amount))}
         onClose={() => setAdding(false)}
+      />
+      <PhotoReviewModal
+        visible={photo.phase !== 'idle'}
+        phase={photo.phase}
+        matches={photo.matches}
+        error={photo.error}
+        onAdd={addPhoto}
+        onRetry={takePhoto}
+        onLibrary={() => void photo.start('library')}
+        onClose={photo.reset}
       />
     </Screen>
   );

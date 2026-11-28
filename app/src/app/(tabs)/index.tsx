@@ -1,8 +1,10 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { afterTransition } from '@/lib/afterTransition';
 
 import { Button } from '@/components/Button';
+import { dialog } from '@/components/dialog/DialogProvider';
 import { Message } from '@/components/Message';
 import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
 import { usePucherito } from '@/components/pucherito/PucheritoProvider';
@@ -41,9 +43,7 @@ function MenuContent({ householdId }: { householdId: string }) {
 
   // Recarga al volver a la pestaña (y al cambiar de semana).
   useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
+    useCallback(() => afterTransition(() => void load()), [load]),
   );
 
   const refresh = useCallback(async () => {
@@ -57,7 +57,11 @@ function MenuContent({ householdId }: { householdId: string }) {
     try {
       await action();
     } catch (e) {
-      Alert.alert('No se pudo completar', e instanceof Error ? e.message : 'Inténtalo de nuevo.');
+      void dialog.notify({
+        title: 'No se pudo completar',
+        message: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+        mood: 'worried',
+      });
     }
     setBusy(false);
   }
@@ -72,15 +76,14 @@ function MenuContent({ householdId }: { householdId: string }) {
     }
   }
 
-  function confirmRegenerate() {
-    Alert.alert(
-      '¿Volver a generar el menú?',
-      'Se cambiarán los platos de esta semana. Lo que ya habéis cocinado se queda como está.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Volver a generar', onPress: () => void run(generateAndCelebrate) },
-      ],
-    );
+  async function confirmRegenerate() {
+    const ok = await dialog.confirm({
+      title: '¿Volver a generar el menú?',
+      message: 'Cambiaremos los platos de esta semana. Lo que ya habéis cocinado se queda como está.',
+      confirmText: 'Volver a generar',
+      mood: 'thinking',
+    });
+    if (ok) void run(generateAndCelebrate);
   }
 
   function openChooser(date: string, slot: MealSlot) {

@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { dialog } from '@/components/dialog/DialogProvider';
 import { Chip } from '@/components/Chip';
 import { Message } from '@/components/Message';
 import { Screen } from '@/components/Screen';
@@ -120,7 +121,11 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
   async function toggle(personId: string) {
     const next = attendees.includes(personId) ? attendees.filter((id) => id !== personId) : [...attendees, personId];
     if (next.length === 0) {
-      Alert.alert('Falta alguien', 'Tiene que comer al menos una persona.');
+      void dialog.notify({
+        title: 'Falta alguien',
+        message: 'Tiene que comer al menos una persona.',
+        mood: 'thinking',
+      });
       return;
     }
     const before = attendees;
@@ -129,7 +134,11 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
       await setAttendance(mealId, next);
     } catch (e) {
       setAttendees(before);
-      Alert.alert('No se pudo guardar', e instanceof Error ? e.message : 'Inténtalo de nuevo.');
+      void dialog.notify({
+        title: 'No se pudo guardar',
+        message: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+        mood: 'worried',
+      });
     }
   }
 
@@ -152,29 +161,36 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
       await replaceMeal(mealId, r.id);
       await load();
     } catch (e) {
-      Alert.alert('No se pudo cambiar', e instanceof Error ? e.message : 'Inténtalo de nuevo.');
+      void dialog.notify({
+        title: 'No se pudo cambiar',
+        message: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+        mood: 'worried',
+      });
     }
     setBusy(false);
   }
 
-  function confirmCooked() {
-    Alert.alert('¿Ya lo habéis cocinado?', 'Restaremos los ingredientes de la nevera.', [
-      { text: 'Todavía no', style: 'cancel' },
-      {
-        text: 'Sí, ya está',
-        onPress: async () => {
-          setBusy(true);
-          try {
-            await markCooked(householdId, mealId, recipe!, attendees, ctx.people, ctx.pantry);
-            goBack();
-            say(platoCocinado, 'happy');
-          } catch (e) {
-            Alert.alert('No se pudo guardar', e instanceof Error ? e.message : 'Inténtalo de nuevo.');
-          }
-          setBusy(false);
-        },
-      },
-    ]);
+  async function confirmCooked() {
+    const ok = await dialog.confirm({
+      title: '¿Ya lo habéis cocinado?',
+      message: 'Restaremos los ingredientes de la nevera.',
+      confirmText: 'Sí, ya está',
+      cancelText: 'Todavía no',
+    });
+    if (!ok) return;
+    setBusy(true);
+    try {
+      await markCooked(householdId, mealId, recipe!, attendees, ctx.people, ctx.pantry);
+      goBack();
+      say(platoCocinado, 'happy');
+    } catch (e) {
+      void dialog.notify({
+        title: 'No se pudo guardar',
+        message: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+        mood: 'worried',
+      });
+    }
+    setBusy(false);
   }
 
   return (

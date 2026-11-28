@@ -1,8 +1,9 @@
 import { Redirect, router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { dialog } from '@/components/dialog/DialogProvider';
 import { FormScreen } from '@/components/FormScreen';
 import { PucheritoTalk } from '@/components/pucherito/PucheritoTalk';
 import { TextField } from '@/components/TextField';
@@ -23,7 +24,11 @@ export default function Bienvenida() {
   async function createHousehold() {
     const trimmed = name.trim();
     if (!trimmed) {
-      Alert.alert('Falta el nombre', 'Escribe un nombre para tu hogar, por ejemplo «Casa de los abuelos».');
+      void dialog.notify({
+        title: 'Falta el nombre',
+        message: 'Escribe un nombre para tu hogar, por ejemplo «Casa de los abuelos».',
+        mood: 'thinking',
+      });
       return;
     }
     setBusy(true);
@@ -32,7 +37,7 @@ export default function Bienvenida() {
     if (error) {
       setBusy(false);
       setJustCreated(false);
-      Alert.alert('No se pudo crear el hogar', error.message);
+      void dialog.notify({ title: 'No se pudo crear el hogar', message: error.message, mood: 'worried' });
       return;
     }
     try {
