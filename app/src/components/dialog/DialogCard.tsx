@@ -131,6 +131,7 @@ const styles = StyleSheet.create({
   mascot: { alignItems: 'center', marginBottom: Spacing.xs },
   title: { fontSize: fs(22), fontWeight: FontWeight.bold, textAlign: 'center' },
   message: { fontSize: FontSize.body, lineHeight: fs(26), textAlign: 'center' },
-  hidden: { color: 'transparent' },
+  // Casi transparente (alfa 1/255): con 'transparent' (color 0) Android lo trata como «sin color» y pinta el texto.
+  hidden: { color: '#00000001' },
   buttons: { gap: Spacing.sm, marginTop: Spacing.md },
 });

@@ -73,7 +73,8 @@ const styles = StyleSheet.create({
   compact: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18 },
   text: { fontSize: fs(20), lineHeight: fs(28), color: '#2B2A26' },
   textCompact: { fontSize: fs(18), lineHeight: fs(25) },
-  hidden: { color: 'transparent' },
+  // Casi transparente (alfa 1/255): con 'transparent' (color 0) Android lo trata como «sin color» y pinta el texto.
+  hidden: { color: '#00000001' },
   tailDown: { position: 'absolute', bottom: -13, left: '50%', marginLeft: -14 },
   tailLeft: { position: 'absolute', left: -13, top: '50%', marginTop: -14 },
 });
