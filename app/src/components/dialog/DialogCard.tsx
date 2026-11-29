@@ -1,5 +1,13 @@
-import { useEffect, useRef, type ComponentRef } from 'react';
-import { AccessibilityInfo, findNodeHandle, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import {
+  AccessibilityInfo,
+  findNodeHandle,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -18,6 +26,8 @@ import type { DialogRequest } from './dialogBus';
 
 const DURATION = 180;
 const PUCHERITO_SIZE = 72;
+/** Milisegundos por letra cuando Pucherito «escribe» el mensaje. */
+const TYPE_MS = 24;
 
 type Props = {
   request: DialogRequest;
@@ -42,6 +52,24 @@ export function DialogCard({ request, onAnswer }: Props) {
     }, 250);
     return () => clearTimeout(timer);
   }, [progress, reduced]);
+
+  // Con Pucherito, el mensaje aparece letra a letra, como en un juego. Tocarlo lo muestra entero.
+  const message = request.message ?? '';
+  const typing = Boolean(request.mood) && !reduced && message.length > 0;
+  const [shown, setShown] = useState(typing ? 0 : message.length);
+  useEffect(() => {
+    if (!typing) return;
+    const timer = setInterval(() => {
+      setShown((n) => {
+        if (n >= message.length) {
+          clearInterval(timer);
+          return n;
+        }
+        return n + 1;
+      });
+    }, TYPE_MS);
+    return () => clearInterval(timer);
+  }, [typing, message]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
   const cardStyle = useAnimatedStyle(() => ({
@@ -71,8 +99,18 @@ export function DialogCard({ request, onAnswer }: Props) {
             style={[styles.title, { color: theme.text }]}>
             {request.title}
           </Text>
-          {request.message ? (
-            <Text style={[styles.message, { color: theme.textSecondary }]}>{request.message}</Text>
+          {message ? (
+            <Pressable
+              disabled={shown >= message.length}
+              onPress={() => setShown(message.length)}
+              accessible
+              accessibilityLabel={message}>
+              {/* El resto va transparente para que el texto no cambie de sitio mientras se escribe. */}
+              <Text style={[styles.message, { color: theme.textSecondary }]}>
+                {message.slice(0, shown)}
+                <Text style={styles.hidden}>{message.slice(shown)}</Text>
+              </Text>
+            </Pressable>
           ) : null}
           <View style={styles.buttons}>
             {request.buttons.map((b, i) => (
@@ -107,5 +145,6 @@ const styles = StyleSheet.create({
   mascot: { alignItems: 'center', marginBottom: Spacing.xs },
   title: { fontSize: fs(22), fontWeight: FontWeight.bold, textAlign: 'center' },
   message: { fontSize: FontSize.body, lineHeight: fs(26), textAlign: 'center' },
+  hidden: { color: 'transparent' },
   buttons: { gap: Spacing.sm, marginTop: Spacing.md },
 });
