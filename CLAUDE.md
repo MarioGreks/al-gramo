@@ -15,19 +15,20 @@ La app se actualiza sola con **EAS Update** (OTA). Reinstalar la APK es la excep
 - Cambiar permisos o plugins en `app.json` / `app.config.ts`.
 - Cambiar el icono de la app o la pantalla de carga.
 - Actualizar Expo o React Native.
-- Cambiar `version` en `app.json`.
 
-**Versión:** `runtimeVersion` usa la política `appVersion`, así que cada `version` es una familia aparte: una APK 1.0.1 solo recibe las OTA de la 1.0.1. No subas `version` por costumbre ni por un cambio que puede ir por OTA, porque las APK instaladas dejan de recibir actualizaciones hasta que se reinstalan. Súbela solo cuando ya haya que hacer una APK nueva por otro motivo, y avisa antes al usuario de que tendrá que reinstalar.
+**Versión (requisito del usuario: las actualizaciones tienen que llegar solas, sin reinstalar):**
+- `version` en `app.json` es la versión visible (1.1.0, 1.2.0…). Súbela libremente en cada cambio considerable: no afecta a las OTA.
+- `runtimeVersion` es un valor **fijo** (ahora `"1.0.1"`), no una política. Las APK instaladas solo reciben OTA con ese mismo valor. **No lo cambies** salvo que el cambio necesite APK nueva (lista de arriba); en ese caso avisa al usuario **antes**, porque quien tenga la app tendrá que instalar la APK una vez.
+- Nunca vuelvas a `"policy": "appVersion"`: ataría las OTA al número de versión.
 
 ## Publicar un cambio considerable
 
 Cuando un cambio considerable (función nueva o cambio visible, no un retoque de una línea) sale por OTA o con APK nueva, hay que dejar las tres partes con la misma versión:
 
-1. **App:** OTA en el canal `preview` (o APK nueva, según lo de arriba).
+1. **App:** sube `version`, publica la OTA en `preview` y compila una APK con EAS Build (`--profile preview`) para el release `vX.Y.Z` de GitHub (archivo `Al-Gramo.apk`), así quien descarga la app tiene ya lo último. La APK no obliga a reinstalar a nadie mientras `runtimeVersion` no cambie.
 2. **GitHub:** push a `main`, revisando antes que no haya claves, `.env` ni datos personales.
 3. **Archivo personal:** con la skill `subir-archivo`.
-   - Si el cambio fue por OTA, la versión de la ficha se queda igual que la de `app.json`. Solo se actualiza la fecha y, si hace falta, la descripción o la guía.
-   - Si hubo APK nueva, la ficha lleva la nueva versión y el enlace al release.
+   - La ficha lleva la misma `version` que `app.json` y el botón de descarga apunta al release nuevo.
 
 Para cambios pequeños, pregunta al usuario si quiere sincronizarlos.
 

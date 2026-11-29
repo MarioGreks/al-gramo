@@ -74,11 +74,18 @@ Para la APK del perfil `production`, usa `--channel production`.
   imágenes y fuentes dentro de `app/src` o `app/assets`.
 - **APK nueva**: instalar o quitar una dependencia con código nativo, cambiar los plugins o
   permisos de `app.json`, cambiar el icono o la pantalla de carga, actualizar la versión de
-  Expo o de React Native, o cambiar `version` en `app.json`.
+  Expo o de React Native.
 
-La actualización solo la reciben las APK con la misma `version` de `app.json`
-(`runtimeVersion` con política `appVersion`). Si subes la versión, hay que generar una APK
-nueva; las instaladas con la versión anterior siguen recibiendo las actualizaciones de la suya.
+### Número de versión y `runtimeVersion`
+
+En `app.json` hay dos campos distintos:
+
+- `version` (1.1.0, 1.2.0…): la versión que ve la gente. Se puede subir cuando se quiera y
+  **no corta las actualizaciones automáticas**.
+- `runtimeVersion` (fijo, ahora `"1.0.1"`): la "base nativa". Una actualización solo llega a
+  las APK con el mismo `runtimeVersion`. **Solo se cambia** cuando hay un cambio que necesita APK
+  nueva (lista de arriba); entonces se compila la APK y quien tenga la anterior debe instalarla
+  una vez.
 
 ## Límites del plan gratuito
 
