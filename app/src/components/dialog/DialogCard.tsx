@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, type ComponentRef } from 'react';
 import {
   AccessibilityInfo,
   findNodeHandle,
@@ -18,6 +18,7 @@ import Animated, {
 
 import { Button } from '@/components/Button';
 import { Pucherito } from '@/components/pucherito/Pucherito';
+import { usePucheritoSpeech } from '@/components/pucherito/usePucheritoSpeech';
 import { FontSize, FontWeight, Spacing } from '@/constants/theme';
 import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
@@ -26,8 +27,6 @@ import type { DialogRequest } from './dialogBus';
 
 const DURATION = 180;
 const PUCHERITO_SIZE = 72;
-/** Milisegundos por letra cuando Pucherito «escribe» el mensaje. */
-const TYPE_MS = 24;
 
 type Props = {
   request: DialogRequest;
@@ -53,23 +52,10 @@ export function DialogCard({ request, onAnswer }: Props) {
     return () => clearTimeout(timer);
   }, [progress, reduced]);
 
-  // Con Pucherito, el mensaje aparece letra a letra, como en un juego. Tocarlo lo muestra entero.
+  // Con Pucherito, el mensaje lo «dice» él: letra a letra, moviendo la boca y con su bip,
+  // igual que en el bocadillo. Tocar el texto lo completa al instante.
   const message = request.message ?? '';
-  const typing = Boolean(request.mood) && !reduced && message.length > 0;
-  const [shown, setShown] = useState(typing ? 0 : message.length);
-  useEffect(() => {
-    if (!typing) return;
-    const timer = setInterval(() => {
-      setShown((n) => {
-        if (n >= message.length) {
-          clearInterval(timer);
-          return n;
-        }
-        return n + 1;
-      });
-    }, TYPE_MS);
-    return () => clearInterval(timer);
-  }, [typing, message]);
+  const speech = usePucheritoSpeech(message, { animate: Boolean(request.mood) && message.length > 0 });
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
   const cardStyle = useAnimatedStyle(() => ({
@@ -89,7 +75,7 @@ export function DialogCard({ request, onAnswer }: Props) {
           contentContainerStyle={styles.content}>
           {request.mood ? (
             <View style={styles.mascot}>
-              <Pucherito size={PUCHERITO_SIZE} mood={request.mood} />
+              <Pucherito size={PUCHERITO_SIZE} mood={request.mood} mouthOpen={speech.mouth} />
             </View>
           ) : null}
           <Text
@@ -101,14 +87,14 @@ export function DialogCard({ request, onAnswer }: Props) {
           </Text>
           {message ? (
             <Pressable
-              disabled={shown >= message.length}
-              onPress={() => setShown(message.length)}
+              disabled={speech.done}
+              onPress={speech.finish}
               accessible
               accessibilityLabel={message}>
               {/* El resto va transparente para que el texto no cambie de sitio mientras se escribe. */}
               <Text style={[styles.message, { color: theme.textSecondary }]}>
-                {message.slice(0, shown)}
-                <Text style={styles.hidden}>{message.slice(shown)}</Text>
+                {speech.shown}
+                <Text style={styles.hidden}>{message.slice(speech.shown.length)}</Text>
               </Text>
             </Pressable>
           ) : null}

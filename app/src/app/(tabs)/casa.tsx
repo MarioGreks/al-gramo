@@ -1,5 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { router, useFocusEffect, type Href } from 'expo-router';
+import * as Updates from 'expo-updates';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { afterTransition } from '@/lib/afterTransition';
@@ -137,6 +139,7 @@ export default function Casa() {
           />
         </View>
         <FontScalePicker />
+        <Text style={[styles.version, { color: theme.textSecondary }]}>{versionLabel()}</Text>
       </ScrollView>
       <InviteModal
         visible={inviting}
@@ -150,7 +153,15 @@ export default function Casa() {
   );
 }
 
+/** «Versión 1.1.2 · 29/11/2026»: la versión que corre ahora y la fecha de la actualización aplicada. */
+function versionLabel(): string {
+  const version = Constants.expoConfig?.version ?? '?';
+  const date = Updates.createdAt;
+  return date ? `Versión ${version} · ${date.toLocaleDateString('es-ES')}` : `Versión ${version}`;
+}
+
 const styles = StyleSheet.create({
+  version: { fontSize: FontSize.label, textAlign: 'center', marginTop: Spacing.sm },
   content: { gap: Compact.gap + 2, paddingBottom: Spacing.xl },
   householdName: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.semibold },
   cardTitle: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },
