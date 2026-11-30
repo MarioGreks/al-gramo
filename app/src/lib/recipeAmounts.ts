@@ -16,6 +16,10 @@ export type IngredientLine = {
   label: string;
   /** La despensa cubre la cantidad. */
   covered: boolean;
+  /** Cantidad que falta en la unidad del ingrediente (0 si está cubierto). */
+  missing: number;
+  /** Texto amable de lo que falta, con el mismo formato que `label`. */
+  missingLabel: string;
 };
 
 const FRACTIONS: Record<number, string> = { 0: '', 0.5: '½' };
@@ -52,6 +56,10 @@ export function buildIngredientLines(
     if (!ing) return [];
     const amount = ri.amountPerServing * portions;
     const isSpice = ing.aisle === 'aceites_especias';
+    const have = pantryById.get(ing.id) ?? 0;
+    const missing = Math.max(0, amount - have);
+    const text = (n: number) =>
+      ing.unit === 'ud' ? unitAmountLabel(n, ing.name) : friendlyAmount(n, ing.unit, isSpice);
     return [
       {
         ingredientId: ing.id,
@@ -59,9 +67,10 @@ export function buildIngredientLines(
         optional: ri.optional,
         amount,
         unit: ing.unit,
-        label:
-          ing.unit === 'ud' ? unitAmountLabel(amount, ing.name) : friendlyAmount(amount, ing.unit, isSpice),
-        covered: amount > 0 && (pantryById.get(ing.id) ?? 0) >= amount,
+        label: text(amount),
+        covered: amount > 0 && have >= amount,
+        missing,
+        missingLabel: text(missing),
       },
     ];
   });

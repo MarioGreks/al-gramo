@@ -1,4 +1,4 @@
-import { Redirect, router, type Href } from 'expo-router';
+import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
@@ -16,9 +16,11 @@ import { supabase } from '@/lib/supabase';
 
 export default function Bienvenida() {
   const theme = useTheme();
-  const { household, refreshHousehold } = useSession();
+  const { household, switchHousehold } = useSession();
+  const { otro } = useLocalSearchParams<{ otro?: string }>();
+  const another = otro === '1';
   const [justCreated, setJustCreated] = useState(false);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(another);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -34,7 +36,7 @@ export default function Bienvenida() {
     }
     setBusy(true);
     setJustCreated(true);
-    const { error } = await supabase.rpc('create_household', { p_name: trimmed });
+    const { data, error } = await supabase.rpc('create_household', { p_name: trimmed });
     if (error) {
       setBusy(false);
       setJustCreated(false);
@@ -42,22 +44,24 @@ export default function Bienvenida() {
       return;
     }
     try {
-      await refreshHousehold();
+      await switchHousehold(data.id);
     } finally {
       setBusy(false);
     }
     router.replace('/persona/nueva?primera=1' as Href);
   }
 
-  if (household && !justCreated) return <Redirect href={'/' as Href} />;
+  if (household && !justCreated && !another) return <Redirect href={'/' as Href} />;
 
   return (
     <FormScreen>
       <PucheritoTalk text={bienvenida} mood="happy" size={220} />
-      <Text style={[styles.title, { color: theme.text }]}>Bienvenido a Al Gramo</Text>
-      <Text style={[styles.text, { color: theme.textSecondary }]}>
-        Para empezar, crea el hogar de tu familia o únete al que ya han creado otras personas.
-      </Text>
+      <Text style={[styles.title, { color: theme.text }]}>{another ? 'Crear otro hogar' : 'Bienvenido a Al Gramo'}</Text>
+      {another ? null : (
+        <Text style={[styles.text, { color: theme.textSecondary }]}>
+          Para empezar, crea el hogar de tu familia o únete al que ya han creado otras personas.
+        </Text>
+      )}
 
       {creating ? (
         <>
@@ -72,7 +76,9 @@ export default function Bienvenida() {
             onSubmitEditing={createHousehold}
           />
           <Button title="Crear mi hogar" onPress={createHousehold} loading={busy} />
-          <Button title="Volver" variant="secondary" onPress={() => setCreating(false)} disabled={busy} />
+          <Button title="Volver" variant="secondary" onPress={() => (another ? router.back() : setCreating(false))}
+            disabled={busy}
+          />
         </>
       ) : (
         <>

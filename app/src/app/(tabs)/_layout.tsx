@@ -19,6 +19,7 @@ export default function TabsLayout() {
   if (!household) return <Redirect href={'/bienvenida' as Href} />;
   return (
     <Tabs
+      key={household.id}
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
         headerShown: false,

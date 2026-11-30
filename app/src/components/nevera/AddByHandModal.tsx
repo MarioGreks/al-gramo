@@ -14,15 +14,17 @@ import { AmountStepper } from './AmountStepper';
 type Props = {
   visible: boolean;
   ingredients: Ingredient[];
+  /** Ingrediente ya elegido al abrir (con la cantidad vacía). */
+  initialIngredient?: Ingredient | null;
   onAdd: (ingredient: Ingredient, amount: number) => Promise<void>;
   onClose: () => void;
 };
 
-function AddSheet({ ingredients, onAdd, onClose }: Omit<Props, 'visible'>) {
+function AddSheet({ ingredients, initialIngredient = null, onAdd, onClose }: Omit<Props, 'visible'>) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
-  const [chosen, setChosen] = useState<Ingredient | null>(null);
+  const [chosen, setChosen] = useState<Ingredient | null>(initialIngredient);
   const [amount, setAmount] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const results = useMemo(() => searchIngredients(ingredients, query), [ingredients, query]);

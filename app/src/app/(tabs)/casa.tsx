@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import * as Updates from 'expo-updates';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { afterTransition } from '@/lib/afterTransition';
@@ -24,7 +25,7 @@ import { supabase } from '@/lib/supabase';
 
 export default function Casa() {
   const theme = useTheme();
-  const { household, isAdmin, refreshHousehold } = useSession();
+  const { household, households, isAdmin, refreshHousehold, switchHousehold } = useSession();
   const { beep, setBeep } = usePucheritoSettings();
   const reminder = useReminderSwitch();
   const [people, setPeople] = useState<Person[] | null>(null);
@@ -72,6 +73,49 @@ export default function Casa() {
     setBusy(false);
   }
 
+  async function leave() {
+    if (!household) return;
+    const { count, error: countError } = await supabase
+      .from('household_members')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('household_id', household.id);
+    if (countError) {
+      void dialog.notify({ title: 'No se pudo comprobar el hogar', message: countError.message, mood: 'worried' });
+      return;
+    }
+    const alone = (count ?? 0) <= 1;
+    const ok = await dialog.confirm({
+      title: '¿Salir de este hogar?',
+      message: alone
+        ? 'Eres la única persona en este hogar. Si sales, se borrará con su nevera, menús y lista. No se puede deshacer.'
+        : 'Dejarás de ver este hogar. Podrás volver con su código de invitación.',
+      confirmText: 'Salir',
+      destructive: true,
+      mood: 'worried',
+    });
+    if (!ok) return;
+    setBusy(true);
+    try {
+      const { error } = await supabase.rpc('leave_household', { hid: household.id });
+      if (error) throw error;
+      await AsyncStorage.removeItem('algramo.activeHousehold');
+      // Pasa al siguiente hogar o, si no queda ninguno, las pestañas llevan a la bienvenida.
+      await refreshHousehold();
+    } catch (e) {
+      void dialog.notify({ title: 'No se pudo salir', message: (e as Error).message ?? String(e), mood: 'worried' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function switchTo(id: string) {
+    try {
+      await switchHousehold(id);
+    } catch (e) {
+      void dialog.notify({ title: 'No se pudo cambiar de hogar', message: String((e as Error).message ?? e), mood: 'worried' });
+    }
+  }
+
   if (!household) return null;
 
   return (
@@ -79,6 +123,31 @@ export default function Casa() {
       <ScrollView contentContainerStyle={styles.content}>
         <ScreenTitle>Casa</ScreenTitle>
         <Text style={[styles.householdName, { color: theme.text }]}>{household.name}</Text>
+
+        <Text style={[styles.cardTitle, { color: theme.text }]}>Mis hogares</Text>
+        {households.map((h) => {
+          const active = h.id === household.id;
+          return (
+            <Pressable
+              key={h.id}
+              accessibilityRole="button"
+              accessibilityLabel={active ? `${h.name}, hogar activo` : `Cambiar a ${h.name}`}
+              disabled={active || busy}
+              onPress={() => void switchTo(h.id)}
+              style={[styles.person, { backgroundColor: theme.surface, borderColor: active ? theme.primary : theme.border }]}>
+              <Ionicons
+                name={active ? 'checkmark-circle' : 'ellipse-outline'}
+                size={26}
+                color={active ? theme.primary : theme.textSecondary}
+              />
+              <Text style={[styles.personName, styles.personText, { color: theme.text }]}>{h.name}</Text>
+              {active ? <Text style={[styles.hint, { color: theme.primary }]}>activo</Text> : null}
+            </Pressable>
+          );
+        })}
+        <Button title="Unirme a otro hogar" variant="secondary" onPress={() => router.push('/unirse?otro=1' as Href)} />
+        <Button title="Crear otro hogar" variant="secondary" onPress={() => router.push('/bienvenida?otro=1' as Href)} />
+        <Button title="Salir de este hogar" variant="danger" onPress={() => void leave()} disabled={busy} />
 
         <Text style={[styles.cardTitle, { color: theme.text }]}>Personas del hogar</Text>
         {loadError ? (

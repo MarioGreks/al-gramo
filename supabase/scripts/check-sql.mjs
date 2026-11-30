@@ -352,6 +352,27 @@ await comprobar('Un usuario ajeno no puede cambiar ni ver menu_prefs de otro hog
   return (err !== null && ve === 0 && p.maxPrepWeekday === 30) || `err=${err} ve=${ve} p=${JSON.stringify(p)}`;
 });
 
+// ---------------------------------------------------------------- leave_household
+await comprobar('leave_household: un no miembro falla', async () => {
+  const ajeno = '44444444-4444-4444-8444-444444444444';
+  const err = await comoUsuario(ajeno, () => falla(() => db.query('select leave_household($1)', [hogar.id])));
+  return (err && err.includes('No perteneces')) || `error: ${err}`;
+});
+await comprobar('leave_household: el admin sale con otro dentro, el otro queda admin y el hogar sigue', async () => {
+  await comoUsuario(USUARIO_A, () => db.query('select leave_household($1)', [hogar.id]));
+  return comoUsuario(USUARIO_B, async () => {
+    const m = await db.query('select role from household_members where household_id = $1', [hogar.id]);
+    const h = await cuenta('select count(*) n from households');
+    return (h === 1 && m.rows.length === 1 && m.rows[0].role === 'admin') || `h=${h} m=${JSON.stringify(m.rows)}`;
+  });
+});
+await comprobar('leave_household: el último en salir borra el hogar y sus datos', async () => {
+  await comoUsuario(USUARIO_B, () => db.query('select leave_household($1)', [hogar.id]));
+  const h = (await db.query('select count(*) n from households where id = $1', [hogar.id])).rows[0].n;
+  const p = (await db.query('select count(*) n from people where household_id = $1', [hogar.id])).rows[0].n;
+  return (Number(h) === 0 && Number(p) === 0) || `h=${h} p=${p}`;
+});
+
 // ---------------------------------------------------------------- resumen
 const fallos = resultados.filter((r) => !r.ok).length;
 console.log(`\n${resultados.length - fallos}/${resultados.length} comprobaciones correctas.`);

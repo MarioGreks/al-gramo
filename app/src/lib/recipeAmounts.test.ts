@@ -70,3 +70,33 @@ describe('unitQuantityLabel', () => {
     expect(unitQuantityLabel(0.75, 'Limón')).toBe('¾ limón');
   });
 });
+
+describe('buildIngredientLines: lo que falta', () => {
+  const people = [{ id: 'p1', portionFactor: 1, allergens: [], dislikedIngredientIds: [] }];
+  const ingredients = [
+    { id: 'i1', slug: 'tomate-frito', name: 'Tomate frito', unit: 'g' as const, gramsPerUnit: null, allergens: [], aisle: 'conservas' },
+  ];
+  const recipe = {
+    id: 'r1',
+    title: 'Macarrones',
+    category: null,
+    mealSlots: [],
+    ingredients: [{ ingredientId: 'i1', amountPerServing: 320, optional: false }],
+  } as unknown as Parameters<typeof recipeAmounts.buildIngredientLines>[0];
+
+  it('con 200 g y 320 g necesarios faltan 120', () => {
+    const [l] = recipeAmounts.buildIngredientLines(recipe, ['p1'], people, ingredients, [
+      { ingredientId: 'i1', amount: 200 },
+    ]);
+    expect(l.covered).toBe(false);
+    expect(l.missing).toBe(120);
+  });
+
+  it('con todo cubierto no falta nada', () => {
+    const [l] = recipeAmounts.buildIngredientLines(recipe, ['p1'], people, ingredients, [
+      { ingredientId: 'i1', amount: 400 },
+    ]);
+    expect(l.covered).toBe(true);
+    expect(l.missing).toBe(0);
+  });
+});

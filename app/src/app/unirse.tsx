@@ -24,8 +24,9 @@ function extractCode(raw: string): string | null {
 
 export default function Unirse() {
   const theme = useTheme();
-  const { household, refreshHousehold } = useSession();
-  const params = useLocalSearchParams<{ codigo?: string }>();
+  const { household, switchHousehold } = useSession();
+  const params = useLocalSearchParams<{ codigo?: string; otro?: string }>();
+  const another = params.otro === '1';
   const [permission, requestPermission] = useCameraPermissions();
   // Enlace profundo: algramo://unirse?codigo=XXXXXX
   const linkCode = typeof params.codigo === 'string' ? params.codigo : undefined;
@@ -46,19 +47,20 @@ export default function Unirse() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase.rpc('join_household', { p_code: clean });
+    const { data, error } = await supabase.rpc('join_household', { p_code: clean });
     if (error) {
       setBusy(false);
       scanning.current = false;
       void dialog.notify({ title: 'No se pudo unir', message: error.message, mood: 'worried' });
       return;
     }
-    // Al cargar el hogar, esta pantalla redirige sola a las pestañas.
+    // Al cargar el hogar, esta pantalla redirige sola a las pestañas (o, con «otro», vamos a Casa).
     try {
-      await refreshHousehold();
+      await switchHousehold(data.id);
     } finally {
       setBusy(false);
     }
+    if (another) router.replace('/casa' as Href);
   }
 
   // Si llega por enlace, se une directamente (el código ya está en el estado inicial).
@@ -71,7 +73,7 @@ export default function Unirse() {
   }, [linkCodeClean]);
 
   // Ya pertenece a un hogar (p. ej. justo después de unirse): a las pestañas.
-  if (household) return <Redirect href={'/' as Href} />;
+  if (household && !another) return <Redirect href={'/' as Href} />;
 
   function onScanned(data: string) {
     if (scanning.current) return;

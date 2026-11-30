@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -29,6 +30,10 @@ function NeveraContent({ householdId }: { householdId: string }) {
   const [refreshing, setRefreshing] = useState(false);
   const [editing, setEditing] = useState<NeveraItem | null>(null);
   const [adding, setAdding] = useState(false);
+  const [preset, setPreset] = useState<string | null>(null);
+  const [fromRecipe, setFromRecipe] = useState<string | null>(null);
+  const { anadir, receta } = useLocalSearchParams<{ anadir?: string; receta?: string }>();
+  const presetIngredient = data?.ingredients.find((i) => i.id === preset) ?? null;
   const photo = useFridgePhoto();
   const voice = useFridgeVoice();
   const { say } = usePucherito();
@@ -50,6 +55,36 @@ function NeveraContent({ householdId }: { householdId: string }) {
       await load();
     });
     say(fromVoice ? vozAnadida(entries.length) : fotoAnadida(entries.length), 'happy');
+  }
+
+  // Llegada desde una receta: abre «Añadir a mano» con el ingrediente elegido y limpia los parámetros
+  // (la receta se guarda en estado para volver a ella al añadir).
+  const ready = !!data;
+  useEffect(() => {
+    if (!anadir || !data) return;
+    // Se aplaza un instante para no cambiar el estado de forma síncrona dentro del efecto.
+    const timer = setTimeout(() => {
+      if (data.ingredients.some((i) => i.id === anadir)) {
+        setPreset(anadir);
+        setFromRecipe(receta ?? null);
+        setAdding(true);
+      }
+      router.setParams({ anadir: undefined, receta: undefined });
+    }, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anadir, ready]);
+
+  function closeAdding() {
+    setAdding(false);
+    setPreset(null);
+    setFromRecipe(null);
+  }
+
+  function backToRecipe() {
+    if (!fromRecipe) return;
+    if (router.canGoBack()) router.back();
+    else router.replace(`/receta/${fromRecipe}` as Href);
   }
 
   const refresh = useCallback(async () => {
@@ -145,8 +180,12 @@ function NeveraContent({ householdId }: { householdId: string }) {
       <AddByHandModal
         visible={adding}
         ingredients={data.ingredients}
-        onAdd={(ingredient, amount) => warn(() => add(ingredient, amount))}
-        onClose={() => setAdding(false)}
+        initialIngredient={presetIngredient}
+        onAdd={async (ingredient, amount) => {
+          await warn(() => add(ingredient, amount));
+          backToRecipe();
+        }}
+        onClose={closeAdding}
       />
       <PhotoReviewModal
         visible={photo.phase !== 'idle'}

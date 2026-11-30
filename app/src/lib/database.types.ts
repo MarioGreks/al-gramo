@@ -259,6 +259,7 @@ export type Database = {
       create_household: { Args: { p_name: string }; Returns: Household };
       join_household: { Args: { p_code: string }; Returns: Household };
       regenerate_invite_code: { Args: { hid: string }; Returns: Household };
+      leave_household: { Args: { hid: string }; Returns: undefined };
       set_menu_prefs: { Args: { p_household: string; p_prefs: Record<string, number | null> }; Returns: Household };
       adjust_pantry: {
         Args: { p_household: string; p_items: { ingredient_id: string; delta: number; unit: AmountUnit }[] };

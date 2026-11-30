@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { Redirect, router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -59,7 +59,7 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
   const [busy, setBusy] = useState(false);
   const [options, setOptions] = useState<Recipe[] | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (keepAttendees = false) => {
     try {
       const menuId = await menuIdOfMeal(mealId);
       const meals = menuId ? await loadMenu(menuId) : [];
@@ -74,7 +74,7 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
         loadRecipeDetails(),
       ]);
       setData({ meals, meal, ctx, people, details });
-      setAttendees(meal.attendeeIds);
+      if (!keepAttendees) setAttendees(meal.attendeeIds);
       setState('ready');
     } catch (e) {
       console.warn('Error al cargar la receta', e);
@@ -87,6 +87,18 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
     const timer = setTimeout(() => void load(), 0);
     return () => clearTimeout(timer);
   }, [load]);
+
+  // Al volver a la pantalla (p. ej. tras añadir algo a la nevera) se relee sin mostrar «cargando».
+  const firstFocus = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (firstFocus.current) {
+        firstFocus.current = false;
+        return;
+      }
+      void load(true);
+    }, [load]),
+  );
 
   if (state === 'error' || state === 'missing') {
     return (
@@ -232,7 +244,10 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
         </ScrollView>
 
         <Text style={[styles.section, { color: theme.text }]}>Ingredientes</Text>
-        <IngredientList lines={lines} />
+        <IngredientList
+          lines={lines}
+          onPressMissing={(id) => router.push(`/nevera?anadir=${id}&receta=${mealId}` as Href)}
+        />
 
         {detail && detail.steps.length > 0 ? (
           <>
