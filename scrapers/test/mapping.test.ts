@@ -97,6 +97,33 @@ describe('mapeo con respuestas reales', () => {
     expect(map('Kiwis verdes')).toBe('kiwi');
   });
 
+  it('asocia los ingredientes añadidos en la 1.3.0', () => {
+    const casos: [string, string, string | null][] = [
+      ['Carne picada de ternera Hacendado', 'Carne > Vacuno', 'carne_picada_vacuno'],
+      ['Carne picada mixta de cerdo y ternera', 'Carne > Carne picada', 'carne_picada_mixta'],
+      ['Hamburguesa de ternera', 'Carne > Hamburguesas', 'carne_picada_vacuno'],
+      ['Hamburguesa vegetal de soja', 'Carne > Hamburguesas', null],
+      ['Pan de hamburguesa', 'Panadería y pastelería > Pan de molde', 'pan_hamburguesa'],
+      ['Pan de perritos calientes', 'Panadería y pastelería > Pan de molde', 'pan_perrito'],
+      ['Pan rallado', 'Panadería y pastelería > Pan', 'pan_rallado'],
+      ['Masa de pizza fresca', 'Pizzas y platos preparados', 'masa_pizza'],
+      ['Harina para pizza', 'Aceite, especias y salsas', 'harina_trigo'],
+      ['Salchichas Frankfurt', 'Charcutería y quesos > Salchichas', 'salchicha_frankfurt'],
+      ['Salchichas frescas de cerdo', 'Carne > Salchichas', null],
+      ['Chistorra', 'Charcutería y quesos > Chorizo', 'chistorra'],
+      ['Pechuga de pavo en lonchas', 'Charcutería y quesos > Pavo', 'fiambre_pavo'],
+      ['Queso en lonchas emmental', 'Charcutería y quesos > Quesos', 'queso_lonchas'],
+      ['Queso rallado en lonchas', 'Charcutería y quesos > Quesos', 'queso_rallado'],
+      ['Carrillera de cerdo', 'Carne > Cerdo', 'carrillera_cerdo'],
+      ['Alitas de pollo', 'Carne > Pollo', 'alitas_pollo'],
+      ['Pimientos de Padrón', 'Fruta y verdura > Verdura', 'pimiento_padron'],
+      ['Ketchup Hacendado', 'Aceite, especias y salsas > Salsas', 'ketchup'],
+      ['Mayonesa Hacendado', 'Aceite, especias y salsas > Salsas', 'mayonesa'],
+      ['Pepinillos en vinagre', 'Conservas, caldos y cremas > Encurtidos', 'pepinillos'],
+    ];
+    for (const [name, cat, slug] of casos) expect(matchIngredient(product(name, cat)), name).toBe(slug);
+  });
+
   it('no asocia lo que no es el ingrediente', () => {
     expect(map('Fideos orientales Yatekomo')).toBeNull();
     expect(map('Noodles orientales')).toBeNull();

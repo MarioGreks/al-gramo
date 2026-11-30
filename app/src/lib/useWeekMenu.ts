@@ -124,7 +124,7 @@ export function useWeekMenu(householdId: string, week: string, filters?: PrepFil
     [week],
   );
 
-  /** Hasta 5 platos sugeridos para un hueco. */
+  /** Todos los platos válidos para un hueco, mejor puntuados primero. */
   const suggest = useCallback(
     (date: string, slot: MealSlot): Recipe[] => {
       if (!current) return [];
@@ -133,7 +133,8 @@ export function useWeekMenu(householdId: string, week: string, filters?: PrepFil
       return suggestAlternatives(
         index,
         { ...current.ctx, filters, slots, assignments, seed: `${householdId}:${week}:${date}:${slot}` },
-        5,
+        Infinity,
+        true,
       );
     },
     [current, filters, householdId, plan, week],

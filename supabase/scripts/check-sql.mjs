@@ -88,15 +88,30 @@ for (const f of readdirSync(join(raiz, 'migrations')).filter((n) => n.endsWith('
 }
 await aplicar('seed/01_ingredientes.sql');
 await aplicar('seed/02_recetas.sql');
+await aplicar('seed/03_recetas_1_3.sql');
 
 // ---------------------------------------------------------------- datos
 await comprobar('Al menos 140 ingredientes', async () => {
   const n = await cuenta('select count(*) n from ingredients');
   return n >= 140 || `solo ${n}`;
 });
-await comprobar('Al menos 48 recetas base', async () => {
+await comprobar('Al menos 100 recetas base', async () => {
   const n = await cuenta('select count(*) n from recipes');
-  return n >= 48 || `solo ${n}`;
+  return n >= 100 || `solo ${n}`;
+});
+await comprobar('Semilla 03: hay recetas capricho y cenas rápidas, y la semilla es idempotente', async () => {
+  const antes = await cuenta('select count(*) n from recipes');
+  const antesIng = await cuenta('select count(*) n from ingredients');
+  const antesRi = await cuenta('select count(*) n from recipe_ingredients');
+  await db.exec(leer('seed/03_recetas_1_3.sql'));
+  const despues = await cuenta('select count(*) n from recipes');
+  const despuesIng = await cuenta('select count(*) n from ingredients');
+  const despuesRi = await cuenta('select count(*) n from recipe_ingredients');
+  const cap = await cuenta(`select count(*) n from recipes where category = 'capricho'`);
+  const cenas = await cuenta(`select count(*) n from recipes where 'rapido' = any(tags) and 'cena' = any(meal_slots) and prep_minutes <= 20`);
+  const dup = await cuenta(`select count(*) n from (select title from recipes where household_id is null group by title having count(*) > 1) d`);
+  return (antes === despues && antesIng === despuesIng && antesRi === despuesRi && cap >= 15 && cenas >= 15 && dup === 0)
+    || `recetas ${antes}->${despues}, ing ${antesIng}->${despuesIng}, ri ${antesRi}->${despuesRi}, capricho=${cap}, cenas=${cenas}, duplicadas=${dup}`;
 });
 await comprobar('Toda receta tiene al menos 3 ingredientes', async () => {
   const r = await db.query(`
@@ -350,6 +365,30 @@ await comprobar('Un usuario ajeno no puede cambiar ni ver menu_prefs de otro hog
     db.query(`update households set menu_prefs = '{"weeklyBudget": 1}'::jsonb where id = $1`, [hogar.id]));
   const p = await prefsDe(USUARIO_A);
   return (err !== null && ve === 0 && p.maxPrepWeekday === 30) || `err=${err} ve=${ve} p=${JSON.stringify(p)}`;
+});
+
+// ---------------------------------------------------------------- recetas propias
+await comprobar('recipes.extra_ingredients existe y vale {} por defecto', async () => {
+  const r = await db.query(`select extra_ingredients from recipes limit 1`);
+  return (Array.isArray(r.rows[0].extra_ingredients) && r.rows[0].extra_ingredients.length === 0) || 'valor inesperado';
+});
+await comprobar('Borrar una receta propia usada en un menú elimina esa menu_meal (cascade)', async () => {
+  const ing = (await db.query(`select id from ingredients limit 1`)).rows[0].id;
+  const receta = await comoUsuario(USUARIO_A, async () => {
+    const id = (await db.query(
+      `insert into recipes (title, household_id, source, extra_ingredients, meal_slots, steps)
+       values ('Receta propia de prueba', $1, 'hogar', '{"2 cucharadas de salsa de ostras"}', '{comida}', '{"Paso 1"}') returning id`, [hogar.id])).rows[0].id;
+    await db.query(`insert into recipe_ingredients (recipe_id, ingredient_id, grams_per_serving) values ($1, $2, 10)`, [id, ing]);
+    const menu = (await db.query(
+      `insert into menus (household_id, week_start) values ($1, '2026-12-07') returning id`, [hogar.id])).rows[0].id;
+    await db.query(`insert into menu_meals (menu_id, date, slot, recipe_id) values ($1, '2026-12-07', 'comida', $2)`, [menu, id]);
+    return id;
+  });
+  const antes = await cuenta('select count(*) n from menu_meals where recipe_id = $1', [receta]);
+  await comoUsuario(USUARIO_B, () => db.query('delete from recipes where id = $1', [receta]));
+  const despues = await cuenta('select count(*) n from menu_meals where recipe_id = $1', [receta]);
+  const ri = await cuenta('select count(*) n from recipe_ingredients where recipe_id = $1', [receta]);
+  return (antes === 1 && despues === 0 && ri === 0) || `antes=${antes} despues=${despues} ri=${ri}`;
 });
 
 // ---------------------------------------------------------------- leave_household

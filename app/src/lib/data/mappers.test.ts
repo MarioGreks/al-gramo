@@ -34,6 +34,7 @@ const recipeRow: RecipeRow = {
   photo_url: null,
   photo_credit: null,
   source: 'base',
+  extra_ingredients: [],
   household_id: null,
 };
 
@@ -100,6 +101,7 @@ describe('mapRecipe', () => {
       category: null,
       mealSlots: ['comida'],
       prepMinutes: null,
+      source: 'base',
       ingredients: [
         { ingredientId: 'i1', amountPerServing: 80, optional: false },
         { ingredientId: 'i2', amountPerServing: 5, optional: true },

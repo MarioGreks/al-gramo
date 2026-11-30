@@ -349,6 +349,8 @@ export function suggestAlternatives(
   slotIndex: number,
   input: GenerateMenuInput & { assignments: MenuAssignment[] },
   n = 3,
+  /** Elección a mano: tras las sugeridas, añade el resto de recetas que no chocan con alergias ni gustos. */
+  includeAll = false,
 ): Recipe[] {
   const { slots, assignments, recipes } = input;
   if (slotIndex < 0 || slotIndex >= slots.length) return [];
@@ -359,13 +361,17 @@ export function suggestAlternatives(
     if (r) state.chosen.set(i, r);
   });
   const current = assignments[slotIndex]?.recipeId;
-  const { ranked } = rankCandidates(
-    slotIndex,
-    slots,
-    state,
-    input,
-    { ...makeHelpers(input), pantry: input.pantry, rng: createRng(`${input.seed}:${slotIndex}`) },
-    current ? new Set([current]) : undefined,
+  const helpers = { ...makeHelpers(input), pantry: input.pantry, rng: createRng(`${input.seed}:${slotIndex}`) };
+  const { ranked } = rankCandidates(slotIndex, slots, state, input, helpers, current ? new Set([current]) : undefined);
+  const best = ranked.slice(0, n).map((s) => s.recipe);
+  if (!includeAll) return best;
+  const slot = slots[slotIndex];
+  const attendees = slot.attendeeIds
+    .map((id) => input.people.find((p) => p.id === id))
+    .filter((p): p is Person => !!p);
+  const seen = new Set(best.map((r) => r.id));
+  const rest = recipes.filter(
+    (r) => r.id !== current && !seen.has(r.id) && invalidReason(r, slot, attendees, helpers.ingById) === null,
   );
-  return ranked.slice(0, n).map((s) => s.recipe);
+  return [...best, ...rest];
 }

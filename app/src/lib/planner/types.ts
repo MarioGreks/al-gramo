@@ -44,6 +44,8 @@ export type Recipe = {
   mealSlots: MealSlot[];
   /** Minutos de preparación; null o ausente = desconocido (nunca se descarta por tiempo). */
   prepMinutes?: number | null;
+  /** Origen de la receta: base de la app, generada por IA o creada en el hogar. */
+  source?: 'base' | 'ia' | 'hogar';
   ingredients: RecipeIngredient[];
 };
 

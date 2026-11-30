@@ -208,9 +208,25 @@ function MenuContent({ householdId }: { householdId: string }) {
         visible={target !== null}
         title="Elige un plato"
         recipes={options}
+        ingredients={data.ctx.ingredients}
+        pantry={data.ctx.pantry}
         minutesById={minutesById}
         onPick={(r) => void pick(r)}
         onClose={() => setTarget(null)}
+        footer={
+          <Button
+            title="Crear mi receta"
+            variant="secondary"
+            onPress={() => {
+              setTarget(null);
+              router.push('/receta-propia/nueva' as Href);
+            }}
+          />
+        }
+        onEdit={(r) => {
+          setTarget(null);
+          router.push(`/receta-propia/${r.id}` as Href);
+        }}
       />
     </Screen>
   );

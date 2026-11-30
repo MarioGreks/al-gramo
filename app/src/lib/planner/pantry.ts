@@ -71,3 +71,15 @@ export function applyCooking(
 export function markAsLeftovers(pantry: PantryItem[]): PantryItem[] {
   return pantry.map((p) => (p.amount > 0 ? { ...p, isLeftover: true } : p));
 }
+
+/** Cuántos ingredientes principales de la receta hay en la despensa (sin opcionales ni sal/aceite/especias). */
+export function pantryCoverage(
+  recipe: Recipe,
+  ingredients: Ingredient[],
+  pantry: PantryItem[],
+): { have: number; total: number } {
+  const spices = new Set(ingredients.filter((i) => i.aisle === 'aceites_especias').map((i) => i.id));
+  const stocked = new Set(pantry.filter((p) => p.amount > 0).map((p) => p.ingredientId));
+  const main = recipe.ingredients.filter((ri) => !ri.optional && !spices.has(ri.ingredientId));
+  return { have: main.filter((ri) => stocked.has(ri.ingredientId)).length, total: main.length };
+}

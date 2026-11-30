@@ -20,4 +20,4 @@ export { fitBudget, MAX_BUDGET_STEPS } from './budget';
 export type { FitBudgetInput, FitBudgetResult } from './budget';
 export { buildShoppingList, totalPortions, AISLE_ORDER } from './shopping';
 export type { BuildShoppingListInput } from './shopping';
-export { applyPurchase, applyCooking, markAsLeftovers } from './pantry';
+export { applyPurchase, applyCooking, markAsLeftovers, pantryCoverage } from './pantry';

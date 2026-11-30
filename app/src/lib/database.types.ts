@@ -92,6 +92,21 @@ export type Recipe = {
   photo_credit: string | null;
   source: 'base' | 'ia' | 'hogar';
   household_id: string | null;
+  /** Ingredientes escritos a mano (solo se muestran). */
+  extra_ingredients: string[];
+};
+
+export type RecipeInsert = {
+  title: string;
+  description?: string | null;
+  steps?: string[];
+  base_servings: number;
+  prep_minutes?: number | null;
+  meal_slots: MealSlotName[];
+  category?: string | null;
+  source: 'base' | 'ia' | 'hogar';
+  household_id: string | null;
+  extra_ingredients?: string[];
 };
 
 export type RecipeIngredient = {
@@ -219,8 +234,13 @@ export type Database = {
       };
       supermarkets: { Row: Supermarket; Insert: never; Update: never; Relationships: [] };
       products: { Row: Product; Insert: never; Update: never; Relationships: [] };
-      recipes: { Row: Recipe; Insert: never; Update: never; Relationships: [] };
-      recipe_ingredients: { Row: RecipeIngredient; Insert: never; Update: never; Relationships: [] };
+      recipes: { Row: Recipe; Insert: RecipeInsert; Update: Partial<RecipeInsert>; Relationships: [] };
+      recipe_ingredients: {
+        Row: RecipeIngredient;
+        Insert: { recipe_id: string; ingredient_id: string; grams_per_serving: number; optional?: boolean };
+        Update: Partial<RecipeIngredient>;
+        Relationships: [];
+      };
       menus: {
         Row: Menu;
         Insert: { household_id: string; week_start: string; supermarket_id?: string | null };

@@ -33,7 +33,7 @@ export {
   mapProducts,
   pantryItemToRow,
 } from './mappers';
-export { loadRecipeDetails, menuIdOfMeal, loadPersonBadges, addMeal, type PersonBadge } from './recipeView';
+export { loadRecipeDetails, invalidateRecipeDetails, menuIdOfMeal, loadPersonBadges, addMeal, type PersonBadge } from './recipeView';
 export type { RecipeDetail } from './recipeView';
 export {
   loadShoppingList,
@@ -74,3 +74,11 @@ export {
   searchIngredients,
 } from './neveraRows';
 export type { NeveraItem, NeveraGroup } from './neveraRows';
+export {
+  toPerServing,
+  loadOwnRecipe,
+  saveOwnRecipe,
+  deleteOwnRecipe,
+  mealsUsingRecipe,
+} from './ownRecipes';
+export type { OwnRecipeForm } from './ownRecipeForm';

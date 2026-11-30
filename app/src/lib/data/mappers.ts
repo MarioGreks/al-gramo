@@ -40,6 +40,7 @@ export function mapRecipe(row: RecipeRow, ingredientRows: RecipeIngredientRow[])
     category: row.category ?? null,
     mealSlots: row.meal_slots ?? [],
     prepMinutes: row.prep_minutes ?? null,
+    source: row.source,
     ingredients: ingredientRows.map((ri) => ({
       ingredientId: ri.ingredient_id,
       amountPerServing: num(ri.grams_per_serving, 0),

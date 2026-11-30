@@ -13,8 +13,12 @@ const CATEGORIES: Record<string, CategoryStyle> = {
   huevo: { label: 'Huevos', icon: 'egg', color: '#C9962B' },
   verdura: { label: 'Verdura', icon: 'leaf', color: '#3F7D3A' },
   sopa_crema: { label: 'Sopa o crema', icon: 'cafe', color: '#B5623A' },
+  capricho: { label: 'Capricho', icon: 'fast-food', color: '#B0457A' },
   ensalada: { label: 'Ensalada', icon: 'leaf-outline', color: '#4C9A52' },
 };
+
+/** Categorías elegibles al crear una receta: [clave, nombre]. */
+export const CATEGORY_OPTIONS = Object.entries(CATEGORIES).map(([key, c]) => [key, c.label] as const);
 
 const FALLBACK: CategoryStyle = { label: 'Plato', icon: 'restaurant', color: '#6B665A' };
 

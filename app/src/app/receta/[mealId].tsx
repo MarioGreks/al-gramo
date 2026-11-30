@@ -166,7 +166,7 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
       attendeeIds: m.attendeeIds,
     }));
     const index = meals.findIndex((m) => m.id === mealId);
-    setOptions(suggestAlternatives(index, { ...ctx, slots, assignments, seed: `${householdId}:${mealId}` }, 5));
+    setOptions(suggestAlternatives(index, { ...ctx, slots, assignments, seed: `${householdId}:${mealId}` }, Infinity, true));
   }
 
   async function change(r: Recipe) {
@@ -248,6 +248,11 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
           lines={lines}
           onPressMissing={(id) => router.push(`/nevera?anadir=${id}&receta=${mealId}` as Href)}
         />
+        {detail?.extraIngredients.map((t, i) => (
+          <Text key={`${t}-${i}`} style={[styles.body, { color: theme.text }]}>
+            {`•  ${t}`}
+          </Text>
+        ))}
 
         {detail && detail.steps.length > 0 ? (
           <>
@@ -262,14 +267,37 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
             <Button title="Cambiar plato" variant="secondary" onPress={openAlternatives} disabled={busy} />
           </View>
         ) : null}
+        {recipe.source === 'hogar' ? (
+          <Button
+            title="Editar receta"
+            variant="secondary"
+            onPress={() => router.push(`/receta-propia/${recipe.id}` as Href)}
+          />
+        ) : null}
       </ScrollView>
       <ChooseDishModal
         visible={options !== null}
         title="Cambiar plato"
         recipes={options ?? []}
+        ingredients={ctx.ingredients}
+        pantry={ctx.pantry}
         minutesById={new Map([...details].map(([id, d]) => [id, d.prepMinutes]))}
         onPick={(r) => void change(r)}
         onClose={() => setOptions(null)}
+        footer={
+          <Button
+            title="Crear mi receta"
+            variant="secondary"
+            onPress={() => {
+              setOptions(null);
+              router.push('/receta-propia/nueva' as Href);
+            }}
+          />
+        }
+        onEdit={(r) => {
+          setOptions(null);
+          router.push(`/receta-propia/${r.id}` as Href);
+        }}
       />
     </Screen>
   );

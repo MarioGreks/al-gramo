@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 
 import { fetchAll } from './fetchAll';
+import { syncShoppingList } from './shoppingSync';
 
 /** Datos de una receta que el catálogo del planificador no incluye. */
 export type RecipeDetail = {
@@ -8,6 +9,7 @@ export type RecipeDetail = {
   steps: string[];
   prepMinutes: number | null;
   photoUrl: string | null;
+  extraIngredients: string[];
 };
 
 let cache: Map<string, RecipeDetail> | null = null;
@@ -18,7 +20,7 @@ export async function loadRecipeDetails(): Promise<Map<string, RecipeDetail>> {
   const rows = await fetchAll((from, to) =>
     supabase
       .from('recipes')
-      .select('id, description, steps, prep_minutes, photo_url')
+      .select('id, description, steps, prep_minutes, photo_url, extra_ingredients')
       .order('id')
       .range(from, to),
   );
@@ -30,10 +32,16 @@ export async function loadRecipeDetails(): Promise<Map<string, RecipeDetail>> {
         steps: r.steps ?? [],
         prepMinutes: r.prep_minutes ?? null,
         photoUrl: r.photo_url ?? null,
+        extraIngredients: r.extra_ingredients ?? [],
       },
     ]),
   );
   return cache;
+}
+
+/** Olvida los detalles cacheados (tras crear, editar o borrar una receta propia). */
+export function invalidateRecipeDetails(): void {
+  cache = null;
 }
 
 /** Id del menú al que pertenece una comida, o null si no existe. */
@@ -76,5 +84,6 @@ export async function addMeal(
     const att = await supabase.from('meal_attendance').insert(rows);
     if (att.error) throw new Error(att.error.message);
   }
+  void syncShoppingList(menuId);
   return data.id;
 }

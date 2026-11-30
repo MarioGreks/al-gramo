@@ -253,6 +253,26 @@ describe('suggestAlternatives', () => {
     expect(alt.map((r) => r.id)).toEqual(['ok']);
   });
 
+  it('a mano (includeAll) incluye las ya usadas en la semana, pero nunca las de alérgenos', () => {
+    const recipes = [
+      recipe('actual', 'arroz', [['arroz', 80]]),
+      recipe('otra-del-menu', 'verdura', [['tomate', 80]]),
+      recipe('con-gluten', 'pasta', [['pasta', 80]]),
+    ];
+    const ppl = [person('p1', { allergens: ['gluten'] })];
+    const slots = [
+      { date: '2026-11-30', slot: 'comida' as const, attendeeIds: ['p1'] },
+      { date: '2026-12-01', slot: 'comida' as const, attendeeIds: ['p1'] },
+    ];
+    const assignments: MenuAssignment[] = [
+      { ...slots[0], recipeId: 'actual' },
+      { ...slots[1], recipeId: 'otra-del-menu' },
+    ];
+    const ctx = { ...input({ recipes, people: ppl, slots }), assignments };
+    expect(suggestAlternatives(0, ctx, Infinity).map((r) => r.id)).toEqual([]);
+    expect(suggestAlternatives(0, ctx, Infinity, true).map((r) => r.id)).toEqual(['otra-del-menu']);
+  });
+
   it('un índice fuera de rango devuelve una lista vacía', () => {
     expect(suggestAlternatives(9, { ...input(), assignments: [] }, 3)).toEqual([]);
   });

@@ -6,6 +6,7 @@ import { addDays } from './dates';
 import { loadCatalog } from './catalog';
 import { adjustPantry } from './pantry';
 import { supermarketIdBySlug } from './household';
+import { syncShoppingList, syncShoppingListOfMeal } from './shoppingSync';
 
 export type MenuMealInfo = {
   id: string;
@@ -132,6 +133,7 @@ export async function saveGeneratedMenu(menuId: string, assignments: MenuAssignm
       fail(attError);
     }
   }
+  void syncShoppingList(menuId);
   return loadMenu(menuId);
 }
 
@@ -144,12 +146,14 @@ export async function setAttendance(menuMealId: string, personIds: string[]): Pr
     const { error } = await supabase.from('meal_attendance').insert(rows);
     fail(error);
   }
+  void syncShoppingListOfMeal(menuMealId);
 }
 
 /** Cambia la receta de una comida. */
 export async function replaceMeal(menuMealId: string, recipeId: string): Promise<void> {
   const { error } = await supabase.from('menu_meals').update({ recipe_id: recipeId }).eq('id', menuMealId);
   fail(error);
+  void syncShoppingListOfMeal(menuMealId);
 }
 
 /**
