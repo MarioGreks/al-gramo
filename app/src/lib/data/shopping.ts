@@ -1,8 +1,8 @@
 import { supabase } from '@/lib/supabase';
-import { buildShoppingList } from '@/lib/planner';
+import { buildShoppingList, recipesOfHousehold } from '@/lib/planner';
 import type { MenuAssignment, Staple } from '@/lib/planner';
 
-import { loadCatalog } from './catalog';
+import { invalidateCatalog, loadCatalog } from './catalog';
 import { fetchAll } from './fetchAll';
 import { loadPantry, loadPeople, loadProducts, supermarketIdBySlug } from './household';
 import { mapProducts } from './mappers';
@@ -65,7 +65,7 @@ export async function generateShoppingList(
   menuId: string,
   _weekStart: string,
 ): Promise<{ total: number; count: number }> {
-  const [menuRes, meals, catalog, people, pantry, stapleRes, preferredRes] = await Promise.all([
+  const [menuRes, meals, cachedCatalog, people, pantry, stapleRes, preferredRes] = await Promise.all([
     supabase.from('menus').select('supermarket_id').eq('id', menuId).maybeSingle(),
     loadMenu(menuId),
     loadCatalog(),
@@ -77,6 +77,14 @@ export async function generateShoppingList(
   fail(menuRes.error);
   fail(stapleRes.error);
   fail(preferredRes.error);
+
+  // Otro móvil pudo crear o cambiar una receta del menú: con la caché vieja se perderían sus ingredientes.
+  const known = new Set(cachedCatalog.recipes.map((r) => r.id));
+  let catalog = cachedCatalog;
+  if (meals.some((m) => !known.has(m.recipeId))) {
+    invalidateCatalog();
+    catalog = await loadCatalog();
+  }
 
   const supermarketId = menuRes.data?.supermarket_id ?? (await supermarketIdBySlug('mercadona'));
   const products = supermarketId
@@ -100,7 +108,7 @@ export async function generateShoppingList(
 
   const list = buildShoppingList({
     assignments,
-    recipes: catalog.recipes,
+    recipes: recipesOfHousehold(catalog.recipes, householdId),
     ingredients: catalog.ingredients,
     people,
     pantry,
@@ -109,29 +117,14 @@ export async function generateShoppingList(
     staples,
   });
 
-  // Filas a reemplazar: sin tachar y de ingrediente (las cosas sueltas no se tocan).
-  const { data: stale, error: staleError } = await supabase
-    .from('shopping_items')
-    .select('id')
-    .eq('household_id', householdId)
-    .eq('menu_id', menuId)
-    .eq('checked', false)
-    .is('custom_name', null);
-  fail(staleError);
-  const staleIds = (stale ?? []).map((r) => r.id);
-  for (let i = 0; i < staleIds.length; i += ID_CHUNK) {
-    const { error } = await supabase
-      .from('shopping_items')
-      .delete()
-      .in('id', staleIds.slice(i, i + ID_CHUNK));
-    fail(error);
-  }
-
+  // Una sola transacción en el servidor: borra las líneas sin tachar y pone las nuevas.
   const rows = listToRows(householdId, menuId, list, catalog.ingredients);
-  if (rows.length > 0) {
-    const { error } = await supabase.from('shopping_items').insert(rows);
-    fail(error);
-  }
+  const { error } = await supabase.rpc('replace_shopping_items', {
+    p_household: householdId,
+    p_menu: menuId,
+    p_rows: rows,
+  });
+  fail(error);
   return { total: list.total, count: list.items.length };
 }
 

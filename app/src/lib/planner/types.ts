@@ -46,8 +46,15 @@ export type Recipe = {
   prepMinutes?: number | null;
   /** Origen de la receta: base de la app, generada por IA o creada en el hogar. */
   source?: 'base' | 'ia' | 'hogar';
+  /** Hogar dueño de la receta; null o ausente = receta base. */
+  householdId?: string | null;
   ingredients: RecipeIngredient[];
 };
+
+/** Recetas que puede usar un hogar: las base y las suyas (la RLS deja ver las de todos tus hogares). */
+export function recipesOfHousehold(recipes: Recipe[], householdId: string): Recipe[] {
+  return recipes.filter((r) => !r.householdId || r.householdId === householdId);
+}
 
 export type Person = {
   id: string;

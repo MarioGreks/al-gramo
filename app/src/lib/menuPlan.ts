@@ -11,7 +11,7 @@ import {
   type Catalog,
 } from '@/lib/data';
 import { parseMenuPrefs, type MenuPrefs } from '@/lib/menuPrefs';
-import type { MenuContext, MealSlotPlan, Person } from '@/lib/planner';
+import { recipesOfHousehold, type MenuContext, type MealSlotPlan, type Person } from '@/lib/planner';
 
 /** Todo lo que necesita el planificador para generar o sugerir platos. */
 export type PlanContext = Omit<MenuContext, 'seed'> & { catalog: Catalog };
@@ -33,7 +33,7 @@ export async function loadPlanContext(householdId: string, week: string): Promis
     : [];
   return {
     catalog,
-    recipes: catalog.recipes,
+    recipes: recipesOfHousehold(catalog.recipes, householdId),
     ingredients: catalog.ingredients,
     people,
     pantry,

@@ -31,7 +31,7 @@ type ChooseDishModalProps = {
 const TOP = 5;
 const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-/** Selector de plato: primero lo que más aprovecha la nevera, luego buscador y lista completa. */
+/** Selector de plato: uno al azar, lo que más aprovecha la nevera, y buscador con la lista completa. */
 export function ChooseDishModal({
   visible,
   title,
@@ -130,6 +130,17 @@ export function ChooseDishModal({
         <View style={[styles.sheet, { backgroundColor: theme.background, paddingBottom: 24 + insets.bottom }]}>
           <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
           <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
+            {!q && recipes.length > 1 ? (
+              <Button
+                title="Uno al azar"
+                variant="secondary"
+                onPress={() => {
+                  setQuery('');
+                  // Al azar entre los válidos para quienes comen (alergias y gustos ya filtrados).
+                  onPick(recipes[Math.floor(Math.random() * recipes.length)]);
+                }}
+              />
+            ) : null}
             {!q && top.length > 0 ? (
               <>
                 <Text style={[styles.section, { color: theme.text }]}>Con lo que tienes</Text>

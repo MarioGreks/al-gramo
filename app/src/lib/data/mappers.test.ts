@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { recipesOfHousehold } from '@/lib/planner';
+
 import type {
   Ingredient as IngredientRow,
   PantryItem as PantryRow,
@@ -102,11 +104,19 @@ describe('mapRecipe', () => {
       mealSlots: ['comida'],
       prepMinutes: null,
       source: 'base',
+      householdId: null,
       ingredients: [
         { ingredientId: 'i1', amountPerServing: 80, optional: false },
         { ingredientId: 'i2', amountPerServing: 5, optional: true },
       ],
     });
+  });
+
+  it('recipesOfHousehold deja las base y las del hogar, no las de otros hogares', () => {
+    const base = mapRecipe(recipeRow, []);
+    const mine = mapRecipe({ ...recipeRow, id: 'r2', household_id: 'h1' }, []);
+    const other = mapRecipe({ ...recipeRow, id: 'r3', household_id: 'h2' }, []);
+    expect(recipesOfHousehold([base, mine, other], 'h1').map((r) => r.id)).toEqual(['r1', 'r2']);
   });
 
   it('receta sin ingredientes y cantidades numéricas en texto', () => {

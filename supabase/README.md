@@ -10,6 +10,7 @@ a un hogar, y semillas de ingredientes y recetas base.
 | `migrations/20261127000001_esquema_inicial.sql` | Tipos, tablas, RLS, RPC (`create_household`, `join_household`, `regenerate_invite_code`) y Realtime. Inserta los 5 supermercados. |
 | `migrations/20261128000001_ajuste_despensa.sql` | Función `adjust_pantry(p_household, p_items)`: suma o resta de la despensa de forma atómica (la usan la Lista al tachar y la receta al cocinar). |
 | `migrations/20261128000002_preferencias_menu.sql` | Columna `households.menu_prefs` (jsonb: `maxPrepWeekday`, `maxPrepWeekend`, `weeklyBudget`) y función `set_menu_prefs(p_household, p_prefs)` para que cualquier miembro (no solo el admin) guarde las preferencias del menú. |
+| `migrations/20261202000001_rehacer_lista.sql` | Función `replace_shopping_items(p_household, p_menu, p_rows)`: rehace la lista de la compra en una transacción con candado por menú (sin duplicados), conservando las líneas tachadas y las sueltas. |
 | `seed/01_ingredientes.sql` | Catálogo de ingredientes (con pasillo, unidad y alérgenos UE). |
 | `seed/02_recetas.sql` | Recetas base con sus ingredientes por ración. Necesita `01` ya cargado. |
 | `scripts/check-sql.mjs` | Comprobación local en PGlite (Postgres en memoria). |

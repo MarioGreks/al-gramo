@@ -285,6 +285,10 @@ export type Database = {
         Args: { p_household: string; p_items: { ingredient_id: string; delta: number; unit: AmountUnit }[] };
         Returns: PantryItem[];
       };
+      replace_shopping_items: {
+        Args: { p_household: string; p_menu: string; p_rows: ShoppingItemInsert[] };
+        Returns: undefined;
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

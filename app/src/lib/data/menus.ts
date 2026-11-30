@@ -157,8 +157,9 @@ export async function replaceMeal(menuMealId: string, recipeId: string): Promise
 }
 
 /**
- * Marca la comida como cocinada: descuenta los ingredientes de la despensa (solo los que
- * cambian) con un ajuste atómico en el servidor y pone cooked_at. Devuelve la despensa nueva.
+ * Marca la comida como cocinada (pone cooked_at) y descuenta los ingredientes de la despensa
+ * (solo los que cambian) con un ajuste atómico en el servidor. Devuelve la despensa nueva.
+ * Si otro móvil ya la había marcado, no descuenta nada y devuelve la despensa tal cual.
  */
 export async function markCooked(
   householdId: string,
@@ -168,6 +169,16 @@ export async function markCooked(
   people: Person[],
   pantry: PantryItem[],
 ): Promise<PantryItem[]> {
+  // Primero se marca, y solo si nadie la había marcado ya: así la despensa nunca se resta dos veces.
+  const { data: marked, error } = await supabase
+    .from('menu_meals')
+    .update({ cooked_at: new Date().toISOString() })
+    .eq('id', menuMealId)
+    .is('cooked_at', null)
+    .select('id');
+  fail(error);
+  if (!marked || marked.length === 0) return pantry;
+
   const { pantry: next, changes } = applyCooking(pantry, recipe, attendeeIds, people);
   if (changes.length > 0) {
     const { ingredients } = await loadCatalog();
@@ -176,13 +187,14 @@ export async function markCooked(
       const unit = unitById.get(c.ingredientId);
       return unit ? [{ ingredientId: c.ingredientId, delta: c.delta, unit }] : [];
     });
-    await adjustPantry(householdId, deltas);
+    try {
+      await adjustPantry(householdId, deltas);
+    } catch (e) {
+      // Sin despensa descontada, la comida no debe quedar cocinada.
+      await supabase.from('menu_meals').update({ cooked_at: null }).eq('id', menuMealId);
+      throw e;
+    }
   }
-  const { error } = await supabase
-    .from('menu_meals')
-    .update({ cooked_at: new Date().toISOString() })
-    .eq('id', menuMealId);
-  fail(error);
   return next;
 }
 

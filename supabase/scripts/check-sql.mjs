@@ -323,6 +323,44 @@ await comprobar('Un usuario ajeno no puede ajustar la despensa de otro hogar', a
   return (err !== null && n === 0) || `err=${err} cantidad=${n}`;
 });
 
+// ---------------------------------------------------------------- replace_shopping_items
+const filasLista = [
+  { ingredient_id: ingredientes[0], product_id: null, needed_amount: 200, unit: 'g', packages: 1, estimated_price: 1.5, aisle: 'Test' },
+  { ingredient_id: ingredientes[1], product_id: null, needed_amount: 100, unit: 'g', packages: 1, estimated_price: 0.8, aisle: 'Test' },
+];
+const rehacer = (uid, menu, filas, hid = hogar.id) =>
+  comoUsuario(uid, () => db.query('select replace_shopping_items($1, $2, $3::jsonb)', [hid, menu, JSON.stringify(filas)]));
+const lineas = (menu) => cuenta('select count(*) n from shopping_items where menu_id = $1', [menu]);
+const menuLista = (await db.query(
+  `insert into menus (household_id, week_start) values ($1, '2026-12-14') returning id`, [hogar.id])).rows[0].id;
+
+await comprobar('replace_shopping_items dos veces seguidas no duplica', async () => {
+  await rehacer(USUARIO_A, menuLista, filasLista);
+  await rehacer(USUARIO_B, menuLista, filasLista);
+  const n = await lineas(menuLista);
+  return n === 2 || `líneas ${n}`;
+});
+await comprobar('replace_shopping_items conserva las tachadas y las sueltas', async () => {
+  await db.query(`update shopping_items set checked = true where menu_id = $1 and ingredient_id = $2`, [menuLista, ingredientes[0]]);
+  await db.query(`insert into shopping_items (household_id, menu_id, custom_name) values ($1, $2, 'Papel de cocina')`, [hogar.id, menuLista]);
+  await rehacer(USUARIO_A, menuLista, [filasLista[1]]);
+  const tachadas = await cuenta('select count(*) n from shopping_items where menu_id = $1 and checked', [menuLista]);
+  const sueltas = await cuenta('select count(*) n from shopping_items where menu_id = $1 and custom_name is not null', [menuLista]);
+  const total = await lineas(menuLista);
+  return (tachadas === 1 && sueltas === 1 && total === 3) || `tachadas=${tachadas} sueltas=${sueltas} total=${total}`;
+});
+await comprobar('replace_shopping_items: un usuario ajeno no puede tocar la lista', async () => {
+  const ajeno = '55555555-5555-4555-8555-555555555555';
+  const antes = await lineas(menuLista);
+  const err = await falla(() => rehacer(ajeno, menuLista, filasLista));
+  const despues = await lineas(menuLista);
+  return (antes === despues && despues === 3 && err !== null) || `err=${err} antes=${antes} despues=${despues}`;
+});
+await comprobar('replace_shopping_items rechaza algo que no es una lista JSON', async () => {
+  const err = await falla(() => rehacer(USUARIO_A, menuLista, { a: 1 }));
+  return (err && err.includes('lista JSON')) || `error: ${err}`;
+});
+
 // ---------------------------------------------------------------- menu_prefs
 const prefsDe = (uid) =>
   comoUsuario(uid, async () => (await db.query('select menu_prefs from households where id = $1', [hogar.id])).rows[0]?.menu_prefs);
