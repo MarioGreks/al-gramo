@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { PucheritoThinking } from '@/components/pucherito/PucheritoThinking';
 import { Chip } from '@/components/Chip';
 import { dialog } from '@/components/dialog/DialogProvider';
 import { FormScreen } from '@/components/FormScreen';
@@ -33,7 +34,7 @@ export default function PersonaEditor() {
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState('');
   const [icon, setIcon] = useState<string | null>(null);
-  const [portion, setPortion] = useState(1);
+  const [portion, setPortion] = useState(1.3);
   const [allergens, setAllergens] = useState<string[]>([]);
   const [disliked, setDisliked] = useState<IngredientOption[]>([]);
   const [query, setQuery] = useState('');
@@ -149,7 +150,7 @@ export default function PersonaEditor() {
   if (loading) {
     return (
       <FormScreen>
-        <ActivityIndicator size="large" color={theme.primary} />
+        <PucheritoThinking text="Un momento…" />
       </FormScreen>
     );
   }

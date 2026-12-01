@@ -40,6 +40,7 @@ export function mapRecipe(row: RecipeRow, ingredientRows: RecipeIngredientRow[])
     category: row.category ?? null,
     mealSlots: row.meal_slots ?? [],
     prepMinutes: row.prep_minutes ?? null,
+    tags: row.tags ?? [],
     source: row.source,
     householdId: row.household_id,
     ingredients: ingredientRows.map((ri) => ({
@@ -64,7 +65,7 @@ export function mapRecipes(rows: RecipeRow[], ingredientRows: RecipeIngredientRo
 export function mapPerson(row: PersonRow): Person {
   return {
     id: row.id,
-    portionFactor: num(row.portion_factor, 1),
+    portionFactor: num(row.portion_factor, 1.3),
     allergens: row.allergens ?? [],
     dislikedIngredientIds: row.disliked_ingredient_ids ?? [],
   };

@@ -7,6 +7,7 @@ import {
   loadPersonBadges,
   loadRecipeDetails,
   saveGeneratedMenu,
+  toAssignment,
   type MenuMealInfo,
   type PersonBadge,
   type RecipeDetail,
@@ -17,6 +18,7 @@ import {
   buildShoppingList,
   fitBudget,
   generateWeekMenu,
+  sideFor,
   suggestAlternatives,
   type MealSlot,
   type MealSlotPlan,
@@ -115,10 +117,10 @@ export function useWeekMenu(householdId: string, week: string, filters?: PrepFil
         const meal = d.meals.find((m) => m.date === s.date && m.slot === s.slot);
         return meal ? { ...s, attendeeIds: meal.attendeeIds } : s;
       });
-      const assignments = slots.map((s) => ({
-        ...s,
-        recipeId: d.meals.find((m) => m.date === s.date && m.slot === s.slot)?.recipeId ?? null,
-      }));
+      const assignments = slots.map((s) => {
+        const meal = d.meals.find((m) => m.date === s.date && m.slot === s.slot);
+        return meal ? toAssignment(meal) : { ...s, recipeId: null };
+      });
       return { slots, assignments };
     },
     [week],
@@ -144,10 +146,21 @@ export function useWeekMenu(householdId: string, week: string, filters?: PrepFil
   const fill = useCallback(
     async (date: string, slot: MealSlot, recipe: Recipe) => {
       if (!current) return;
-      await addMeal(current.menuId, date, slot, recipe.id, current.ctx.people.map((p) => p.id));
+      // La guarnición se calcula con el plato ya puesto en su hueco.
+      const { slots, assignments } = plan(current);
+      const index = slots.findIndex((s) => s.date === date && s.slot === slot);
+      const withDish = assignments.map((a, i) => (i === index ? { ...a, recipeId: recipe.id } : a));
+      const side = sideFor(recipe, index, {
+        ...current.ctx,
+        filters,
+        slots,
+        assignments: withDish,
+        seed: `${householdId}:${week}:${date}:${slot}`,
+      });
+      await addMeal(current.menuId, date, slot, recipe.id, current.ctx.people.map((p) => p.id), side);
       await load();
     },
-    [current, load],
+    [current, filters, householdId, load, plan, week],
   );
 
   /** Avisos de la última generación (p. ej. tiempo relajado), por 'fecha|comida'. */

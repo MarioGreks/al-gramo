@@ -48,8 +48,15 @@ export type Recipe = {
   source?: 'base' | 'ia' | 'hogar';
   /** Hogar dueño de la receta; null o ausente = receta base. */
   householdId?: string | null;
+  /** Etiquetas de la receta (p. ej. 'pide_guarnicion'). */
+  tags?: string[];
   ingredients: RecipeIngredient[];
 };
+
+/** Las guarniciones acompañan a un plato principal: nunca son plato principal ni alternativa. */
+export function isSide(recipe: Recipe): boolean {
+  return recipe.category === 'guarnicion';
+}
 
 /** Recetas que puede usar un hogar: las base y las suyas (la RLS deja ver las de todos tus hogares). */
 export function recipesOfHousehold(recipes: Recipe[], householdId: string): Recipe[] {
@@ -58,7 +65,7 @@ export function recipesOfHousehold(recipes: Recipe[], householdId: string): Reci
 
 export type Person = {
   id: string;
-  /** 1 = ración normal, 1.3 = grande, 0.75 = pequeña... */
+  /** 1.3 = ración normal, 1.6 = grande, 1 = pequeña... */
   portionFactor: number;
   allergens: string[];
   dislikedIngredientIds: string[];
@@ -86,6 +93,12 @@ export type MenuAssignment = {
   /** null si no hay ninguna receta válida para el hueco. */
   recipeId: string | null;
   attendeeIds: string[];
+  /** Guarnición para todos los comensales del hueco. */
+  sideRecipeId?: string | null;
+  /** Plato alternativo para quienes tienen alérgenos que chocan con `recipeId`. */
+  altRecipeId?: string | null;
+  /** Quienes comen la alternativa; el resto de `attendeeIds` come `recipeId`. */
+  altAttendeeIds?: string[];
   /** Motivo cuando recipeId es null, o aviso cuando se relajó el filtro de tiempo para el hueco. */
   reason?: string;
 };

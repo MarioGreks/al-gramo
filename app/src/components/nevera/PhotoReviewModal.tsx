@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, V
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
+import { PucheritoThinking } from '@/components/pucherito/PucheritoThinking';
 import { Pucherito } from '@/components/pucherito/Pucherito';
 import { FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -131,8 +132,7 @@ function Sheet({ phase, matches, error, onAdd, onRetry, onLibrary, onClose, mode
       <Text style={[styles.title, { color: theme.text }]}>{voice ? 'Lo que has dicho' : 'Foto de la nevera'}</Text>
       {phase === 'analyzing' ? (
         <View style={styles.center}>
-          <Pucherito size={120} mood="thinking" />
-          <Text style={[styles.status, { color: theme.text }]}>{voice ? 'Escuchando…' : 'Mirando la foto…'}</Text>
+          <PucheritoThinking size={120} text={voice ? 'Entendiendo lo que has dicho…' : 'Mirando la foto…'} />
         </View>
       ) : empty ? (
         <>

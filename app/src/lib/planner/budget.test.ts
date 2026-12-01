@@ -77,4 +77,18 @@ describe('fitBudget', () => {
   it('es determinista', () => {
     expect(fitBudget(base(50))).toEqual(fitBudget(base(50)));
   });
+
+  it('al sustituir la principal limpia la alternativa y la guarnición', () => {
+    const start = assigned(dearIds).map((a, i) =>
+      i === 0 ? { ...a, altRecipeId: 'barata-6', altAttendeeIds: ['p1'], sideRecipeId: 'barata-5' } : a,
+    );
+    const r = fitBudget(base(1, { assignments: start }));
+    const swapped = r.assignments.filter((a) => a.recipeId?.startsWith('barata'));
+    expect(swapped.length).toBeGreaterThan(0);
+    for (const a of swapped) {
+      expect(a.altRecipeId ?? null).toBeNull();
+      expect(a.altAttendeeIds ?? []).toEqual([]);
+      expect(a.sideRecipeId ?? null).toBeNull();
+    }
+  });
 });

@@ -104,6 +104,7 @@ describe('mapRecipe', () => {
       mealSlots: ['comida'],
       prepMinutes: null,
       source: 'base',
+      tags: [],
       householdId: null,
       ingredients: [
         { ingredientId: 'i1', amountPerServing: 80, optional: false },

@@ -15,6 +15,10 @@ export type MealView = {
   minutes: number | null;
   cooked: boolean;
   people: PersonBadge[];
+  /** Título de la guarnición, si la hay. */
+  side: string | null;
+  /** Receta alternativa (p. ej. para alérgicos) y quién la come. */
+  alt: { title: string; people: PersonBadge[] } | null;
 };
 
 type DayCardProps = {
@@ -51,6 +55,8 @@ export function DayCard({ label, isToday, meals, notices, onOpen, onChoose }: Da
               minutes={meal?.minutes ?? null}
               cooked={meal?.cooked ?? false}
               people={meal?.people ?? []}
+              side={meal?.side ?? null}
+              alt={meal?.alt ?? null}
               notice={notices?.[slot] ?? null}
               onOpen={() => meal && onOpen(meal.id)}
               onChoose={() => onChoose(slot)}

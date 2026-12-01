@@ -132,6 +132,8 @@ export type MenuMeal = {
   slot: MealSlotName;
   recipe_id: string;
   cooked_at: string | null;
+  side_recipe_id: string | null;
+  alt_recipe_id: string | null;
 };
 
 export type MenuMealInsert = {
@@ -140,9 +142,28 @@ export type MenuMealInsert = {
   slot: MealSlotName;
   recipe_id: string;
   cooked_at?: string | null;
+  side_recipe_id?: string | null;
+  alt_recipe_id?: string | null;
 };
 
-export type MealAttendance = { menu_meal_id: string; person_id: string };
+export type MealAttendance = { menu_meal_id: string; person_id: string; eats_alt: boolean };
+export type MealAttendanceInsert = { menu_meal_id: string; person_id: string; eats_alt?: boolean };
+
+export type RecipeRating = {
+  recipe_id: string;
+  household_id: string;
+  user_id: string;
+  stars: number;
+  updated_at: string;
+};
+
+export type RecipeRatingInsert = {
+  recipe_id: string;
+  household_id: string;
+  user_id?: string;
+  stars: number;
+  updated_at?: string;
+};
 
 export type PantryItem = {
   id: string;
@@ -255,8 +276,14 @@ export type Database = {
       };
       meal_attendance: {
         Row: MealAttendance;
-        Insert: MealAttendance;
-        Update: Partial<MealAttendance>;
+        Insert: MealAttendanceInsert;
+        Update: Partial<MealAttendanceInsert>;
+        Relationships: [];
+      };
+      recipe_ratings: {
+        Row: RecipeRating;
+        Insert: RecipeRatingInsert;
+        Update: Partial<RecipeRatingInsert>;
         Relationships: [];
       };
       pantry_items: {

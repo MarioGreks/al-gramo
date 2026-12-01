@@ -2,6 +2,9 @@ import { router, type Href } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useState } from 'react';
 
+import { areMealRemindersEnabled, setMealRemindersEnabled, syncMealReminders } from '@/lib/mealReminders';
+import { useSession } from '@/lib/session';
+
 import {
   disableReminder,
   enableReminder,
@@ -53,10 +56,11 @@ function openMenu(response: Notifications.NotificationResponse | null) {
  * Se usa una vez dentro de las pestañas (solo hay pestañas si hay hogar):
  * activa el recordatorio la primera vez y abre el Menú al tocar la notificación.
  */
-export function useReminderSetup() {
+export function useReminderSetup(householdId?: string) {
   useEffect(() => {
     setupHandler();
-    void startSetup();
+    // Los avisos de comidas se reprograman cuando ya se ha pedido el permiso (primera vez).
+    void startSetup().then(() => { if (householdId) void syncMealReminders(householdId); });
     let sub: { remove: () => void } | undefined;
     try {
       void Notifications.getLastNotificationResponseAsync().then(openMenu).catch(() => {});
@@ -65,7 +69,7 @@ export function useReminderSetup() {
       // Sin soporte de notificaciones.
     }
     return () => sub?.remove();
-  }, []);
+  }, [householdId]);
 }
 
 /** Estado del interruptor «Recordatorio del domingo» en Casa. */
@@ -88,6 +92,32 @@ export function useReminderSwitch() {
       await disableReminder();
     }
   }, []);
+
+  return { enabled, toggle };
+}
+
+/** Estado del interruptor «Avisos de comidas» en Casa. */
+export function useMealRemindersSwitch() {
+  const { household } = useSession();
+  const householdId = household?.id;
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void startSetup().then(areMealRemindersEnabled).then((v) => alive && setEnabled(v));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const toggle = useCallback(
+    async (next: boolean) => {
+      const on = await setMealRemindersEnabled(next);
+      setEnabled(on);
+      if (on && householdId) await syncMealReminders(householdId);
+    },
+    [householdId],
+  );
 
   return { enabled, toggle };
 }

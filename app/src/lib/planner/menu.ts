@@ -1,6 +1,8 @@
 import { applyCooking } from './pantry';
+import { mealParts } from './parts';
 import { totalPortions } from './shopping';
 import { resolveProductIngredient } from './substitutes';
+import { isSide } from './types';
 import type {
   Ingredient,
   MealSlotPlan,
@@ -21,6 +23,10 @@ import { convertAmount } from './units';
  *         − P_CONSECUTIVE si hay otra receta de la misma categoría el mismo día o ±1 día
  *         − P_RECENT      si estaba en recentRecipeIds (semanas anteriores)
  *         − P_OVER_LIMIT  si la categoría ya tiene 2 en la semana (solo ocurre si no hay alternativa)
+ *         + W_RATING × (media − 3)          (valoración 1..5 del hogar; sin valoración, 0)
+ *         − P_ALT si la receta necesita alternativa para comensales con alérgenos
+ *         + B_ALT_FAST (solo al elegir la alternativa) si prepMinutes ≤ 20
+ *         − P_SIDE_REPEAT (solo guarniciones) si ya va 2 veces en la semana
  *         + W_JITTER × rng()                (desempate y variación determinista por semilla)
  */
 export const SCORE = {
@@ -30,9 +36,16 @@ export const SCORE = {
   P_RECENT: 20,
   P_OVER_LIMIT: 40,
   W_JITTER: 6,
+  W_RATING: 5,
+  P_ALT: 5,
+  B_ALT_FAST: 4,
+  P_SIDE_REPEAT: 15,
 } as const;
 
 export const MAX_PER_CATEGORY = 2;
+
+/** Máximo de huecos por semana con plato alternativo para alérgicos. */
+export const MAX_ALT_PER_WEEK = 4;
 
 /** Tiempo máximo de preparación en minutos (null o ausente = sin límite). */
 export type PrepFilters = {
@@ -70,6 +83,8 @@ export type MenuContext = {
   products: Product[];
   /** Recetas de semanas anteriores (se penalizan). */
   recentRecipeIds: string[];
+  /** recipeId → valoración media 1..5 del hogar. */
+  ratings?: Record<string, number>;
   substitutes?: SubstituteMap;
   /** Tiempo máximo de preparación entre semana y en fin de semana. */
   filters?: PrepFilters;
@@ -173,8 +188,23 @@ function costPerServingMap(ctx: MenuContext): Map<string, number> {
 // ---------------------------------------------------------------- puntuación
 
 type State = {
-  /** Asignaciones ya decididas, por índice de hueco. */
+  /** Platos principales ya decididos, por índice de hueco. */
   chosen: Map<number, Recipe>;
+  /** Alternativas para alérgicos, por índice de hueco. */
+  alts: Map<number, { recipe: Recipe; attendeeIds: string[] }>;
+  /** Guarniciones, por índice de hueco. */
+  sides: Map<number, Recipe>;
+};
+
+const newState = (): State => ({ chosen: new Map(), alts: new Map(), sides: new Map() });
+
+type Helpers = {
+  ingById: Map<string, Ingredient>;
+  costs: Map<string, number>;
+  costMin: number;
+  costMax: number;
+  pantry: PantryItem[];
+  rng: () => number;
 };
 
 function dayDiff(a: string, b: string): number {
@@ -194,7 +224,47 @@ function pantryScore(recipe: Recipe, portions: number, pantry: PantryItem[]): nu
   return sum / lines.length;
 }
 
-type Scored = { recipe: Recipe; score: number };
+/** Despensa + coste + valoración + recientes (sin jitter ni penalizaciones de estructura). */
+function baseScore(recipe: Recipe, portions: number, ctx: MenuContext, h: Helpers): number {
+  const span = h.costMax - h.costMin;
+  const costNorm = span > 0 ? ((h.costs.get(recipe.id) ?? h.costMin) - h.costMin) / span : 0;
+  let score = SCORE.W_PANTRY * pantryScore(recipe, portions, h.pantry) + SCORE.W_COST * (1 - costNorm);
+  if (ctx.recentRecipeIds.includes(recipe.id)) score -= SCORE.P_RECENT;
+  const rating = ctx.ratings?.[recipe.id];
+  if (rating !== undefined) score += SCORE.W_RATING * (rating - 3);
+  return score;
+}
+
+const peopleOf = (ids: string[], ctx: MenuContext): Person[] =>
+  ids.map((id) => ctx.people.find((p) => p.id === id)).filter((p): p is Person => !!p);
+
+/**
+ * Si la receta choca SOLO por alérgenos con una minoría de comensales y los demás pueden comerla,
+ * devuelve los ids de esos «alérgicos»; si no, null.
+ */
+function allergicSplit(
+  recipe: Recipe,
+  slot: MealSlotPlan,
+  attendees: Person[],
+  ingById: Map<string, Ingredient>,
+): string[] | null {
+  if (!recipe.mealSlots.includes(slot.slot)) return null;
+  const allergens = recipeAllergens(recipe, ingById);
+  const allergic = attendees.filter((p) => p.allergens.some((a) => allergens.has(a)));
+  const rest = attendees.filter((p) => !allergic.includes(p));
+  if (allergic.length === 0 || rest.length < allergic.length) return null;
+  const dislikes = (p: Person) =>
+    recipe.ingredients.some((ri) => !ri.optional && p.dislikedIngredientIds.includes(ri.ingredientId));
+  if (rest.some(dislikes)) return null;
+  return allergic.map((p) => p.id);
+}
+
+type Scored = {
+  recipe: Recipe;
+  score: number;
+  /** Quienes necesitarían alternativa (solo si la receta choca con sus alérgenos). */
+  allergicIds?: string[];
+};
 
 /** Puntúa las recetas válidas y no usadas para el hueco `index`, de mejor a peor. */
 function rankCandidates(
@@ -202,44 +272,45 @@ function rankCandidates(
   slots: MealSlotPlan[],
   state: State,
   ctx: MenuContext,
-  helpers: {
-    ingById: Map<string, Ingredient>;
-    costs: Map<string, number>;
-    costMin: number;
-    costMax: number;
-    pantry: PantryItem[];
-    rng: () => number;
-  },
+  helpers: Helpers,
   exclude?: Set<string>,
   /** Ignora el filtro de tiempo y ordena de la más rápida a la más lenta (hueco sin recetas rápidas). */
   relaxTime = false,
+  /** Admite recetas que necesitan alternativa para alérgicos (solo al generar el menú). */
+  allowAlt = false,
 ): { ranked: Scored[]; validCount: number } {
   const slot = slots[index];
-  const attendees = slot.attendeeIds
-    .map((id) => ctx.people.find((p) => p.id === id))
-    .filter((p): p is Person => !!p);
+  const attendees = peopleOf(slot.attendeeIds, ctx);
   const portions = totalPortions(slot.attendeeIds, ctx.people);
-  const usedIds = new Set([...state.chosen.values()].map((r) => r.id));
-  const recent = new Set(ctx.recentRecipeIds);
+  const usedIds = new Set([
+    ...[...state.chosen.values()].map((r) => r.id),
+    ...[...state.alts.values()].map((a) => a.recipe.id),
+  ]);
 
-  const valid = ctx.recipes.filter((r) => invalidReason(r, slot, attendees, helpers.ingById) === null);
-  const free = valid.filter(
-    (r) => !usedIds.has(r.id) && !exclude?.has(r.id) && (relaxTime || !tooSlow(r, slot.date, ctx.filters)),
-  );
+  const mains = ctx.recipes.filter((r) => !isSide(r));
+  const valid = mains.filter((r) => invalidReason(r, slot, attendees, helpers.ingById) === null);
+  const usable = (r: Recipe) =>
+    !usedIds.has(r.id) && !exclude?.has(r.id) && (relaxTime || !tooSlow(r, slot.date, ctx.filters));
+  const free = valid.filter(usable);
+  const altSplit = new Map<string, string[]>();
+  if (allowAlt && state.alts.size < MAX_ALT_PER_WEEK) {
+    for (const r of mains) {
+      if (!usable(r) || free.includes(r)) continue;
+      const split = allergicSplit(r, slot, attendees, helpers.ingById);
+      if (split) altSplit.set(r.id, split);
+    }
+  }
+  const all = [...free, ...mains.filter((r) => altSplit.has(r.id))];
 
   const categoryCount = new Map<string, number>();
   for (const r of state.chosen.values()) {
     if (r.category) categoryCount.set(r.category, (categoryCount.get(r.category) ?? 0) + 1);
   }
-  const underLimit = free.filter((r) => !r.category || (categoryCount.get(r.category) ?? 0) < MAX_PER_CATEGORY);
-  const pool = underLimit.length > 0 ? underLimit : free;
+  const underLimit = all.filter((r) => !r.category || (categoryCount.get(r.category) ?? 0) < MAX_PER_CATEGORY);
+  const pool = underLimit.length > 0 ? underLimit : all;
 
-  const span = helpers.costMax - helpers.costMin;
-  const ranked = pool.map((recipe) => {
-    let score = SCORE.W_PANTRY * pantryScore(recipe, portions, helpers.pantry);
-    const costNorm = span > 0 ? ((helpers.costs.get(recipe.id) ?? helpers.costMin) - helpers.costMin) / span : 0;
-    score += SCORE.W_COST * (1 - costNorm);
-    if (recent.has(recipe.id)) score -= SCORE.P_RECENT;
+  const ranked: Scored[] = pool.map((recipe) => {
+    let score = baseScore(recipe, portions, ctx, helpers);
     if (recipe.category) {
       const adjacent = [...state.chosen.entries()].some(
         ([i, r]) => r.category === recipe.category && dayDiff(slots[i].date, slot.date) <= 1,
@@ -247,8 +318,10 @@ function rankCandidates(
       if (adjacent) score -= SCORE.P_CONSECUTIVE;
       if ((categoryCount.get(recipe.category) ?? 0) >= MAX_PER_CATEGORY) score -= SCORE.P_OVER_LIMIT;
     }
+    const allergicIds = altSplit.get(recipe.id);
+    if (allergicIds) score -= SCORE.P_ALT;
     score += SCORE.W_JITTER * helpers.rng();
-    return { recipe, score };
+    return { recipe, score, ...(allergicIds ? { allergicIds } : {}) };
   });
   ranked.sort(
     (a, b) =>
@@ -257,6 +330,62 @@ function rankCandidates(
       a.recipe.id.localeCompare(b.recipe.id),
   );
   return { ranked, validCount: valid.length };
+}
+
+/** Mejor receta (no guarnición) para los `allergicIds` del hueco, sin repetir las de la semana. */
+function pickAlt(
+  index: number,
+  allergicIds: string[],
+  main: Recipe,
+  slots: MealSlotPlan[],
+  state: State,
+  ctx: MenuContext,
+  helpers: Helpers,
+): Recipe | null {
+  const slot = slots[index];
+  const people = peopleOf(allergicIds, ctx);
+  const portions = totalPortions(allergicIds, ctx.people);
+  const used = new Set([
+    main.id,
+    ...[...state.chosen.values()].map((r) => r.id),
+    ...[...state.alts.values()].map((a) => a.recipe.id),
+  ]);
+  let best: { recipe: Recipe; score: number } | null = null;
+  for (const r of ctx.recipes) {
+    if (isSide(r) || used.has(r.id) || tooSlow(r, slot.date, ctx.filters)) continue;
+    if (invalidReason(r, slot, people, helpers.ingById) !== null) continue;
+    let score = baseScore(r, portions, ctx, helpers);
+    if (r.prepMinutes != null && r.prepMinutes <= 20) score += SCORE.B_ALT_FAST;
+    score += SCORE.W_JITTER * helpers.rng();
+    if (!best || score > best.score || (score === best.score && r.id < best.recipe.id)) best = { recipe: r, score };
+  }
+  return best?.recipe ?? null;
+}
+
+/** Guarniciones válidas para todos los comensales del hueco, de mejor a peor. */
+function rankSides(
+  index: number,
+  slots: MealSlotPlan[],
+  state: State,
+  ctx: MenuContext,
+  helpers: Helpers,
+): Scored[] {
+  const slot = slots[index];
+  const attendees = peopleOf(slot.attendeeIds, ctx);
+  const portions = totalPortions(slot.attendeeIds, ctx.people);
+  const valid = ctx.recipes.filter((r) => isSide(r) && invalidReason(r, slot, attendees, helpers.ingById) === null);
+  const neighbours = new Set(
+    [state.sides.get(index - 1), state.sides.get(index + 1)].filter((r): r is Recipe => !!r).map((r) => r.id),
+  );
+  const fresh = valid.filter((r) => !neighbours.has(r.id));
+  const pool = fresh.length > 0 ? fresh : valid;
+  const count = (id: string) => [...state.sides.values()].filter((r) => r.id === id).length;
+  const ranked = pool.map((recipe) => {
+    let score = baseScore(recipe, portions, ctx, helpers);
+    if (count(recipe.id) >= 2) score -= SCORE.P_SIDE_REPEAT;
+    return { recipe, score: score + SCORE.W_JITTER * helpers.rng() };
+  });
+  return ranked.sort((a, b) => b.score - a.score || a.recipe.id.localeCompare(b.recipe.id));
 }
 
 function makeHelpers(ctx: MenuContext) {
@@ -282,14 +411,13 @@ export function generateWeekMenu(input: GenerateMenuInput): MenuAssignment[] {
   const { slots } = input;
   const base = makeHelpers(input);
   const rng = createRng(input.seed);
-  const state: State = { chosen: new Map() };
+  const state = newState();
+  const recipeById = new Map(input.recipes.map((r) => [r.id, r]));
   let pantry = input.pantry;
 
-  const validCounts = slots.map((s, i) => {
-    const attendees = s.attendeeIds
-      .map((id) => input.people.find((p) => p.id === id))
-      .filter((p): p is Person => !!p);
-    return input.recipes.filter((r) => invalidReason(r, s, attendees, base.ingById) === null).length;
+  const validCounts = slots.map((s) => {
+    const attendees = peopleOf(s.attendeeIds, input);
+    return input.recipes.filter((r) => !isSide(r) && invalidReason(r, s, attendees, base.ingById) === null).length;
   });
   const order = slots
     .map((_, i) => i)
@@ -302,17 +430,27 @@ export function generateWeekMenu(input: GenerateMenuInput): MenuAssignment[] {
     );
 
   const reasons = new Map<number, string>();
+  /** Primera candidata que se puede servir: válida para todos o con alternativa disponible. */
+  const choose = (ranked: Scored[], index: number, helpers: Helpers) => {
+    for (const c of ranked) {
+      if (!c.allergicIds) return { recipe: c.recipe };
+      const alt = pickAlt(index, c.allergicIds, c.recipe, slots, state, input, helpers);
+      if (alt) return { recipe: c.recipe, alt: { recipe: alt, attendeeIds: c.allergicIds } };
+    }
+    return null;
+  };
   for (const index of order) {
     const helpers = { ...base, pantry, rng };
-    const first = rankCandidates(index, slots, state, input, helpers);
+    const first = rankCandidates(index, slots, state, input, helpers, undefined, false, true);
     const validCount = first.validCount;
-    let ranked = first.ranked;
-    if (ranked.length === 0 && validCount > 0 && maxPrepFor(slots[index].date, input.filters) !== null) {
+    let choice = choose(first.ranked, index, helpers);
+    if (!choice && maxPrepFor(slots[index].date, input.filters) !== null) {
       // Solo el tiempo lo impide: se relaja para este hueco y se elige la más rápida.
-      ranked = rankCandidates(index, slots, state, input, helpers, undefined, true).ranked;
-      if (ranked.length > 0) reasons.set(index, RELAXED_TIME_REASON);
+      const relaxed = rankCandidates(index, slots, state, input, helpers, undefined, true, true).ranked;
+      choice = choose(relaxed, index, helpers);
+      if (choice) reasons.set(index, RELAXED_TIME_REASON);
     }
-    if (ranked.length === 0) {
+    if (!choice) {
       reasons.set(
         index,
         validCount === 0
@@ -321,23 +459,36 @@ export function generateWeekMenu(input: GenerateMenuInput): MenuAssignment[] {
       );
       continue;
     }
-    const best = ranked[0].recipe;
-    state.chosen.set(index, best);
-    pantry = applyCooking(pantry, best, slots[index].attendeeIds, input.people).pantry;
+    state.chosen.set(index, choice.recipe);
+    if (choice.alt) state.alts.set(index, choice.alt);
+    if (choice.recipe.tags?.includes('pide_guarnicion')) {
+      const side = rankSides(index, slots, state, input, helpers)[0];
+      if (side) state.sides.set(index, side.recipe);
+    }
+    for (const part of mealParts(assignmentAt(index, slots, state), recipeById)) {
+      pantry = applyCooking(pantry, part.recipe, part.attendeeIds, input.people).pantry;
+    }
   }
 
-  return slots.map((s, i) => {
-    const recipe = state.chosen.get(i);
-    return recipe
-      ? {
-          date: s.date,
-          slot: s.slot,
-          recipeId: recipe.id,
-          attendeeIds: s.attendeeIds,
-          ...(reasons.has(i) ? { reason: reasons.get(i) } : {}),
-        }
-      : { date: s.date, slot: s.slot, recipeId: null, attendeeIds: s.attendeeIds, reason: reasons.get(i) };
-  });
+  return slots.map((s, i) =>
+    state.chosen.has(i)
+      ? { ...assignmentAt(i, slots, state), ...(reasons.has(i) ? { reason: reasons.get(i) } : {}) }
+      : { date: s.date, slot: s.slot, recipeId: null, attendeeIds: s.attendeeIds, reason: reasons.get(i) },
+  );
+}
+
+function assignmentAt(i: number, slots: MealSlotPlan[], state: State): MenuAssignment {
+  const s = slots[i];
+  const alt = state.alts.get(i);
+  const side = state.sides.get(i);
+  return {
+    date: s.date,
+    slot: s.slot,
+    recipeId: state.chosen.get(i)?.id ?? null,
+    attendeeIds: s.attendeeIds,
+    ...(side ? { sideRecipeId: side.id } : {}),
+    ...(alt ? { altRecipeId: alt.recipe.id, altAttendeeIds: alt.attendeeIds } : {}),
+  };
 }
 
 /**
@@ -354,24 +505,90 @@ export function suggestAlternatives(
 ): Recipe[] {
   const { slots, assignments, recipes } = input;
   if (slotIndex < 0 || slotIndex >= slots.length) return [];
-  const state: State = { chosen: new Map() };
-  assignments.forEach((a, i) => {
-    if (i === slotIndex || !a.recipeId) return;
-    const r = recipes.find((x) => x.id === a.recipeId);
-    if (r) state.chosen.set(i, r);
-  });
+  const state = stateFrom(input, slotIndex);
   const current = assignments[slotIndex]?.recipeId;
   const helpers = { ...makeHelpers(input), pantry: input.pantry, rng: createRng(`${input.seed}:${slotIndex}`) };
   const { ranked } = rankCandidates(slotIndex, slots, state, input, helpers, current ? new Set([current]) : undefined);
   const best = ranked.slice(0, n).map((s) => s.recipe);
   if (!includeAll) return best;
   const slot = slots[slotIndex];
-  const attendees = slot.attendeeIds
-    .map((id) => input.people.find((p) => p.id === id))
-    .filter((p): p is Person => !!p);
+  const attendees = peopleOf(slot.attendeeIds, input);
   const seen = new Set(best.map((r) => r.id));
   const rest = recipes.filter(
-    (r) => r.id !== current && !seen.has(r.id) && invalidReason(r, slot, attendees, helpers.ingById) === null,
+    (r) =>
+      !isSide(r) &&
+      r.id !== current &&
+      !seen.has(r.id) &&
+      invalidReason(r, slot, attendees, helpers.ingById) === null,
   );
   return [...best, ...rest];
+}
+
+/** Estado de la semana según las asignaciones, sin contar el hueco `except`. */
+function stateFrom(input: GenerateMenuInput & { assignments: MenuAssignment[] }, except: number): State {
+  const state = newState();
+  const byId = new Map(input.recipes.map((r) => [r.id, r]));
+  input.assignments.forEach((a, i) => {
+    if (i === except) return;
+    const main = a.recipeId ? byId.get(a.recipeId) : undefined;
+    if (main) state.chosen.set(i, main);
+    const alt = a.altRecipeId ? byId.get(a.altRecipeId) : undefined;
+    if (alt) state.alts.set(i, { recipe: alt, attendeeIds: a.altAttendeeIds ?? [] });
+    const side = a.sideRecipeId ? byId.get(a.sideRecipeId) : undefined;
+    if (side) state.sides.set(i, side);
+  });
+  return state;
+}
+
+/** Las `n` mejores guarniciones válidas para todos los comensales del hueco `slotIndex`. */
+export function suggestSides(
+  slotIndex: number,
+  input: GenerateMenuInput & { assignments: MenuAssignment[] },
+  n = 3,
+): Recipe[] {
+  if (slotIndex < 0 || slotIndex >= input.slots.length) return [];
+  const helpers = { ...makeHelpers(input), pantry: input.pantry, rng: createRng(`${input.seed}:side:${slotIndex}`) };
+  return rankSides(slotIndex, input.slots, stateFrom(input, slotIndex), input, helpers)
+    .slice(0, n)
+    .map((s) => s.recipe);
+}
+
+/** Guarnición para un plato puesto a mano: la mejor si la receta la pide, o null. */
+export function sideFor(
+  recipe: Recipe,
+  slotIndex: number,
+  input: GenerateMenuInput & { assignments: MenuAssignment[] },
+): string | null {
+  return recipe.tags?.includes('pide_guarnicion') ? (suggestSides(slotIndex, input, 1)[0]?.id ?? null) : null;
+}
+
+/** Las `n` mejores recetas (no guarnición) válidas para `altAttendeeIds`, sin repetir las de la semana. */
+export function suggestAltRecipes(
+  slotIndex: number,
+  input: GenerateMenuInput & { assignments: MenuAssignment[] },
+  altAttendeeIds: string[],
+  n = 3,
+): Recipe[] {
+  if (slotIndex < 0 || slotIndex >= input.slots.length) return [];
+  const state = stateFrom(input, slotIndex);
+  const main = input.recipes.find((r) => r.id === input.assignments[slotIndex]?.recipeId);
+  const slot = input.slots[slotIndex];
+  const people = peopleOf(altAttendeeIds, input);
+  const portions = totalPortions(altAttendeeIds, input.people);
+  const helpers = { ...makeHelpers(input), pantry: input.pantry, rng: createRng(`${input.seed}:alt:${slotIndex}`) };
+  const used = new Set([
+    ...(main ? [main.id] : []),
+    ...[...state.chosen.values()].map((r) => r.id),
+    ...[...state.alts.values()].map((a) => a.recipe.id),
+  ]);
+  return input.recipes
+    .filter((r) => !isSide(r) && !used.has(r.id) && invalidReason(r, slot, people, helpers.ingById) === null)
+    .map((recipe) => {
+      let score = baseScore(recipe, portions, input, helpers);
+      if (recipe.prepMinutes != null && recipe.prepMinutes <= 20) score += SCORE.B_ALT_FAST;
+      return { recipe, score: score + SCORE.W_JITTER * helpers.rng() };
+    })
+    .sort((a, b) => b.score - a.score || a.recipe.id.localeCompare(b.recipe.id))
+    .slice(0, n)
+    .map((s) => s.recipe);
 }

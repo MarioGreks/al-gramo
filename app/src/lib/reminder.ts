@@ -10,7 +10,7 @@ import { Platform } from 'react-native';
  */
 
 const KEY = 'reminder.sunday';
-const CHANNEL_ID = 'recordatorios';
+export const CHANNEL_ID = 'recordatorios';
 const IDENTIFIER = 'recordatorio-domingo';
 
 /** En el calendario de notificaciones el domingo es el día 1. */
@@ -52,7 +52,7 @@ export async function isReminderEnabled(): Promise<boolean> {
   return (await readStored()) === 'on';
 }
 
-async function ensurePermission(): Promise<boolean> {
+export async function ensurePermission(): Promise<boolean> {
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   if (!current.canAskAgain) return false;

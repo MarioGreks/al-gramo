@@ -89,6 +89,7 @@ for (const f of readdirSync(join(raiz, 'migrations')).filter((n) => n.endsWith('
 await aplicar('seed/01_ingredientes.sql');
 await aplicar('seed/02_recetas.sql');
 await aplicar('seed/03_recetas_1_3.sql');
+await aplicar('seed/04_recetas_1_4.sql');
 
 // ---------------------------------------------------------------- datos
 await comprobar('Al menos 140 ingredientes', async () => {
@@ -112,6 +113,23 @@ await comprobar('Semilla 03: hay recetas capricho y cenas rápidas, y la semilla
   const dup = await cuenta(`select count(*) n from (select title from recipes where household_id is null group by title having count(*) > 1) d`);
   return (antes === despues && antesIng === despuesIng && antesRi === despuesRi && cap >= 15 && cenas >= 15 && dup === 0)
     || `recetas ${antes}->${despues}, ing ${antesIng}->${despuesIng}, ri ${antesRi}->${despuesRi}, capricho=${cap}, cenas=${cenas}, duplicadas=${dup}`;
+});
+await comprobar('Semilla 04: guarniciones y pide_guarnicion, y la semilla es idempotente', async () => {
+  const estado = async () => JSON.stringify([
+    await cuenta('select count(*) n from recipes'),
+    await cuenta('select count(*) n from ingredients'),
+    await cuenta('select count(*) n from recipe_ingredients'),
+    await cuenta(`select count(*) n from recipes where 'pide_guarnicion' = any(tags)`),
+  ]);
+  const antes = await estado();
+  await db.exec(leer('seed/04_recetas_1_4.sql'));
+  const despues = await estado();
+  const guarn = await cuenta(`select count(*) n from recipes where category = 'guarnicion' and household_id is null`);
+  const guarnPide = await cuenta(`select count(*) n from recipes where category = 'guarnicion' and 'pide_guarnicion' = any(tags)`);
+  const pide = await cuenta(`select count(*) n from recipes where household_id is null and 'pide_guarnicion' = any(tags)`);
+  const doble = await cuenta(`select count(*) n from recipes where cardinality(tags) <> cardinality(array(select distinct unnest(tags)))`);
+  return (antes === despues && guarn >= 12 && guarnPide === 0 && pide >= 10 && doble === 0)
+    || `${antes} -> ${despues}, guarniciones=${guarn}, guarnicion con pide=${guarnPide}, base con pide=${pide}, tags repetidos=${doble}`;
 });
 await comprobar('Toda receta tiene al menos 3 ingredientes', async () => {
   const r = await db.query(`
@@ -427,6 +445,55 @@ await comprobar('Borrar una receta propia usada en un menú elimina esa menu_mea
   const despues = await cuenta('select count(*) n from menu_meals where recipe_id = $1', [receta]);
   const ri = await cuenta('select count(*) n from recipe_ingredients where recipe_id = $1', [receta]);
   return (antes === 1 && despues === 0 && ri === 0) || `antes=${antes} despues=${despues} ri=${ri}`;
+});
+
+// ---------------------------------------------------------------- 1.4.0: valoraciones y ajustes
+await comprobar('Migración 1.4.0: repetirla no cambia raciones ni cantidades', async () => {
+  await db.query(`insert into people (household_id, name, portion_factor) values ($1, 'Raciones', 1)`, [hogar.id]);
+  const estado = async () => JSON.stringify([
+    (await db.query(`select portion_factor from people where name = 'Raciones'`)).rows,
+    (await db.query(`select round(sum(grams_per_serving), 3) s, count(*) n from recipe_ingredients`)).rows,
+    (await db.query(`select count(*) n from app_ajustes`)).rows,
+  ]);
+  const antes = await estado();
+  await db.exec(leer('migrations/20261203000001_valoraciones_guarniciones.sql'));
+  const despues = await estado();
+  return antes === despues || `${antes} -> ${despues}`;
+});
+await comprobar('Semilla: lomo con manzana y cebolla ya calibrado y patatas guisadas con vino blanco', async () => {
+  const q = async (t, s) => Number((await db.query(
+    `select ri.grams_per_serving g from recipe_ingredients ri join recipes r on r.id = ri.recipe_id
+     join ingredients i on i.id = ri.ingredient_id where r.title = $1 and i.slug = $2`, [t, s])).rows[0]?.g);
+  const lomo = await q('Lomo con manzana y cebolla', 'cerdo_lomo');
+  const vino = await q('Patatas guisadas con chorizo', 'vino_blanco');
+  return (lomo === 210 && vino === 30) || `lomo=${lomo} vino=${vino}`;
+});
+const unaReceta = (await db.query(`select id from recipes where household_id is null limit 1`)).rows[0].id;
+await comprobar('recipe_ratings: un miembro vota y lee los votos de su hogar', async () => {
+  await comoUsuario(USUARIO_A, () =>
+    db.query(`insert into recipe_ratings (recipe_id, household_id, stars) values ($1, $2, 5)`, [unaReceta, hogar.id]));
+  await comoUsuario(USUARIO_B, () =>
+    db.query(`insert into recipe_ratings (recipe_id, household_id, stars) values ($1, $2, 3)`, [unaReceta, hogar.id]));
+  const n = await comoUsuario(USUARIO_A, () => cuenta(`select count(*) n from recipe_ratings`));
+  return n === 2 || `ve ${n}`;
+});
+await comprobar('recipe_ratings: no se puede votar como otro usuario ni en un hogar ajeno, ni 6 estrellas', async () => {
+  const ajeno = '44444444-4444-4444-8444-444444444444';
+  const otraReceta = (await db.query(`select id from recipes where id <> $1 and household_id is null limit 1`, [unaReceta])).rows[0].id;
+  const comoOtro = await comoUsuario(USUARIO_B, () => falla(() => db.query(
+    `insert into recipe_ratings (recipe_id, household_id, user_id, stars) values ($1, $2, $3, 4)`, [otraReceta, hogar.id, USUARIO_A])));
+  const hogarAjeno = await comoUsuario(ajeno, () => falla(() => db.query(
+    `insert into recipe_ratings (recipe_id, household_id, stars) values ($1, $2, 4)`, [otraReceta, hogar.id])));
+  const lee = await comoUsuario(ajeno, () => cuenta(`select count(*) n from recipe_ratings`));
+  const seis = await comoUsuario(USUARIO_A, () => falla(() => db.query(
+    `insert into recipe_ratings (recipe_id, household_id, stars) values ($1, $2, 6)`, [otraReceta, hogar.id])));
+  const ajena = await comoUsuario(USUARIO_B, async () => {
+    await db.query(`update recipe_ratings set stars = 1 where user_id = $1`, [USUARIO_A]);
+    await db.query(`delete from recipe_ratings where user_id = $1`, [USUARIO_A]);
+  }).then(() => null);
+  const quedan = await cuenta(`select count(*) n from recipe_ratings where user_id = $1 and stars = 5`, [USUARIO_A]);
+  return (comoOtro && hogarAjeno && lee === 0 && seis && !ajena && quedan === 1)
+    || `comoOtro=${comoOtro} hogarAjeno=${hogarAjeno} lee=${lee} seis=${seis} quedan=${quedan}`;
 });
 
 // ---------------------------------------------------------------- leave_household

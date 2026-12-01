@@ -72,10 +72,11 @@ export async function addMeal(
   slot: 'comida' | 'cena',
   recipeId: string,
   attendeeIds: string[],
+  sideRecipeId: string | null = null,
 ): Promise<string> {
   const { data, error } = await supabase
     .from('menu_meals')
-    .insert({ menu_id: menuId, date, slot, recipe_id: recipeId })
+    .insert({ menu_id: menuId, date, slot, recipe_id: recipeId, side_recipe_id: sideRecipeId })
     .select('id')
     .single();
   if (error) throw new Error(error.message);

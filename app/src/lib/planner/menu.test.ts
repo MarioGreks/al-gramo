@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ing, person, prod, recipe, week } from './fixtures';
-import { generateWeekMenu, suggestAlternatives, type GenerateMenuInput } from './menu';
+import { MAX_ALT_PER_WEEK, generateWeekMenu, suggestAlternatives, type GenerateMenuInput } from './menu';
 import type { MenuAssignment, Recipe } from './types';
 
 const ingredients = [
@@ -275,5 +275,88 @@ describe('suggestAlternatives', () => {
 
   it('un índice fuera de rango devuelve una lista vacía', () => {
     expect(suggestAlternatives(9, { ...input(), assignments: [] }, 3)).toEqual([]);
+  });
+});
+
+describe('guarniciones, alternativas y valoraciones', () => {
+  const tagged = (r: Recipe): Recipe => ({ ...r, tags: ['pide_guarnicion'] });
+  const sideOk = recipe('guar-ok', 'guarnicion', [['tomate', 50]]);
+
+  it('una guarnición nunca sale como plato principal ni como alternativa', () => {
+    const recipes = [...manyRecipes(), sideOk, recipe('guar-2', 'guarnicion', [['arroz', 50]])];
+    const menu = generateWeekMenu(input({ recipes, slots: week(['p1', 'p2'], 7) }));
+    for (const a of menu) {
+      expect(a.recipeId?.startsWith('guar')).toBe(false);
+      expect(a.altRecipeId ?? '').not.toMatch(/^guar/);
+    }
+  });
+
+  it('una receta con pide_guarnicion recibe una guarnición válida para todos', () => {
+    const sideGluten = recipe('guar-pasta', 'guarnicion', [['pasta', 50]]);
+    const ppl = [person('p1', { allergens: ['gluten'] }), person('p2')];
+    const recipes = [...manyRecipes().map(tagged), sideGluten, sideOk];
+    const menu = generateWeekMenu(input({ recipes, people: ppl, slots: week(['p1', 'p2'], 2) }));
+    expect(menu.every((a) => a.sideRecipeId === 'guar-ok')).toBe(true);
+  });
+
+  it('si ninguna guarnición vale, la receta no lleva guarnición', () => {
+    const sideGluten = recipe('guar-pasta', 'guarnicion', [['pasta', 50]]);
+    const ppl = [person('p1', { allergens: ['gluten'] }), person('p2')];
+    const recipes = [...manyRecipes().map(tagged), sideGluten];
+    const menu = generateWeekMenu(input({ recipes, people: ppl, slots: week(['p1', 'p2'], 2) }));
+    expect(menu.every((a) => a.recipeId && !a.sideRecipeId)).toBe(true);
+  });
+
+  // p1 alérgico al gluten, p2 no traga las lentejas: ninguna receta vale para todos, pero
+  // las de pasta sirven con alternativa de lentejas para p1.
+  const altSetup = () => {
+    const recipes = [
+      ...[1, 2, 3, 4, 5, 6].map((i) => recipe(`pasta-${i}`, `cp${i}`, [['pasta', 100]])),
+      ...[1, 2, 3, 4, 5, 6].map((i) => recipe(`lent-${i}`, `cl${i}`, [['lentejas', 100]])),
+    ];
+    const ppl = [person('p1', { allergens: ['gluten'] }), person('p2', { dislikedIngredientIds: ['i-lentejas'] }), person('p3')];
+    return { recipes, people: ppl, slots: week(['p1', 'p2', 'p3'], 5) };
+  };
+
+  it('un comensal con alergia en minoría recibe alternativa compatible, sin repetirla ni pasar del tope', () => {
+    const menu = generateWeekMenu(input(altSetup()));
+    const withAlt = menu.filter((a) => a.altRecipeId);
+    expect(withAlt).toHaveLength(MAX_ALT_PER_WEEK);
+    for (const a of withAlt) {
+      expect(a.recipeId).toMatch(/^pasta/);
+      expect(a.altRecipeId).toMatch(/^lent/);
+      expect(a.altAttendeeIds).toEqual(['p1']);
+    }
+    const alts = withAlt.map((a) => a.altRecipeId);
+    expect(new Set(alts).size).toBe(alts.length);
+    expect(menu.filter((a) => !a.altRecipeId).every((a) => a.recipeId === null)).toBe(true);
+  });
+
+  it('un ingrediente que no gusta no genera alternativa', () => {
+    const recipes = [1, 2, 3].map((i) => recipe(`pasta-${i}`, `cp${i}`, [['pasta', 100]]));
+    const ppl = [person('p1', { dislikedIngredientIds: ['i-pasta'] }), person('p2')];
+    const menu = generateWeekMenu(input({ recipes, people: ppl, slots: week(['p1', 'p2'], 2) }));
+    expect(menu.every((a) => a.recipeId === null && !a.altRecipeId)).toBe(true);
+  });
+
+  it('con los alérgicos en mayoría no hay alternativa', () => {
+    const { recipes } = altSetup();
+    const ppl = [
+      person('p1', { allergens: ['gluten'] }),
+      person('p2', { allergens: ['gluten'] }),
+      person('p3', { dislikedIngredientIds: ['i-lentejas'] }),
+    ];
+    const menu = generateWeekMenu(input({ recipes, people: ppl, slots: week(['p1', 'p2', 'p3'], 2) }));
+    expect(menu.every((a) => a.recipeId === null && !a.altRecipeId)).toBe(true);
+  });
+
+  it('una receta valorada con 5 gana frente a otra igual sin valorar', () => {
+    const recipes = [recipe('a', 'x', [['arroz', 80]]), recipe('b', 'y', [['arroz', 80]])];
+    for (let seed = 1; seed <= 10; seed++) {
+      const menu = generateWeekMenu(
+        input({ recipes, seed, slots: week(['p1', 'p2'], 1).slice(0, 1), ratings: { b: 5 } }),
+      );
+      expect(menu[0].recipeId).toBe('b');
+    }
   });
 });

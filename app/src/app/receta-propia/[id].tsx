@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { PucheritoThinking } from '@/components/pucherito/PucheritoThinking';
 import { Chip } from '@/components/Chip';
 import { dialog } from '@/components/dialog/DialogProvider';
 import { FormScreen } from '@/components/FormScreen';
@@ -179,7 +180,7 @@ export default function RecetaPropiaEditor() {
   if (loading) {
     return (
       <FormScreen>
-        <ActivityIndicator size="large" color={theme.primary} />
+        <PucheritoThinking text="Un momento…" />
       </FormScreen>
     );
   }

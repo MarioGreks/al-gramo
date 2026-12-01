@@ -17,9 +17,9 @@ export const ALLERGENS: { slug: string; label: string }[] = [
 ];
 
 export const PORTIONS: { value: number; label: string }[] = [
-  { value: 0.75, label: 'Pequeña' },
-  { value: 1, label: 'Normal' },
-  { value: 1.3, label: 'Grande' },
+  { value: 1, label: 'Pequeña' },
+  { value: 1.3, label: 'Normal' },
+  { value: 1.6, label: 'Grande' },
 ];
 
 export function portionLabel(factor: number): string {

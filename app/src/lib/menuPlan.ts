@@ -3,27 +3,34 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   loadCatalog,
   loadPantry,
+  loadRatings,
   loadPeople,
   loadProducts,
   recentRecipeIds,
   supermarketIdBySlug,
   weekDays,
   type Catalog,
+  type RatingSummary,
 } from '@/lib/data';
 import { parseMenuPrefs, type MenuPrefs } from '@/lib/menuPrefs';
 import { recipesOfHousehold, type MenuContext, type MealSlotPlan, type Person } from '@/lib/planner';
 
 /** Todo lo que necesita el planificador para generar o sugerir platos. */
-export type PlanContext = Omit<MenuContext, 'seed'> & { catalog: Catalog };
+export type PlanContext = Omit<MenuContext, 'seed'> & {
+  catalog: Catalog;
+  /** Valoraciones por receta: media, nº de votos y voto propio. */
+  ratingSummaries: Map<string, RatingSummary>;
+};
 
 /** Carga catálogo, personas, despensa, productos (Mercadona) y recetas recientes. */
 export async function loadPlanContext(householdId: string, week: string): Promise<PlanContext> {
-  const [catalog, people, pantry, recent, supermarketId] = await Promise.all([
+  const [catalog, people, pantry, recent, supermarketId, ratingSummaries] = await Promise.all([
     loadCatalog(),
     loadPeople(householdId),
     loadPantry(householdId),
     recentRecipeIds(householdId, week),
     supermarketIdBySlug('mercadona'),
+    loadRatings(householdId),
   ]);
   const products = supermarketId
     ? await loadProducts(
@@ -39,6 +46,8 @@ export async function loadPlanContext(householdId: string, week: string): Promis
     pantry,
     products,
     recentRecipeIds: recent,
+    ratings: Object.fromEntries([...ratingSummaries].map(([id, r]) => [id, r.average])),
+    ratingSummaries,
   };
 }
 

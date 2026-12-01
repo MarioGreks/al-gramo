@@ -1,3 +1,4 @@
+import { mealParts } from './parts';
 import { resolveProductIngredient } from './substitutes';
 import type {
   Ingredient,
@@ -112,13 +113,12 @@ export function buildShoppingList(input: BuildShoppingListInput): ShoppingList {
   const needs = new Map<string, number>();
   const add = (id: string, amount: number) => needs.set(id, (needs.get(id) ?? 0) + amount);
   for (const a of assignments) {
-    if (!a.recipeId) continue;
-    const recipe = recipeById.get(a.recipeId);
-    if (!recipe) continue;
-    const portions = totalPortions(a.attendeeIds, people);
-    for (const ri of recipe.ingredients) {
-      if (ri.optional) continue;
-      add(ri.ingredientId, ri.amountPerServing * portions);
+    for (const part of mealParts(a, recipeById)) {
+      const portions = totalPortions(part.attendeeIds, people);
+      for (const ri of part.recipe.ingredients) {
+        if (ri.optional) continue;
+        add(ri.ingredientId, ri.amountPerServing * portions);
+      }
     }
   }
   for (const s of input.staples ?? []) add(s.ingredientId, s.weeklyAmount);

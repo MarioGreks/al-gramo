@@ -33,6 +33,7 @@ export type FitBudgetResult = {
  */
 export function fitBudget(input: FitBudgetInput): FitBudgetResult {
   const { budget, assignments: initial, ...rest } = input;
+  const { recipes } = rest;
   const totalOf = (assignments: MenuAssignment[]) => buildShoppingList({ ...rest, assignments }).total;
 
   let assignments = initial;
@@ -68,7 +69,14 @@ export function fitBudget(input: FitBudgetInput): FitBudgetResult {
     const chosen = best;
     assignments = assignments.map((a, i) => {
       if (i !== chosen.index) return a;
-      const next: MenuAssignment = { ...a, recipeId: chosen.recipeId };
+      const newRecipe = recipes.find((r) => r.id === chosen.recipeId);
+      const next: MenuAssignment = {
+        ...a,
+        recipeId: chosen.recipeId,
+        altRecipeId: null,
+        altAttendeeIds: [],
+        sideRecipeId: newRecipe?.tags?.includes('pide_guarnicion') ? (a.sideRecipeId ?? null) : null,
+      };
       delete next.reason; // el aviso del plato anterior ya no aplica
       return next;
     });

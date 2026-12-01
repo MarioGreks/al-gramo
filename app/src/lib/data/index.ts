@@ -13,14 +13,20 @@ export { loadMenuPrefs, saveMenuPrefs } from './prefs';
 export { loadPeople, loadPantry, loadProducts, supermarketIdBySlug } from './household';
 export {
   getOrCreateMenu,
+  findMenuId,
   loadMenu,
   saveGeneratedMenu,
   setAttendance,
   replaceMeal,
+  setMealSide,
+  setMealAlt,
+  toAssignment,
   markCooked,
   recentRecipeIds,
 } from './menus';
 export type { MenuMealInfo } from './menus';
+export { loadRatings, rateRecipe, clearRating, summarize as summarizeRatings } from './ratings';
+export type { RatingSummary } from './ratings';
 export { weekStart, weekDays, formatWeekRange, formatWeekRangeShort, addDays, toDateString, parseDateString } from './dates';
 export { fetchAll, PAGE_SIZE } from './fetchAll';
 export {

@@ -6,6 +6,10 @@ export type { CatalogContext } from './substitutes';
 export {
   generateWeekMenu,
   suggestAlternatives,
+  suggestSides,
+  sideFor,
+  suggestAltRecipes,
+  MAX_ALT_PER_WEEK,
   recipeAllergens,
   createRng,
   isWeekendDate,
@@ -21,3 +25,5 @@ export type { FitBudgetInput, FitBudgetResult } from './budget';
 export { buildShoppingList, totalPortions, AISLE_ORDER } from './shopping';
 export type { BuildShoppingListInput } from './shopping';
 export { applyPurchase, applyCooking, markAsLeftovers, pantryCoverage } from './pantry';
+export { mealParts } from './parts';
+export type { MealPart } from './parts';

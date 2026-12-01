@@ -1,6 +1,6 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Modal, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { afterTransition } from '@/lib/afterTransition';
 
 import { Button } from '@/components/Button';
@@ -9,6 +9,7 @@ import { Message } from '@/components/Message';
 import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
 import { usePucherito } from '@/components/pucherito/PucheritoProvider';
 import { PucheritoTalk } from '@/components/pucherito/PucheritoTalk';
+import { PucheritoThinking } from '@/components/pucherito/PucheritoThinking';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { ChooseDishModal } from '@/components/menu/ChooseDishModal';
@@ -17,11 +18,12 @@ import { DayCard, type MealView } from '@/components/menu/DayCard';
 import { PrefsChips } from '@/components/menu/PrefsChips';
 import { PrefsSheet } from '@/components/menu/PrefsSheet';
 import { WeekHeader } from '@/components/menu/WeekHeader';
-import { Compact, FontSize, Spacing } from '@/constants/theme';
+import { Compact, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { addDays, formatWeekRangeShort, parseDateString, toDateString, weekDays, weekStart } from '@/lib/data';
 import type { MealSlot, Recipe } from '@/lib/planner';
 import { consejoDelDia, errorConexion, menuListo, presupuestoSuperado, vacioMenu, type PlatoMenu } from '@/lib/pucherito/frases';
+import { syncMealReminders } from '@/lib/mealReminders';
 import { useSession } from '@/lib/session';
 import { useMenuFilters } from '@/lib/useMenuFilters';
 import { prepFilters, useWeekMenu } from '@/lib/useWeekMenu';
@@ -38,6 +40,7 @@ function MenuContent({ householdId }: { householdId: string }) {
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [target, setTarget] = useState<Target | null>(null);
   const [options, setOptions] = useState<Recipe[]>([]);
 
@@ -45,6 +48,12 @@ function MenuContent({ householdId }: { householdId: string }) {
   useFocusEffect(
     useCallback(() => afterTransition(() => void load()), [load]),
   );
+
+  // Cada vez que cambia el menú (cargar, generar, rellenar un hueco) se reprograman los avisos de comidas.
+  const meals = data?.meals;
+  useEffect(() => {
+    if (meals) void syncMealReminders(householdId);
+  }, [meals, householdId]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -67,7 +76,13 @@ function MenuContent({ householdId }: { householdId: string }) {
   }
 
   async function generateAndCelebrate() {
-    const outcome = await generate(filters.effective);
+    setGenerating(true);
+    let outcome: Awaited<ReturnType<typeof generate>>;
+    try {
+      outcome = await generate(filters.effective);
+    } finally {
+      setGenerating(false);
+    }
     if (!outcome) return;
     if (outcome.budget !== null && !outcome.withinBudget) {
       say(presupuestoSuperado(outcome.budget, outcome.total), 'worried');
@@ -111,8 +126,7 @@ function MenuContent({ householdId }: { householdId: string }) {
   if (!data) {
     return (
       <Screen style={styles.center}>
-        <ActivityIndicator size="large" color={theme.primary} />
-        <Text style={[styles.loading, { color: theme.textSecondary }]}>Cargando el menú...</Text>
+        <PucheritoThinking text="Pensando el menú…" />
       </Screen>
     );
   }
@@ -154,6 +168,12 @@ function MenuContent({ householdId }: { householdId: string }) {
       minutes: minutesById.get(recipe.id) ?? null,
       cooked: !!m.cookedAt,
       people: m.attendeeIds.flatMap((id) => data.people.get(id) ?? []),
+      side: (m.sideRecipeId && recipeById.get(m.sideRecipeId)?.title) || null,
+      alt: (() => {
+        const altRecipe = m.altRecipeId ? recipeById.get(m.altRecipeId) : undefined;
+        const altPeople = m.altAttendeeIds.flatMap((id) => data.people.get(id) ?? []);
+        return altRecipe && altPeople.length > 0 ? { title: altRecipe.title, people: altPeople } : null;
+      })(),
     };
   };
 
@@ -228,6 +248,11 @@ function MenuContent({ householdId }: { householdId: string }) {
           router.push(`/receta-propia/${r.id}` as Href);
         }}
       />
+      <Modal visible={generating} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent>
+        <View style={[styles.overlay, { backgroundColor: theme.background + 'F2' }]}>
+          <PucheritoThinking text="Pensando el menú de la semana…" />
+        </View>
+      </Modal>
     </Screen>
   );
 }
@@ -241,6 +266,6 @@ export default function MenuScreen() {
 const styles = StyleSheet.create({
   content: { gap: Compact.gap + 2, paddingBottom: Spacing.xl },
   center: { alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
-  loading: { fontSize: FontSize.bodyLarge },
+  overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.lg },
   empty: { gap: Spacing.lg, paddingVertical: Spacing.xl },
 });

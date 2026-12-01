@@ -17,14 +17,32 @@ type MealRowProps = {
   minutes: number | null;
   cooked: boolean;
   people: PersonBadge[];
+  side?: string | null;
+  alt?: { title: string; people: PersonBadge[] } | null;
   /** Aviso de la última generación (p. ej. no había recetas tan rápidas). */
   notice?: string | null;
   onOpen: () => void;
   onChoose: () => void;
 };
 
+function joinNames(names: string[]): string {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
+}
+
 /** Una comida o cena dentro de la tarjeta del día. */
-export function MealRow({ slotLabel, title, category, minutes, cooked, people, notice, onOpen, onChoose }: MealRowProps) {
+export function MealRow({
+  slotLabel,
+  title,
+  category,
+  minutes,
+  cooked,
+  people,
+  side,
+  alt,
+  notice,
+  onOpen,
+  onChoose,
+}: MealRowProps) {
   const theme = useTheme();
   const cat = categoryStyle(category);
 
@@ -76,6 +94,16 @@ export function MealRow({ slotLabel, title, category, minutes, cooked, people, n
         <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
           {title}
         </Text>
+        {side ? (
+          <Text style={[styles.extra, { color: theme.textSecondary }]} numberOfLines={2}>
+            {`+ ${side}`}
+          </Text>
+        ) : null}
+        {alt ? (
+          <Text style={[styles.extra, { color: theme.textSecondary }]} numberOfLines={2}>
+            {`Para ${joinNames(alt.people.map((p) => p.name))}: ${alt.title}`}
+          </Text>
+        ) : null}
         {notice ? <Text style={[styles.notice, { color: theme.accent }]}>{notice}</Text> : null}
       </View>
       <Ionicons name="chevron-forward" size={24} color={theme.textSecondary} />
@@ -91,6 +119,7 @@ const styles = StyleSheet.create({
   slot: { fontSize: FontSize.label, fontWeight: FontWeight.semibold },
   title: { fontSize: FontSize.body + 1, fontWeight: FontWeight.bold, lineHeight: fs(24) },
   notice: { fontSize: FontSize.label, fontWeight: FontWeight.semibold },
+  extra: { fontSize: FontSize.label, lineHeight: fs(20) },
   empty: { fontSize: FontSize.bodyLarge, fontStyle: 'italic' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   stamp: {

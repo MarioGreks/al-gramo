@@ -30,7 +30,7 @@ create table people (
   created_at timestamptz not null default now(),
   household_id uuid not null references households(id) on delete cascade,
   name text not null,
-  -- ración: pequeña 0.75, normal 1, grande 1.3
+  -- ración: pequeña 1, normal 1.3, grande 1.6 (el default lo cambia la migración 20261203000001)
   portion_factor numeric not null default 1 check (portion_factor > 0),
   allergens text[] not null default '{}',
   disliked_ingredient_ids uuid[] not null default '{}',

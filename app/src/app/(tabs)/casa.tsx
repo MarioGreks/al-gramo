@@ -19,7 +19,7 @@ import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import { portionLabel } from '@/lib/allergens';
 import type { Person } from '@/lib/database.types';
-import { useReminderSwitch } from '@/lib/useReminder';
+import { useMealRemindersSwitch, useReminderSwitch } from '@/lib/useReminder';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
@@ -28,6 +28,7 @@ export default function Casa() {
   const { household, households, isAdmin, refreshHousehold, switchHousehold } = useSession();
   const { beep, setBeep } = usePucheritoSettings();
   const reminder = useReminderSwitch();
+  const mealReminders = useMealRemindersSwitch();
   const [people, setPeople] = useState<Person[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -204,6 +205,20 @@ export default function Casa() {
             accessibilityLabel="Recordatorio del domingo"
             value={reminder.enabled}
             onValueChange={(v) => void reminder.toggle(v)}
+            trackColor={{ true: theme.primary, false: theme.border }}
+          />
+        </View>
+        <View style={[styles.beepRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={styles.personText}>
+            <Text style={[styles.beepLabel, { color: theme.text }]}>Avisos de comidas</Text>
+            <Text style={[styles.hint, { color: theme.textSecondary }]}>
+              Qué toca comer a las 12:00 y cenar a las 20:00.
+            </Text>
+          </View>
+          <Switch
+            accessibilityLabel="Avisos de comidas"
+            value={mealReminders.enabled}
+            onValueChange={(v) => void mealReminders.toggle(v)}
             trackColor={{ true: theme.primary, false: theme.border }}
           />
         </View>

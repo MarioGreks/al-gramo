@@ -15,7 +15,7 @@ export default function TabsLayout() {
   const { household } = useSession();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
-  useReminderSetup();
+  useReminderSetup(household?.id);
   if (!household) return <Redirect href={'/bienvenida' as Href} />;
   return (
     <Tabs

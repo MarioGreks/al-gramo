@@ -7,6 +7,7 @@ import { fetchAll } from './fetchAll';
 import { loadPantry, loadPeople, loadProducts, supermarketIdBySlug } from './household';
 import { mapProducts } from './mappers';
 import { adjustPantry } from './pantry';
+import { toAssignment } from './cooking';
 import { loadMenu } from './menus';
 import {
   listToRows,
@@ -97,7 +98,7 @@ export async function generateShoppingList(
   // Lo ya cocinado salió de la despensa en su momento: no se vuelve a comprar.
   const assignments: MenuAssignment[] = meals
     .filter((m) => !m.cookedAt)
-    .map((m) => ({ date: m.date, slot: m.slot, recipeId: m.recipeId, attendeeIds: m.attendeeIds }));
+    .map(toAssignment);
   const staples: Staple[] = (stapleRes.data ?? []).map((s) => ({
     ingredientId: s.ingredient_id,
     weeklyAmount: Number(s.weekly_amount),

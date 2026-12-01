@@ -193,3 +193,23 @@ describe('buildShoppingList', () => {
     expect(items).toEqual([]);
   });
 });
+
+describe('buildShoppingList: alternativa y guarnición', () => {
+  it('suma principal, alternativa y guarnición con las raciones de cada parte', () => {
+    const recipes = [
+      recipe('main', 'a', [['arroz', 100]]),
+      recipe('alt', 'b', [['cebolla', 100]]),
+      recipe('side', 'guarnicion', [['sal', 10]]),
+    ];
+    const a: MenuAssignment = {
+      ...assign('main'),
+      altRecipeId: 'alt',
+      altAttendeeIds: ['p'],
+      sideRecipeId: 'side',
+    };
+    const need = (id: string) => build(recipes, [a]).missing.find((m) => m.ingredientId === id)?.neededAmount;
+    expect(need('i-arroz')).toBeCloseTo(100 * 2.3);
+    expect(need('i-cebolla')).toBeCloseTo(100 * 0.75);
+    expect(need('i-sal')).toBeCloseTo(10 * 3.05);
+  });
+});
