@@ -213,8 +213,3 @@ export function purchasedAmount(
 ): number {
   return applyPurchase([], entry, product, ingredient)[0]?.amount ?? 0;
 }
-
-/** Despensa tras tachar (suma) o destachar (resta, sin bajar de 0) una compra. */
-export function pantryAfterToggle(current: number, added: number, checked: boolean): number {
-  return round2(Math.max(0, checked ? current + added : current - added));
-}

@@ -4,7 +4,7 @@ import type { MealSlot, MenuAssignment, PantryItem, Person, Recipe } from '@/lib
 import { addDays } from './dates';
 import { loadCatalog } from './catalog';
 import { adjustPantry } from './pantry';
-import { cookingChanges, toAssignment } from './cooking';
+import { cookingChanges } from './cooking';
 import { supermarketIdBySlug } from './household';
 import { syncShoppingList, syncShoppingListOfMeal } from './shoppingSync';
 
@@ -23,8 +23,6 @@ export type MenuMealInfo = {
   /** Quienes comen la alternativa (subconjunto de attendeeIds). */
   altAttendeeIds: string[];
 };
-
-export { toAssignment };
 
 function fail(error: { message: string } | null): void {
   if (error) throw new Error(error.message);
@@ -110,68 +108,31 @@ export async function loadMenu(menuId: string): Promise<MenuMealInfo[]> {
 }
 
 /**
- * Sustituye las comidas NO cocinadas del menú por las asignaciones generadas.
+ * Sustituye las comidas NO cocinadas del menú por las asignaciones generadas, en una sola
+ * transacción en el servidor (`replace_menu_meals`): un fallo no deja la semana a medias.
  * Los huecos ya cocinados se conservan y no se vuelven a rellenar.
  * Las asignaciones sin receta (recipeId null) se ignoran. Devuelve el menú resultante.
  */
 export async function saveGeneratedMenu(menuId: string, assignments: MenuAssignment[]): Promise<MenuMealInfo[]> {
-  const { data: current, error } = await supabase
-    .from('menu_meals')
-    .select('id, date, slot, cooked_at')
-    .eq('menu_id', menuId);
-  fail(error);
-  const cookedKeys = new Set<string>();
-  const staleIds: string[] = [];
-  for (const m of current ?? []) {
-    if (m.cooked_at) cookedKeys.add(`${m.date}|${m.slot}`);
-    else staleIds.push(m.id);
-  }
-
-  if (staleIds.length > 0) {
-    const att = await supabase.from('meal_attendance').delete().in('menu_meal_id', staleIds);
-    fail(att.error);
-    const del = await supabase.from('menu_meals').delete().in('id', staleIds);
-    fail(del.error);
-  }
-
-  // Un solo registro por hueco (el último gana) y sin tocar los ya cocinados.
+  // Un solo registro por hueco (el último gana).
   const bySlot = new Map<string, MenuAssignment & { recipeId: string }>();
   for (const a of assignments) {
-    if (!a.recipeId || cookedKeys.has(`${a.date}|${a.slot}`)) continue;
+    if (!a.recipeId) continue;
     bySlot.set(`${a.date}|${a.slot}`, { ...a, recipeId: a.recipeId });
   }
-  const toInsert = [...bySlot.values()];
-  if (toInsert.length > 0) {
-    const { data: inserted, error: insError } = await supabase
-      .from('menu_meals')
-      .insert(
-        toInsert.map((a) => ({
-          menu_id: menuId,
-          date: a.date,
-          slot: a.slot,
-          recipe_id: a.recipeId,
-          side_recipe_id: a.sideRecipeId ?? null,
-          alt_recipe_id: a.altRecipeId ?? null,
-        })),
-      )
-      .select('id, date, slot');
-    fail(insError);
-    const idByKey = new Map((inserted ?? []).map((m) => [`${m.date}|${m.slot}`, m.id]));
-    const attendanceRows = toInsert.flatMap((a) => {
-      const mealId = idByKey.get(`${a.date}|${a.slot}`);
-      return mealId
-        ? [...new Set(a.attendeeIds)].map((personId) => ({
-            menu_meal_id: mealId,
-            person_id: personId,
-            eats_alt: !!a.altRecipeId && (a.altAttendeeIds ?? []).includes(personId),
-          }))
-        : [];
-    });
-    if (attendanceRows.length > 0) {
-      const { error: attError } = await supabase.from('meal_attendance').insert(attendanceRows);
-      fail(attError);
-    }
-  }
+  const { error } = await supabase.rpc('replace_menu_meals', {
+    p_menu: menuId,
+    p_meals: [...bySlot.values()].map((a) => ({
+      date: a.date,
+      slot: a.slot,
+      recipe_id: a.recipeId,
+      side_recipe_id: a.sideRecipeId ?? null,
+      alt_recipe_id: a.altRecipeId ?? null,
+      attendee_ids: [...new Set(a.attendeeIds)],
+      alt_attendee_ids: a.altAttendeeIds ?? [],
+    })),
+  });
+  fail(error);
   void syncShoppingList(menuId);
   return loadMenu(menuId);
 }
@@ -184,17 +145,22 @@ export async function setAttendance(menuMealId: string, personIds: string[]): Pr
   const prev = await supabase.from('meal_attendance').select('person_id, eats_alt').eq('menu_meal_id', menuMealId);
   fail(prev.error);
   const altBefore = new Set((prev.data ?? []).filter((a) => a.eats_alt).map((a) => a.person_id));
-  const del = await supabase.from('meal_attendance').delete().eq('menu_meal_id', menuMealId);
-  fail(del.error);
-  const rows = [...new Set(personIds)].map((personId) => ({
+  const keep = [...new Set(personIds)];
+  const rows = keep.map((personId) => ({
     menu_meal_id: menuMealId,
     person_id: personId,
     eats_alt: altBefore.has(personId),
   }));
+  // Primero se guardan los que comen y luego se quita al resto: si algo falla a medias,
+  // la comida nunca se queda sin comensales.
   if (rows.length > 0) {
-    const { error } = await supabase.from('meal_attendance').insert(rows);
+    const { error } = await supabase.from('meal_attendance').upsert(rows, { onConflict: 'menu_meal_id,person_id' });
     fail(error);
   }
+  let del = supabase.from('meal_attendance').delete().eq('menu_meal_id', menuMealId);
+  if (keep.length > 0) del = del.not('person_id', 'in', `(${keep.join(',')})`);
+  const delRes = await del;
+  fail(delRes.error);
   if (!rows.some((r) => r.eats_alt)) {
     const { error } = await supabase.from('menu_meals').update({ alt_recipe_id: null }).eq('id', menuMealId);
     fail(error);

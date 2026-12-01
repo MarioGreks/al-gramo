@@ -1,20 +1,5 @@
 /** Fechas de menú: todo en zona local, formato 'YYYY-MM-DD'. */
 
-const MONTHS = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
-
 function pad(n: number): string {
   return String(n).padStart(2, '0');
 }
@@ -48,18 +33,6 @@ export function weekStart(date: Date = new Date()): string {
 /** Las 7 fechas de la semana que empieza en `start` (lunes a domingo). */
 export function weekDays(start: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));
-}
-
-/** "Semana del 1 al 7 de diciembre" o "Semana del 29 de diciembre al 4 de enero". */
-export function formatWeekRange(start: string): string {
-  const first = parseDateString(start);
-  const last = parseDateString(addDays(start, 6));
-  const firstMonth = MONTHS[first.getMonth()];
-  const lastMonth = MONTHS[last.getMonth()];
-  if (first.getMonth() === last.getMonth()) {
-    return `Semana del ${first.getDate()} al ${last.getDate()} de ${lastMonth}`;
-  }
-  return `Semana del ${first.getDate()} de ${firstMonth} al ${last.getDate()} de ${lastMonth}`;
 }
 
 const SHORT_MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];

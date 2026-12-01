@@ -22,10 +22,12 @@ En el proyecto, abre **SQL Editor** y ejecuta, en este orden, el contenido de es
 6. `supabase/migrations/20261201000001_recetas_propias.sql`
 7. `supabase/migrations/20261202000001_rehacer_lista.sql`
 8. `supabase/migrations/20261203000001_valoraciones_guarniciones.sql`
-9. `supabase/seed/01_ingredientes.sql`
-10. `supabase/seed/02_recetas.sql`
-11. `supabase/seed/03_recetas_1_3.sql`
-12. `supabase/seed/04_recetas_1_4.sql`
+9. `supabase/migrations/20261204000001_rehacer_menu.sql`
+10. `supabase/migrations/20261205000001_reescalado_recetas.sql`
+11. `supabase/seed/01_ingredientes.sql`
+12. `supabase/seed/02_recetas.sql`
+13. `supabase/seed/03_recetas_1_3.sql`
+14. `supabase/seed/04_recetas_1_4.sql`
 
 Cuando se añada una migración nueva a `supabase/migrations/`, basta con ejecutar solo esa en
 el SQL Editor (en orden de fecha si hay varias pendientes).

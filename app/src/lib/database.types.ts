@@ -316,6 +316,21 @@ export type Database = {
         Args: { p_household: string; p_menu: string; p_rows: ShoppingItemInsert[] };
         Returns: undefined;
       };
+      replace_menu_meals: {
+        Args: {
+          p_menu: string;
+          p_meals: {
+            date: string;
+            slot: 'comida' | 'cena';
+            recipe_id: string;
+            side_recipe_id: string | null;
+            alt_recipe_id: string | null;
+            attendee_ids: string[];
+            alt_attendee_ids: string[];
+          }[];
+        };
+        Returns: undefined;
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

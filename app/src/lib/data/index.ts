@@ -20,14 +20,14 @@ export {
   replaceMeal,
   setMealSide,
   setMealAlt,
-  toAssignment,
   markCooked,
   recentRecipeIds,
 } from './menus';
 export type { MenuMealInfo } from './menus';
+export { toAssignment } from './cooking';
 export { loadRatings, rateRecipe, clearRating, summarize as summarizeRatings } from './ratings';
 export type { RatingSummary } from './ratings';
-export { weekStart, weekDays, formatWeekRange, formatWeekRangeShort, addDays, toDateString, parseDateString } from './dates';
+export { weekStart, weekDays, formatWeekRangeShort, addDays, toDateString, parseDateString } from './dates';
 export { fetchAll, PAGE_SIZE } from './fetchAll';
 export {
   mapIngredient,
@@ -37,7 +37,6 @@ export {
   mapPantryItem,
   mapProduct,
   mapProducts,
-  pantryItemToRow,
 } from './mappers';
 export { loadRecipeDetails, invalidateRecipeDetails, menuIdOfMeal, loadPersonBadges, addMeal, type PersonBadge } from './recipeView';
 export type { RecipeDetail } from './recipeView';
@@ -65,7 +64,6 @@ export {
   rowsToEntries,
   summarize,
   purchasedAmount,
-  pantryAfterToggle,
 } from './shoppingRows';
 export type { ShoppingEntry, ShoppingSummary } from './shoppingRows';
 export {

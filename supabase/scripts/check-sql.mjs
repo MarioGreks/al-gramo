@@ -379,6 +379,65 @@ await comprobar('replace_shopping_items rechaza algo que no es una lista JSON', 
   return (err && err.includes('lista JSON')) || `error: ${err}`;
 });
 
+// ---------------------------------------------------------------- replace_menu_meals
+const [rec1, rec2, rec3] = (await db.query('select id from recipes where household_id is null order by title limit 3')).rows.map((r) => r.id);
+const [pers1, pers2] = (await db.query(
+  `insert into people (household_id, name) values ($1, 'Comensal 1'), ($1, 'Comensal 2') returning id`, [hogar.id])).rows.map((r) => r.id);
+const menuComidas = (await db.query(
+  `insert into menus (household_id, week_start) values ($1, '2026-12-21') returning id`, [hogar.id])).rows[0].id;
+const comidasTest = [
+  { date: '2026-12-21', slot: 'comida', recipe_id: rec1, side_recipe_id: null, alt_recipe_id: rec3,
+    attendee_ids: [pers1, pers2, pers1], alt_attendee_ids: [pers2] },
+  { date: '2026-12-21', slot: 'cena', recipe_id: rec2, side_recipe_id: null, alt_recipe_id: null,
+    attendee_ids: [pers1, pers2], alt_attendee_ids: [pers1] },
+];
+const rehacerMenu = (uid, menu, comidas) =>
+  comoUsuario(uid, () => db.query('select replace_menu_meals($1, $2::jsonb)', [menu, JSON.stringify(comidas)]));
+const nComidas = (menu) => cuenta('select count(*) n from menu_meals where menu_id = $1', [menu]);
+const nAsist = (menu) => cuenta(
+  'select count(*) n from meal_attendance a join menu_meals m on m.id = a.menu_meal_id where m.menu_id = $1', [menu]);
+
+await comprobar('replace_menu_meals dos veces seguidas no duplica comidas ni asistencia', async () => {
+  await rehacerMenu(USUARIO_A, menuComidas, comidasTest);
+  await rehacerMenu(USUARIO_B, menuComidas, comidasTest);
+  const c = await nComidas(menuComidas);
+  const a = await nAsist(menuComidas);
+  return (c === 2 && a === 4) || `comidas=${c} asistencia=${a}`;
+});
+await comprobar('replace_menu_meals: eats_alt solo para los de alt_attendee_ids y con alternativa', async () => {
+  const r = await db.query(
+    `select m.slot, a.person_id, a.eats_alt from meal_attendance a join menu_meals m on m.id = a.menu_meal_id
+     where m.menu_id = $1`, [menuComidas]);
+  const alt = r.rows.filter((x) => x.eats_alt).map((x) => `${x.slot}|${x.person_id}`);
+  return (alt.length === 1 && alt[0] === `comida|${pers2}`) || `eats_alt=${JSON.stringify(alt)}`;
+});
+await comprobar('replace_menu_meals conserva una comida cocinada aunque p_meals traiga su hueco', async () => {
+  await db.query(`update menu_meals set cooked_at = now() where menu_id = $1 and slot = 'cena'`, [menuComidas]);
+  const cocinadaId = (await db.query(`select id from menu_meals where menu_id = $1 and slot = 'cena'`, [menuComidas])).rows[0].id;
+  await rehacerMenu(USUARIO_A, menuComidas, [
+    { ...comidasTest[0], recipe_id: rec2 },
+    { ...comidasTest[1], recipe_id: rec3 },
+    { ...comidasTest[0], recipe_id: rec3 }, // hueco repetido: gana el último
+  ]);
+  const cena = (await db.query(`select id, recipe_id from menu_meals where menu_id = $1 and slot = 'cena'`, [menuComidas])).rows;
+  const comida = (await db.query(`select recipe_id from menu_meals where menu_id = $1 and slot = 'comida'`, [menuComidas])).rows;
+  const total = await nComidas(menuComidas);
+  return (cena.length === 1 && cena[0].id === cocinadaId && cena[0].recipe_id === rec2
+    && comida.length === 1 && comida[0].recipe_id === rec3 && total === 2)
+    || `cena=${JSON.stringify(cena)} comida=${JSON.stringify(comida)} total=${total}`;
+});
+await comprobar('replace_menu_meals: un usuario ajeno no puede tocar el menú', async () => {
+  const ajeno = '55555555-5555-4555-8555-555555555555';
+  const antes = [await nComidas(menuComidas), await nAsist(menuComidas)];
+  await falla(() => rehacerMenu(ajeno, menuComidas, comidasTest));
+  const despues = [await nComidas(menuComidas), await nAsist(menuComidas)];
+  return JSON.stringify(antes) === JSON.stringify(despues) || `antes=${antes} despues=${despues}`;
+});
+await comprobar('replace_menu_meals rechaza algo que no es una lista JSON', async () => {
+  const err = await falla(() => rehacerMenu(USUARIO_A, menuComidas, { a: 1 }));
+  return (err && err.includes('lista JSON')) || `error: ${err}`;
+});
+
 // ---------------------------------------------------------------- menu_prefs
 const prefsDe = (uid) =>
   comoUsuario(uid, async () => (await db.query('select menu_prefs from households where id = $1', [hogar.id])).rows[0]?.menu_prefs);
@@ -460,13 +519,31 @@ await comprobar('Migración 1.4.0: repetirla no cambia raciones ni cantidades', 
   const despues = await estado();
   return antes === despues || `${antes} -> ${despues}`;
 });
-await comprobar('Semilla: lomo con manzana y cebolla ya calibrado y patatas guisadas con vino blanco', async () => {
+await comprobar('Semilla 1.4.1: lo principal como en la 1.3 y el sabor x0,8 (lomo, cebolla, vino)', async () => {
   const q = async (t, s) => Number((await db.query(
     `select ri.grams_per_serving g from recipe_ingredients ri join recipes r on r.id = ri.recipe_id
      join ingredients i on i.id = ri.ingredient_id where r.title = $1 and i.slug = $2`, [t, s])).rows[0]?.g);
-  const lomo = await q('Lomo con manzana y cebolla', 'cerdo_lomo');
+  const lomo = await q('Lomo en salsa de cebolla', 'cerdo_lomo');
+  const cebolla = await q('Lomo en salsa de cebolla', 'cebolla');
   const vino = await q('Patatas guisadas con chorizo', 'vino_blanco');
-  return (lomo === 210 && vino === 30) || `lomo=${lomo} vino=${vino}`;
+  return (lomo === 150 && cebolla === 80 && vino === 15) || `lomo=${lomo} cebolla=${cebolla} vino=${vino}`;
+});
+await comprobar('Migración 1.4.1: repetirla no cambia cantidades', async () => {
+  const estado = async () =>
+    JSON.stringify((await db.query(`select round(sum(grams_per_serving), 3) s, count(*) n from recipe_ingredients`)).rows);
+  const antes = await estado();
+  await db.exec(leer('migrations/20261205000001_reescalado_recetas.sql'));
+  return antes === (await estado()) || `${antes} -> ${await estado()}`;
+});
+await comprobar('Migración 1.4.1: sobre valores de la 1.4.0 deja los de las semillas', async () => {
+  const q = `select ri.grams_per_serving g from recipe_ingredients ri join recipes r on r.id = ri.recipe_id
+     join ingredients i on i.id = ri.ingredient_id where r.title = 'Lomo en salsa de cebolla' and i.slug = 'cerdo_lomo'`;
+  await db.query(`update recipe_ingredients ri set grams_per_serving = 210 from recipes r, ingredients i
+     where r.id = ri.recipe_id and i.id = ri.ingredient_id and r.title = 'Lomo en salsa de cebolla' and i.slug = 'cerdo_lomo'`);
+  await db.query(`delete from app_ajustes where clave = 'reescalado_1_4_1'`);
+  await db.exec(leer('migrations/20261205000001_reescalado_recetas.sql'));
+  const g = Number((await db.query(q)).rows[0].g);
+  return g === 150 || `lomo=${g}`;
 });
 const unaReceta = (await db.query(`select id from recipes where household_id is null limit 1`)).rows[0].id;
 await comprobar('recipe_ratings: un miembro vota y lee los votos de su hogar', async () => {

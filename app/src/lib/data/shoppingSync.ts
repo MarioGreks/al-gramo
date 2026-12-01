@@ -26,7 +26,7 @@ export function syncShoppingList(menuId: string): Promise<void> {
         .maybeSingle();
       if (menuError) throw new Error(menuError.message);
       if (!data) return;
-      await generateShoppingList(data.household_id, menuId, data.week_start);
+      await generateShoppingList(data.household_id, menuId);
     } catch (e) {
       console.warn('No se pudo actualizar la lista', e);
     }

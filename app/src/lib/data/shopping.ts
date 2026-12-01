@@ -64,7 +64,6 @@ export async function loadShoppingList(householdId: string, menuId: string): Pro
 export async function generateShoppingList(
   householdId: string,
   menuId: string,
-  _weekStart: string,
 ): Promise<{ total: number; count: number }> {
   const [menuRes, meals, cachedCatalog, people, pantry, stapleRes, preferredRes] = await Promise.all([
     supabase.from('menus').select('supermarket_id').eq('id', menuId).maybeSingle(),
@@ -79,10 +78,11 @@ export async function generateShoppingList(
   fail(stapleRes.error);
   fail(preferredRes.error);
 
-  // Otro móvil pudo crear o cambiar una receta del menú: con la caché vieja se perderían sus ingredientes.
+  // Otro móvil pudo crear o cambiar una receta del menú (principal, guarnición o alternativa):
+  // con la caché vieja se perderían sus ingredientes.
   const known = new Set(cachedCatalog.recipes.map((r) => r.id));
   let catalog = cachedCatalog;
-  if (meals.some((m) => !known.has(m.recipeId))) {
+  if (meals.some((m) => [m.recipeId, m.sideRecipeId, m.altRecipeId].some((id) => id && !known.has(id)))) {
     invalidateCatalog();
     catalog = await loadCatalog();
   }

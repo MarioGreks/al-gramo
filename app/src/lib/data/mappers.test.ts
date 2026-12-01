@@ -19,7 +19,6 @@ import {
   mapProducts,
   mapRecipe,
   mapRecipes,
-  pantryItemToRow,
 } from './mappers';
 
 const recipeRow: RecipeRow = {
@@ -200,18 +199,5 @@ describe('mapProduct', () => {
     expect(mapProduct({ ...productRow, price: null })).toBeNull();
     expect(mapProducts([productRow, { ...productRow, id: 'p2', price: null }])).toHaveLength(1);
     expect(mapProducts([])).toEqual([]);
-  });
-});
-
-describe('pantryItemToRow', () => {
-  it('genera la fila con la unidad del ingrediente', () => {
-    const row = pantryItemToRow('h1', { ingredientId: 'i1', amount: 3 }, 'ud', new Date('2026-05-01T10:00:00Z'));
-    expect(row).toEqual({
-      household_id: 'h1',
-      ingredient_id: 'i1',
-      amount: 3,
-      unit: 'ud',
-      updated_at: '2026-05-01T10:00:00.000Z',
-    });
   });
 });

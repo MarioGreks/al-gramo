@@ -5,7 +5,6 @@
 import type {
   Ingredient as IngredientRow,
   PantryItem as PantryRow,
-  PantryItemInsert,
   Person as PersonRow,
   Product as ProductRow,
   Recipe as RecipeRow,
@@ -106,20 +105,4 @@ export function unitPriceFromPackage(price: number, packageAmount: number, unit:
 
 export function mapProducts(rows: ProductRow[]): Product[] {
   return rows.map(mapProduct).filter((p): p is Product => p !== null);
-}
-
-/** Fila para upsert en pantry_items. La unidad es la del ingrediente. */
-export function pantryItemToRow(
-  householdId: string,
-  item: PantryItem,
-  unit: AmountUnit,
-  now: Date = new Date(),
-): PantryItemInsert {
-  return {
-    household_id: householdId,
-    ingredient_id: item.ingredientId,
-    amount: item.amount,
-    unit,
-    updated_at: now.toISOString(),
-  };
 }

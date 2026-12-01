@@ -19,6 +19,7 @@ import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import { portionLabel } from '@/lib/allergens';
 import type { Person } from '@/lib/database.types';
+import { cancelMealReminders } from '@/lib/mealReminders';
 import { useMealRemindersSwitch, useReminderSwitch } from '@/lib/useReminder';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
@@ -99,6 +100,8 @@ export default function Casa() {
     try {
       const { error } = await supabase.rpc('leave_household', { hid: household.id });
       if (error) throw error;
+      // Los avisos eran de este hogar; si queda otro, las pestañas los reprograman con el nuevo.
+      await cancelMealReminders();
       await AsyncStorage.removeItem('algramo.activeHousehold');
       // Pasa al siguiente hogar o, si no queda ninguno, las pestañas llevan a la bienvenida.
       await refreshHousehold();

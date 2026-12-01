@@ -87,6 +87,15 @@ export async function areMealRemindersEnabled(): Promise<boolean> {
   return (await stored()) !== 'off' && (await hasPermission());
 }
 
+/** Cancela todos los avisos de comidas (p. ej. al salir del hogar). */
+export async function cancelMealReminders(): Promise<void> {
+  try {
+    await cancelAll();
+  } catch {
+    // Sin notificaciones: nada que cancelar.
+  }
+}
+
 async function cancelAll(): Promise<void> {
   const all = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(

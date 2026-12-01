@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { addDays, formatWeekRange, formatWeekRangeShort, weekDays, weekStart } from './dates';
+import { addDays, formatWeekRangeShort, weekDays, weekStart } from './dates';
 
 describe('weekStart', () => {
   it('devuelve el lunes de cualquier día de la semana', () => {
@@ -42,20 +42,6 @@ describe('addDays y weekDays', () => {
   it('no se rompe con el cambio de hora de marzo', () => {
     expect(weekDays('2026-03-23')[6]).toBe('2026-03-29');
     expect(weekDays('2026-03-23')).toHaveLength(7);
-  });
-});
-
-describe('formatWeekRange', () => {
-  it('semana dentro de un mismo mes', () => {
-    expect(formatWeekRange('2025-12-01')).toBe('Semana del 1 al 7 de diciembre');
-  });
-
-  it('semana que cruza de mes y de año', () => {
-    expect(formatWeekRange('2025-12-29')).toBe('Semana del 29 de diciembre al 4 de enero');
-  });
-
-  it('semana que cruza de mes en el mismo año', () => {
-    expect(formatWeekRange('2026-03-30')).toBe('Semana del 30 de marzo al 5 de abril');
   });
 });
 

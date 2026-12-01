@@ -12,7 +12,6 @@ import {
   listToRows,
   normalizeAisle,
   packageLabel,
-  pantryAfterToggle,
   purchasedAmount,
   rowsToEntries,
   sortEntries,
@@ -156,11 +155,8 @@ describe('listToRows y despensa', () => {
     expect(rows[1]).toMatchObject({ ingredient_id: sin.id, product_id: null, aisle: 'despensa' });
   });
 
-  it('comprar suma paquetes en la unidad del ingrediente y destachar resta sin bajar de 0', () => {
+  it('comprar suma paquetes en la unidad del ingrediente', () => {
     const added = purchasedAmount({ packages: 2 }, { packageAmount: 500, packageUnit: 'g' }, lentejas);
     expect(added).toBe(1000);
-    expect(pantryAfterToggle(100, added, true)).toBe(1100);
-    expect(pantryAfterToggle(1100, added, false)).toBe(100);
-    expect(pantryAfterToggle(300, added, false)).toBe(0);
   });
 });

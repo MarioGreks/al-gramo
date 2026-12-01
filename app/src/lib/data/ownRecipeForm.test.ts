@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { buildShoppingList, type Recipe } from '@/lib/planner';
+
 import { toPerServing, validateRecipeForm, type OwnRecipeForm } from './ownRecipeForm';
 
 const base: OwnRecipeForm = {
@@ -39,5 +41,29 @@ describe('validateRecipeForm', () => {
   });
   it('vale con solo ingredientes escritos a mano', () => {
     expect(validateRecipeForm({ ...base, ingredients: [], extras: ['sal'] })).toBeNull();
+  });
+});
+
+describe('receta propia en la lista de la compra', () => {
+  // Intencionado (1.4.0): la ración normal vale 1,3, así que «400 g para 4» son 520 g para 4 personas normales.
+  it('escala con el factor de ración de cada comensal', () => {
+    const recipe: Recipe = {
+      id: 'r',
+      title: 'Lentejas',
+      category: 'legumbre',
+      mealSlots: ['comida'],
+      householdId: 'h',
+      ingredients: toPerServing(base).map((i) => ({ ingredientId: i.ingredientId, amountPerServing: i.gramsPerServing, optional: false })),
+    };
+    const people = ['p1', 'p2', 'p3', 'p4'].map((id) => ({ id, portionFactor: 1.3, allergens: [], dislikedIngredientIds: [] }));
+    const list = buildShoppingList({
+      assignments: [{ date: '2026-12-07', slot: 'comida', recipeId: 'r', attendeeIds: people.map((p) => p.id) }],
+      recipes: [recipe],
+      ingredients: [{ id: 'a', slug: 'lentejas', name: 'Lentejas', unit: 'g', gramsPerUnit: null, allergens: [], aisle: 'despensa' }],
+      people,
+      pantry: [],
+      products: [],
+    });
+    expect(list.missing).toEqual([{ ingredientId: 'a', neededAmount: 520, unit: 'g' }]);
   });
 });

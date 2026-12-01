@@ -117,10 +117,10 @@ export function useShoppingList(householdId: string, userId: string, week: strin
 
   const generate = useCallback(async () => {
     if (!current) return { total: 0, count: 0 };
-    const result = await generateShoppingList(householdId, current.menuId, week);
+    const result = await generateShoppingList(householdId, current.menuId);
     await load();
     return result;
-  }, [current, householdId, week, load]);
+  }, [current, householdId, load]);
 
   const addCustom = useCallback(
     async (name: string) => {
