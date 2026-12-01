@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { dialog } from '@/components/dialog/DialogProvider';
@@ -12,10 +12,10 @@ import { PhotoReviewModal, type PhotoEntry } from '@/components/nevera/PhotoRevi
 import { VoiceRecordSheet } from '@/components/nevera/VoiceRecordSheet';
 import { usePucherito } from '@/components/pucherito/PucheritoProvider';
 import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
-import { PucheritoThinking } from '@/components/pucherito/PucheritoThinking';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
-import { Compact, Spacing } from '@/constants/theme';
+import { Compact, FontSize, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import type { NeveraItem } from '@/lib/data';
 import { errorConexion, fotoAnadida, vacioNevera, vozAnadida } from '@/lib/pucherito/frases';
 import { useSession } from '@/lib/session';
@@ -25,6 +25,7 @@ import { useFridgeVoice } from '@/lib/useFridgeVoice';
 import { useNevera } from '@/lib/useNevera';
 
 function NeveraContent({ householdId }: { householdId: string }) {
+  const theme = useTheme();
   const { data, error, load, save, remove, add, clear } = useNevera(householdId);
   const [refreshing, setRefreshing] = useState(false);
   const [editing, setEditing] = useState<NeveraItem | null>(null);
@@ -135,7 +136,8 @@ function NeveraContent({ householdId }: { householdId: string }) {
   if (!data) {
     return (
       <Screen style={styles.center}>
-        <PucheritoThinking text="Mirando la nevera…" />
+        <ActivityIndicator size="large" color={theme.primary} />
+        <Text style={[styles.loading, { color: theme.textSecondary }]}>Cargando la nevera...</Text>
       </Screen>
     );
   }
@@ -229,5 +231,6 @@ export default function NeveraScreen() {
 const styles = StyleSheet.create({
   content: { gap: Compact.gap + 2, paddingBottom: Spacing.xl, flexGrow: 1 },
   center: { alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
+  loading: { fontSize: FontSize.bodyLarge },
   empty: { gap: Spacing.lg, paddingVertical: Spacing.xl },
 });

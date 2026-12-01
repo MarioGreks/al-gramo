@@ -1,6 +1,6 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Modal, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Modal, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { afterTransition } from '@/lib/afterTransition';
 
 import { Button } from '@/components/Button';
@@ -18,7 +18,7 @@ import { DayCard, type MealView } from '@/components/menu/DayCard';
 import { PrefsChips } from '@/components/menu/PrefsChips';
 import { PrefsSheet } from '@/components/menu/PrefsSheet';
 import { WeekHeader } from '@/components/menu/WeekHeader';
-import { Compact, Spacing } from '@/constants/theme';
+import { Compact, FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { addDays, formatWeekRangeShort, parseDateString, toDateString, weekDays, weekStart } from '@/lib/data';
 import type { MealSlot, Recipe } from '@/lib/planner';
@@ -126,7 +126,8 @@ function MenuContent({ householdId }: { householdId: string }) {
   if (!data) {
     return (
       <Screen style={styles.center}>
-        <PucheritoThinking text="Pensando el menú…" />
+        <ActivityIndicator size="large" color={theme.primary} />
+        <Text style={[styles.loading, { color: theme.textSecondary }]}>Cargando el menú...</Text>
       </Screen>
     );
   }
@@ -266,6 +267,7 @@ export default function MenuScreen() {
 const styles = StyleSheet.create({
   content: { gap: Compact.gap + 2, paddingBottom: Spacing.xl },
   center: { alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
+  loading: { fontSize: FontSize.bodyLarge },
   overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.lg },
   empty: { gap: Spacing.lg, paddingVertical: Spacing.xl },
 });

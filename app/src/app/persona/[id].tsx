@@ -1,9 +1,8 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { PucheritoThinking } from '@/components/pucherito/PucheritoThinking';
 import { Chip } from '@/components/Chip';
 import { dialog } from '@/components/dialog/DialogProvider';
 import { FormScreen } from '@/components/FormScreen';
@@ -150,7 +149,7 @@ export default function PersonaEditor() {
   if (loading) {
     return (
       <FormScreen>
-        <PucheritoThinking text="Un momento…" />
+        <ActivityIndicator size="large" color={theme.primary} />
       </FormScreen>
     );
   }

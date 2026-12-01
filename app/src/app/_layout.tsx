@@ -2,22 +2,22 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
-import { StyleSheet, useColorScheme } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, useColorScheme } from 'react-native';
 
 import { AppUpdateWatcher } from '@/components/AppUpdateWatcher';
 import { Button } from '@/components/Button';
 import { DialogProvider } from '@/components/dialog/DialogProvider';
 import { Message } from '@/components/Message';
 import { PucheritoProvider } from '@/components/pucherito/PucheritoProvider';
-import { PucheritoThinking } from '@/components/pucherito/PucheritoThinking';
 import { Screen } from '@/components/Screen';
-import { Spacing } from '@/constants/theme';
+import { FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { SessionProvider, useSession } from '@/lib/session';
 
 /** Puerta de entrada: decide qué se ve según el estado de la sesión y del hogar. */
 function Gate() {
   const { status, retry } = useSession();
+  const theme = useTheme();
 
   if (status === 'not-configured') {
     return (
@@ -43,7 +43,8 @@ function Gate() {
   if (status === 'loading') {
     return (
       <Screen style={styles.center}>
-        <PucheritoThinking text="Un momento…" />
+        <ActivityIndicator size="large" color={theme.primary} />
+        <Text style={[styles.loading, { color: theme.textSecondary }]}>Un momento...</Text>
       </Screen>
     );
   }
@@ -91,4 +92,5 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
+  loading: { fontSize: FontSize.bodyLarge },
 });

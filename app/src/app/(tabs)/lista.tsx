@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { Button } from '@/components/Button';
@@ -13,16 +13,17 @@ import { ShoppingSections } from '@/components/lista/ShoppingSections';
 import { WeekHeader } from '@/components/menu/WeekHeader';
 import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
 import { usePucherito } from '@/components/pucherito/PucheritoProvider';
-import { PucheritoThinking } from '@/components/pucherito/PucheritoThinking';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
-import { Compact, Spacing } from '@/constants/theme';
+import { Compact, FontSize, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { addDays, formatWeekRangeShort, summarize, weekStart, type ShoppingEntry } from '@/lib/data';
 import { compraTerminada, errorConexion, listaHecha, vacioLista } from '@/lib/pucherito/frases';
 import { useSession } from '@/lib/session';
 import { useShoppingList } from '@/lib/useShoppingList';
 
 function ListaContent({ householdId, userId }: { householdId: string; userId: string }) {
+  const theme = useTheme();
   const { say } = usePucherito();
   const [week, setWeek] = useState(() => weekStart());
   const { data, error, load, toggle, generate, addCustom, remove, clear } = useShoppingList(householdId, userId, week);
@@ -121,7 +122,8 @@ function ListaContent({ householdId, userId }: { householdId: string; userId: st
   if (!data || !summary) {
     return (
       <Screen style={styles.center}>
-        <PucheritoThinking text="Repasando la lista…" />
+        <ActivityIndicator size="large" color={theme.primary} />
+        <Text style={[styles.loading, { color: theme.textSecondary }]}>Cargando la lista...</Text>
       </Screen>
     );
   }
@@ -191,5 +193,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { gap: Compact.gap + 2, paddingBottom: Spacing.xl },
   center: { alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
+  loading: { fontSize: FontSize.bodyLarge },
   empty: { gap: Spacing.lg, paddingVertical: Spacing.xl },
 });

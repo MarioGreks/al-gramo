@@ -1,13 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { dialog } from '@/components/dialog/DialogProvider';
 import { Chip } from '@/components/Chip';
 import { Message } from '@/components/Message';
-import { PucheritoThinking } from '@/components/pucherito/PucheritoThinking';
 import { Screen } from '@/components/Screen';
 import { usePucherito } from '@/components/pucherito/PucheritoProvider';
 import { ChooseDishModal } from '@/components/menu/ChooseDishModal';
@@ -137,7 +136,7 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
   if (!data) {
     return (
       <Screen style={styles.center}>
-        <PucheritoThinking text="Preparando la receta…" />
+        <ActivityIndicator size="large" color={theme.primary} />
       </Screen>
     );
   }
