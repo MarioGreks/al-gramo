@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import { buildShoppingList, recipesOfHousehold } from '@/lib/planner';
+import { buildShoppingList, recipesOfHousehold, round2 } from '@/lib/planner';
 import type { MenuAssignment, Staple } from '@/lib/planner';
 
 import { invalidateCatalog, loadCatalog } from './catalog';
@@ -189,6 +189,15 @@ export async function addCustomItem(householdId: string, menuId: string, name: s
   fail(error);
 }
 
+/** Pone o quita (null o 0) el precio a mano de una cosa suelta. */
+export async function setCustomPrice(id: string, price: number | null): Promise<void> {
+  const { error } = await supabase
+    .from('shopping_items')
+    .update({ estimated_price: price ? round2(price) : null })
+    .eq('id', id);
+  fail(error);
+}
+
 export async function deleteItem(id: string): Promise<void> {
   const { error } = await supabase.from('shopping_items').delete().eq('id', id);
   fail(error);
@@ -203,7 +212,7 @@ let channelCounter = 0;
 /** Cambio recibido en tiempo real: tipo y fila nueva (o antigua, si se borró). */
 export type ShoppingChange = {
   type: 'INSERT' | 'UPDATE' | 'DELETE';
-  row: { id?: string; checked?: boolean | null; checked_by?: string | null; checked_at?: string | null };
+  row: { id?: string; checked?: boolean | null; checked_by?: string | null; checked_at?: string | null; estimated_price?: number | string | null };
 };
 
 export function subscribeShoppingList(householdId: string, onChange: (change: ShoppingChange) => void): () => void {

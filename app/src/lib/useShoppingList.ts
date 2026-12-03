@@ -10,6 +10,7 @@ import {
   getOrCreateMenu,
   loadMenu,
   loadShoppingList,
+  setCustomPrice,
   subscribeShoppingList,
   toggleChecked,
   type ShoppingEntry,
@@ -67,12 +68,14 @@ export function useShoppingList(householdId: string, userId: string, week: strin
         if (change.type === 'UPDATE' && rowId) {
           // Eco de un toque de este móvil: ya está pintado.
           if (pending.current.has(rowId)) return;
-          // Toque de otro móvil: se aplica solo esa línea, sin descargar la lista entera.
+          // Tachado o precio desde otro móvil: se aplica solo esa línea, sin descargar la lista entera.
           setState((s) =>
             s
               ? {
                   ...s,
-                  entries: s.entries.map((e) => (e.id === rowId ? { ...e, checked: Boolean(change.row.checked) } : e)),
+                  entries: s.entries.map((e) => (e.id === rowId
+                      ? { ...e, checked: Boolean(change.row.checked), price: Number(change.row.estimated_price ?? 0) }
+                      : e)),
                 }
               : s,
           );
@@ -131,6 +134,14 @@ export function useShoppingList(householdId: string, userId: string, week: strin
     [current, householdId, load],
   );
 
+  const setPrice = useCallback(
+    async (entry: ShoppingEntry, price: number | null) => {
+      await setCustomPrice(entry.id, price);
+      await load();
+    },
+    [load],
+  );
+
   const remove = useCallback(
     async (entry: ShoppingEntry) => {
       setEntries((list) => list.filter((e) => e.id !== entry.id));
@@ -156,5 +167,5 @@ export function useShoppingList(householdId: string, userId: string, week: strin
     }
   }, [current, load]);
 
-  return { data: current, error: errorWeek === week, load, toggle, generate, addCustom, remove, clear };
+  return { data: current, error: errorWeek === week, load, toggle, generate, addCustom, setPrice, remove, clear };
 }

@@ -45,6 +45,7 @@ export {
   generateShoppingList,
   toggleChecked,
   addCustomItem,
+  setCustomPrice,
   deleteItem,
   clearShoppingList,
   subscribeShoppingList,

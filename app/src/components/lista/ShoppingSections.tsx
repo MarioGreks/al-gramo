@@ -15,6 +15,7 @@ import { ShoppingRow } from './ShoppingRow';
 type Handlers = {
   onToggle: (entry: ShoppingEntry) => void;
   onLongPress: (entry: ShoppingEntry) => void;
+  onPrice: (entry: ShoppingEntry) => void;
 };
 
 function SectionTitle({ children }: { children: string }) {
@@ -23,7 +24,7 @@ function SectionTitle({ children }: { children: string }) {
 }
 
 /** Productos y cosas sueltas agrupados por pasillo; los recordatorios van en su sección. */
-export function ShoppingSections({ entries, onToggle, onLongPress }: { entries: ShoppingEntry[] } & Handlers) {
+export function ShoppingSections({ entries, onToggle, onLongPress, onPrice }: { entries: ShoppingEntry[] } & Handlers) {
   const theme = useTheme();
   const buyable = sortEntries(entries.filter((e) => e.kind !== 'missing'));
   const missing = sortEntries(entries.filter((e) => e.kind === 'missing'));
@@ -37,7 +38,7 @@ export function ShoppingSections({ entries, onToggle, onLongPress }: { entries: 
         <View key={g.key} style={styles.section}>
           <SectionTitle>{g.label}</SectionTitle>
           {g.items.map((e) => (
-            <ShoppingRow key={e.id} entry={e} onToggle={() => onToggle(e)} onLongPress={() => onLongPress(e)} />
+            <ShoppingRow key={e.id} entry={e} onToggle={() => onToggle(e)} onLongPress={() => onLongPress(e)} onPrice={() => onPrice(e)} />
           ))}
         </View>
       ))}

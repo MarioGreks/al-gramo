@@ -8,6 +8,7 @@ import { dialog } from '@/components/dialog/DialogProvider';
 import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { AddItemBar } from '@/components/lista/AddItemBar';
 import { ListSummary } from '@/components/lista/ListSummary';
+import { PriceModal } from '@/components/lista/PriceModal';
 import { StickySummary } from '@/components/lista/StickySummary';
 import { ShoppingSections } from '@/components/lista/ShoppingSections';
 import { WeekHeader } from '@/components/menu/WeekHeader';
@@ -26,9 +27,10 @@ function ListaContent({ householdId, userId }: { householdId: string; userId: st
   const theme = useTheme();
   const { say } = usePucherito();
   const [week, setWeek] = useState(() => weekStart());
-  const { data, error, load, toggle, generate, addCustom, remove, clear } = useShoppingList(householdId, userId, week);
+  const { data, error, load, toggle, generate, addCustom, setPrice, remove, clear } = useShoppingList(householdId, userId, week);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [pricing, setPricing] = useState<ShoppingEntry | null>(null);
   // Estado "todo tachado" anterior (null = aún sin datos): la celebración solo salta al cambiar.
   const wasDone = useRef<boolean | null>(null);
 
@@ -169,6 +171,7 @@ function ListaContent({ householdId, userId }: { householdId: string; userId: st
                 entries={data.entries}
                 onToggle={(e) => void toggle(e).catch(alertError)}
                 onLongPress={confirmDelete}
+                onPrice={setPricing}
               />
               <AddItemBar onAdd={addCustom} />
               <Button title="Rehacer la lista" variant="secondary" onPress={confirmRemake} loading={busy} />
@@ -179,6 +182,16 @@ function ListaContent({ householdId, userId }: { householdId: string; userId: st
         </KeyboardAwareScrollView>
         {hasList ? <StickySummary summary={summary} done={done} scrollY={scrollY} threshold={summaryEnd} /> : null}
       </View>
+      <PriceModal
+        entry={pricing}
+        onSave={(entry, price) =>
+          setPrice(entry, price).catch((e) => {
+            alertError(e);
+            throw e;
+          })
+        }
+        onClose={() => setPricing(null)}
+      />
     </Screen>
   );
 }

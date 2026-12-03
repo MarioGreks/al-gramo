@@ -10,14 +10,22 @@ type Props = {
   entry: ShoppingEntry;
   onToggle: () => void;
   onLongPress: () => void;
+  /** Solo se usa en las cosas sueltas. */
+  onPrice: () => void;
 };
 
 /** Fila compacta de la lista: casilla redonda, producto, detalle y precio. Tocar tacha (solo el nombre; el resto se atenúa). */
-export function ShoppingRow({ entry, onToggle, onLongPress }: Props) {
+export function ShoppingRow({ entry, onToggle, onLongPress, onPrice }: Props) {
   const theme = useTheme();
   const detail = detailLine(entry);
   const done = entry.checked;
   return (
+    <View
+      style={[
+        styles.row,
+        { backgroundColor: theme.surface, borderColor: theme.border },
+        done && { backgroundColor: theme.surfaceMuted },
+      ]}>
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
@@ -26,12 +34,7 @@ export function ShoppingRow({ entry, onToggle, onLongPress }: Props) {
       onPress={onToggle}
       onLongPress={onLongPress}
       delayLongPress={500}
-      style={({ pressed }) => [
-        styles.row,
-        { backgroundColor: theme.surface, borderColor: theme.border },
-        done && { backgroundColor: theme.surfaceMuted },
-        pressed && styles.pressed,
-      ]}>
+      style={({ pressed }) => [styles.main, pressed && styles.pressed]}>
       <View
         style={[
           styles.circle,
@@ -56,6 +59,22 @@ export function ShoppingRow({ entry, onToggle, onLongPress }: Props) {
         </Text>
       ) : null}
     </Pressable>
+      {/* Hermano y no hijo: así el lector de pantalla puede llegar a él. */}
+      {entry.kind === 'custom' ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            entry.price ? `Cambiar el precio de ${entry.name}: ${formatPrice(entry.price)}` : `Poner precio a ${entry.name}`
+          }
+          onPress={onPrice}
+          style={({ pressed }) => [styles.priceButton, pressed && styles.pressed]}>
+          <Text
+            style={[styles.price, { color: entry.price ? theme.text : theme.primary }, done && styles.dim]}>
+            {entry.price ? formatPrice(entry.price) : 'Poner precio'}
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -63,13 +82,18 @@ const styles = StyleSheet.create({
   row: {
     minHeight: Compact.row,
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md - 2,
     borderWidth: 1,
     borderRadius: Radius.md,
+  },
+  main: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md - 2,
     paddingHorizontal: Compact.pad,
     paddingVertical: Compact.rowV,
   },
+  priceButton: { justifyContent: 'center', paddingHorizontal: Compact.pad },
   pressed: { opacity: 0.8 },
   circle: {
     width: fsm(28),
