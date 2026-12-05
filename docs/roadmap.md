@@ -17,9 +17,8 @@ _Evitar romper lo que ya funciona y no perder el hogar._
     - [x] `supabase`: `npm run check`
     - Hecho cuando: un PR muestra las tres en verde o en rojo.
 
-2. `P2` **Entrar con Google.** Recuperar el hogar al cambiar de móvil.
-    - Hecho cuando: en un móvil nuevo se entra con Google y aparecen los hogares de antes sin perder los de la sesión anónima.
-    - Llega por: Reinstalación (probable: se confirma al diseñarla).
+2. `P2` ~~**Entrar con Google.** Recuperar el hogar al cambiar de móvil.~~
+    - Resuelta sin código: se recupera con el código de invitación ([decisión](decisiones.md)).
 
 ## Etapa 2 — Más supermercados
 _Hoy solo está Mercadona._

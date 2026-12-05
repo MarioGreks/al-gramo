@@ -2,6 +2,12 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
+## 2026-12-05: recuperar el hogar sin Google (P2)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Cambio de móvil o reinstalación | Unirse otra vez con el código de invitación | Ya funciona y evita configurar Google. Se vuelve como miembro, no como administrador. El intento con Google quedó en el PR #5, sin fusionar. |
+
 ## 2026-12-05: sistema de trabajo con Claude
 
 | Decisión | Elegida | Motivo |
