@@ -77,3 +77,15 @@ _Mejoras sobre una base ya usable._
 11. `A2` **Reforma de la pestaña Hogar.** Hoy es un conjunto de desplegables y seleccionables sin orden.
     - Hecho cuando: las opciones están agrupadas en secciones claras y no se pierde ninguna función.
     - Llega por: OTA.
+
+12. `A3` **Nueva paleta de color en toda la app.** Cuatro colores derivados de uno base por proporción áurea ([especificación](PALETA-COLOR.md)).
+    - [ ] Elegir el color base y validar la paleta antes de aplicarla
+    - [ ] Modo claro y oscuro en el tema (`app/src/constants/theme.ts`)
+    - [ ] Sustituir los colores escritos a mano en las pantallas por los del tema
+    - Hecho cuando: toda la app usa la paleta nueva y los textos cumplen contraste AA.
+    - Llega por: OTA.
+
+13. `A4` **Icono y pantalla de carga con la nueva paleta.**
+    - Hecho cuando: la APK nueva muestra el icono y la carga con los colores de la app.
+    - Depende de: A3.
+    - Llega por: Reinstalación.
