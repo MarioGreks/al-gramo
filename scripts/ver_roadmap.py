@@ -32,11 +32,7 @@ for p in prs:
 
 if '--texto' in sys.argv:
     print(f'Roadmap de {fuente}')
-    vias = dict(m.groups() for b in re.split(r'
-(?=\d+\. `|## )', md) if (m := re.match(rf'\d+\. `({ID})`.*?Llega por: (\w+)', b, re.S)))
-\d+\. `|
-## ).)*?Llega por: (\w+)', b, re.S) or [(None, None)])[0:1] for b in re.split(r'
-(?=\d+\. `|## )', md) if i}
+    vias = dict(m.groups() for b in re.split(r'\n(?=\d+\. `|## )', md) if (m := re.match(rf'\d+\. `({ID})`.*?Llega por: (\w+)', b, re.S)))
     etapa = None
     for line in md.split('\n'):
         if line.startswith('## '): etapa = line[3:]; print(f'\n{etapa}')
