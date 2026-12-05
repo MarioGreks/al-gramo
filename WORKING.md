@@ -8,7 +8,7 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 - Nada en curso
 
 ## Siguiente
-- `P1` Comprobaciones automáticas en cada PR
+- `P2` Entrar con Google
 
 ## Bloqueado
 - Nada

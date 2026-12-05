@@ -11,10 +11,10 @@
 ## Etapa 1 — Acceso y fiabilidad
 _Evitar romper lo que ya funciona y no perder el hogar._
 
-1. `P1` **Comprobaciones automáticas en cada PR.** Workflow de GitHub Actions.
-    - [ ] `app`: tsc, lint y vitest
-    - [ ] `scrapers`: typecheck y tests
-    - [ ] `supabase`: `npm run check`
+1. `P1` ~~**Comprobaciones automáticas en cada PR.** Workflow de GitHub Actions.~~
+    - [x] `app`: tsc, lint y vitest
+    - [x] `scrapers`: typecheck y tests
+    - [x] `supabase`: `npm run check`
     - Hecho cuando: un PR muestra las tres en verde o en rojo.
 
 2. `P2` **Entrar con Google.** Recuperar el hogar al cambiar de móvil.
