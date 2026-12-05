@@ -42,6 +42,22 @@ La app no pide correo ni contraseña: al abrirla por primera vez crea una cuenta
 Como los datos pertenecen al hogar y no a la persona, si alguien reinstala la app solo tiene
 que volver a unirse con el QR o el código de invitación.
 
+## Entrar con Google
+
+Sirve para recuperar los hogares al cambiar de móvil. No necesita APK nueva.
+
+1. En [Google Cloud Console](https://console.cloud.google.com), crea un proyecto y configura la
+   **pantalla de consentimiento OAuth** (tipo externo). Publícala, o añade como usuarios de
+   prueba los correos que vayan a entrar.
+2. En **Credenciales** > **Crear ID de cliente de OAuth**, elige **Aplicación web** (no Android).
+   En **URI de redireccionamiento autorizados** pon
+   `https://<id-de-tu-proyecto>.supabase.co/auth/v1/callback`.
+3. En Supabase, **Authentication** > **Sign In / Providers** > **Google**: actívalo y pega el
+   ID de cliente y el secreto. El secreto no va nunca en el repositorio ni en `app/.env`.
+4. En esos mismos ajustes, activa **Allow manual linking**.
+5. En **Authentication** > **URL Configuration** > **Redirect URLs**, añade
+   `algramo://auth-callback`.
+
 ## 4. Copiar las claves a la app
 
 1. En **Project Settings** > **API** copia el **Project URL** y la clave pública

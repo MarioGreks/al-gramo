@@ -28,9 +28,17 @@ export const supabase = createClient<Database>(
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
+      // shortcut: en Hermes no hay WebCrypto (verificador con Math.random y reto «plain»);
+      // añadir expo-crypto cuando toque compilar una APK.
+      flowType: 'pkce',
     },
   },
 );
+
+/** Cliente que actúa con el token de otra sesión, sin tocar la guardada. */
+export function clientWithToken(token: string) {
+  return createClient<Database>(url!, anonKey!, { accessToken: async () => token });
+}
 
 // Solo renueva la sesión mientras la app está en primer plano.
 if (isSupabaseConfigured) {

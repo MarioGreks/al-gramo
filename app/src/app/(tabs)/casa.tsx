@@ -11,6 +11,7 @@ import { Button } from '@/components/Button';
 import { dialog } from '@/components/dialog/DialogProvider';
 import { FontScalePicker } from '@/components/casa/FontScalePicker';
 import { InviteModal } from '@/components/casa/InviteModal';
+import { GoogleAccount } from '@/components/GoogleAccount';
 import { usePucheritoSettings } from '@/components/pucherito/usePucheritoSettings';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
@@ -152,6 +153,8 @@ export default function Casa() {
         <Button title="Unirme a otro hogar" variant="secondary" onPress={() => router.push('/unirse?otro=1' as Href)} />
         <Button title="Crear otro hogar" variant="secondary" onPress={() => router.push('/bienvenida?otro=1' as Href)} />
         <Button title="Salir de este hogar" variant="danger" onPress={() => void leave()} disabled={busy} />
+
+        <GoogleAccount />
 
         <Text style={[styles.cardTitle, { color: theme.text }]}>Personas del hogar</Text>
         {loadError ? (

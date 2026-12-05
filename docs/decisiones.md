@@ -2,6 +2,13 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
+## 2026-12-05: entrar con Google (P2)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Flujo | OAuth en el navegador con `expo-linking` y `algramo://auth-callback` | Sin dependencia nativa: llega por OTA y no cambia `runtimeVersion`. |
+| Cuenta ya existente | Se entra en ella y se une con los códigos de los hogares anónimos | No hace falta migración y no se pierde ningún hogar. |
+
 ## 2026-12-05: sistema de trabajo con Claude
 
 | Decisión | Elegida | Motivo |

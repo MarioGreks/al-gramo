@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import type { Household } from '@/lib/database.types';
+import { mergePendingHouseholds } from '@/lib/google';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 export type SessionStatus = 'loading' | 'not-configured' | 'error' | 'ready';
@@ -92,6 +93,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           uid = data.user?.id ?? null;
         }
         if (!uid) throw new Error('No se pudo crear la sesión.');
+        // Un fallo aquí no impide abrir la app: se reintenta en el siguiente arranque.
+        await mergePendingHouseholds().catch((e) => console.warn('Hogares sin unir', e));
         const result = await loadHousehold(uid);
         if (cancelled) return;
         setUserId(uid);
@@ -110,12 +113,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [attempt]);
 
   const refreshHousehold = useCallback(async () => {
-    if (!userId) return;
-    const result = await loadHousehold(userId);
+    // El usuario se lee de la sesión: cambia al entrar con Google.
+    const { data } = await supabase.auth.getSession();
+    const uid = data.session?.user.id;
+    if (!uid) return;
+    const result = await loadHousehold(uid);
+    setUserId(uid);
     setHousehold(result.household);
     setHouseholds(result.households);
     setIsAdmin(result.isAdmin);
-  }, [userId]);
+  }, []);
 
   const switchHousehold = useCallback(
     async (id: string) => {

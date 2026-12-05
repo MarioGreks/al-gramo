@@ -5,6 +5,7 @@ import { StyleSheet, Text } from 'react-native';
 import { Button } from '@/components/Button';
 import { dialog } from '@/components/dialog/DialogProvider';
 import { FormScreen } from '@/components/FormScreen';
+import { GoogleAccount } from '@/components/GoogleAccount';
 import { PucheritoTalk } from '@/components/pucherito/PucheritoTalk';
 import { TextField } from '@/components/TextField';
 import { FontSize, FontWeight, Spacing } from '@/constants/theme';
@@ -88,6 +89,7 @@ export default function Bienvenida() {
             variant="secondary"
             onPress={() => router.push('/unirse' as Href)}
           />
+          {another ? null : <GoogleAccount />}
         </>
       )}
     </FormScreen>
