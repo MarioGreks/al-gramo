@@ -5,7 +5,7 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-05
 
 ## Ahora mismo
-- `P1` Comprobaciones automáticas en cada PR (rama `feat/P1-ci`)
+- Nada en curso
 
 ## Siguiente
 - `P2` Entrar con Google
