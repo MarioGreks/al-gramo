@@ -3,6 +3,7 @@
 **Se trabaja por etapas, de lo más fundamental a lo menos.** Dentro de cada etapa, de arriba abajo.
 - Cada tarea tiene un **ID estable**: `O` optimización, `P` producción, `Q` calidad de vida, `A` estética. El número delante es solo la posición.
 - Lo hecho va ~~tachado~~ en su sitio.
+- Cada tarea que toca la app o sus datos lleva `Llega por:`. **OTA**: la app se actualiza sola. **Reinstalación**: hay que compilar una APK nueva e instalarla.
 - Verlo desde cualquier rama: `scripts\ver_roadmap.ps1` (lee `main`). El visor depende del formato de las tareas.
 
 ---
@@ -18,16 +19,19 @@ _Evitar romper lo que ya funciona y no perder el hogar._
 
 2. `P2` **Entrar con Google.** Recuperar el hogar al cambiar de móvil.
     - Hecho cuando: en un móvil nuevo se entra con Google y aparecen los hogares de antes sin perder los de la sesión anónima.
+    - Llega por: Reinstalación (probable: se confirma al diseñarla).
 
 ## Etapa 2 — Más supermercados
 _Hoy solo está Mercadona._
 
 3. `P3` **Conector de un segundo súper.** Carrefour o Dia.
     - Hecho cuando: la tarea diaria sincroniza sus productos con ingredientes asociados.
+    - Llega por: OTA.
 
 4. `Q1` **Comparador del coste de la lista entre súpers.** Misma lista, precio en cada uno.
     - Hecho cuando: la lista muestra el total por súper.
     - Depende de: P3.
+    - Llega por: OTA.
 
 ## Etapa 3 — Tickets y gasto
 _Foto del ticket: la compra, la nevera y el gasto se apuntan solos._
@@ -37,6 +41,7 @@ _Foto del ticket: la compra, la nevera y el gasto se apuntan solos._
     - [ ] Emparejar cada línea con los productos de la base de datos
     - [ ] Precio según el peso (a granel) o según las unidades
     - Hecho cuando: con la foto de un ticket real salen sus líneas con producto, cantidad y precio.
+    - Llega por: OTA.
 
 6. `Q5` **Apuntar la compra del ticket.** Enlazarlo con la compra de esa semana.
     - [ ] El gasto del ticket queda recogido en la compra de la semana
@@ -45,24 +50,30 @@ _Foto del ticket: la compra, la nevera y el gasto se apuntan solos._
     - [ ] El algoritmo distingue unos de otros comparando con los datos actualizados que recibe
     - Hecho cuando: al confirmar un ticket, la nevera solo recibe los ingredientes y el gasto de la semana incluye todo.
     - Depende de: Q4.
+    - Llega por: OTA.
 
 7. `Q6` **Historial de gasto.** Guardar el gasto de cada semana para consultarlo.
     - [ ] Total gastado en la semana
     - [ ] Gráfico mensual
     - Hecho cuando: el usuario ve el total de la semana y el gráfico del mes, también de semanas anteriores.
     - Depende de: Q5.
+    - Llega por: OTA.
 
 ## Etapa 4 — IA y aspecto
 _Mejoras sobre una base ya usable._
 
 8. `Q2` **Recetas generadas con Gemini.** Para el hogar, revisables antes de guardar.
     - Hecho cuando: una receta generada se guarda y entra en el menú.
+    - Llega por: OTA.
 
 9. `Q3` **Clasificar productos con Gemini.** Donde las reglas no asocian ingrediente.
     - Hecho cuando: los productos sin ingrediente se reducen, medido antes y después.
+    - Llega por: OTA.
 
 10. `A1` **Fotos en las recetas.** Pexels o Unsplash, con crédito del autor.
     - Hecho cuando: las recetas base muestran foto y crédito.
+    - Llega por: OTA.
 
 11. `A2` **Reforma de la pestaña Hogar.** Hoy es un conjunto de desplegables y seleccionables sin orden.
     - Hecho cuando: las opciones están agrupadas en secciones claras y no se pierde ninguna función.
+    - Llega por: OTA.
