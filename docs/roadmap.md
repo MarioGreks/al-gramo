@@ -29,14 +29,40 @@ _Hoy solo está Mercadona._
     - Hecho cuando: la lista muestra el total por súper.
     - Depende de: P3.
 
-## Etapa 3 — IA y aspecto
+## Etapa 3 — Tickets y gasto
+_Foto del ticket: la compra, la nevera y el gasto se apuntan solos._
+
+5. `Q4` **Leer el ticket de compra desde una foto.** Detectar el texto y emparejar cada línea con el catálogo actualizado.
+    - [ ] Foto del ticket desde Al Gramo y detección del texto
+    - [ ] Emparejar cada línea con los productos de la base de datos
+    - [ ] Precio según el peso (a granel) o según las unidades
+    - Hecho cuando: con la foto de un ticket real salen sus líneas con producto, cantidad y precio.
+
+6. `Q5` **Apuntar la compra del ticket.** Enlazarlo con la compra de esa semana.
+    - [ ] El gasto del ticket queda recogido en la compra de la semana
+    - [ ] Los ingredientes comprados van a la nevera
+    - [ ] Los consumibles (patatas fritas, croissants, Monster, helado…) cuentan en el gasto pero no van a la nevera
+    - [ ] El algoritmo distingue unos de otros comparando con los datos actualizados que recibe
+    - Hecho cuando: al confirmar un ticket, la nevera solo recibe los ingredientes y el gasto de la semana incluye todo.
+    - Depende de: Q4.
+
+7. `Q6` **Historial de gasto.** Guardar el gasto de cada semana para consultarlo.
+    - [ ] Total gastado en la semana
+    - [ ] Gráfico mensual
+    - Hecho cuando: el usuario ve el total de la semana y el gráfico del mes, también de semanas anteriores.
+    - Depende de: Q5.
+
+## Etapa 4 — IA y aspecto
 _Mejoras sobre una base ya usable._
 
-5. `Q2` **Recetas generadas con Gemini.** Para el hogar, revisables antes de guardar.
+8. `Q2` **Recetas generadas con Gemini.** Para el hogar, revisables antes de guardar.
     - Hecho cuando: una receta generada se guarda y entra en el menú.
 
-6. `Q3` **Clasificar productos con Gemini.** Donde las reglas no asocian ingrediente.
+9. `Q3` **Clasificar productos con Gemini.** Donde las reglas no asocian ingrediente.
     - Hecho cuando: los productos sin ingrediente se reducen, medido antes y después.
 
-7. `A1` **Fotos en las recetas.** Pexels o Unsplash, con crédito del autor.
+10. `A1` **Fotos en las recetas.** Pexels o Unsplash, con crédito del autor.
     - Hecho cuando: las recetas base muestran foto y crédito.
+
+11. `A2` **Reforma de la pestaña Hogar.** Hoy es un conjunto de desplegables y seleccionables sin orden.
+    - Hecho cuando: las opciones están agrupadas en secciones claras y no se pierde ninguna función.
