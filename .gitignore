@@ -42,3 +42,9 @@ Thumbs.db
 
 # Salida de los conectores
 scrapers/out/
+
+# Claude y Python
+.claude/settings.local.json
+build/
+__pycache__/
+.venv/
