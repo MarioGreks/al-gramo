@@ -32,13 +32,14 @@ for p in prs:
 
 if '--texto' in sys.argv:
     print(f'Roadmap de {fuente}')
+    vias = dict(m.groups() for b in re.split(r'\n(?=\d+\. `|## )', md) if (m := re.match(rf'\d+\. `({ID})`.*?Llega por: (\w+)', b, re.S)))
     etapa = None
     for line in md.split('\n'):
         if line.startswith('## '): etapa = line[3:]; print(f'\n{etapa}')
         m = re.match(rf'(\d+)\. `({ID})` (.*)', line)
         if m and etapa and not m.group(3).startswith('~~'):
             titulo = re.sub(r'\*\*|`', '', m.group(3))[:80]
-            print(f"  {m.group(1):>2}. {m.group(2):<4} {titulo}" + (f"  <- EN CURSO: {'; '.join(curso[m.group(2)])}" if m.group(2) in curso else ''))
+            print(f"  {m.group(1):>2}. {m.group(2):<4} {titulo}" + (f" [{vias[m.group(2)]}]" if m.group(2) in vias else '') + (f"  <- EN CURSO: {'; '.join(curso[m.group(2)])}" if m.group(2) in curso else ''))
     print('\nPR abiertos sin ID de tarea:', ', '.join(f"#{p['number']}" for p in prs if not re.search(rf'\b{ID}\b', p['title'] + p['headRefName'])) or 'ninguno')
     sys.exit()
 
@@ -59,8 +60,10 @@ for bloque in re.split(r'\n(?=\d+\. `|## )', md):
     if not m: continue
     i, letra, n, hecho, titulo = m.groups()
     titulo = inline(titulo.rstrip('.'))
+    via = re.search(r'Llega por: (\w+)', bloque)
     if etapas:
         eh = '<span class="rv-en">en curso</span>' if i in curso else ''
+        if via and not hecho: eh = f'<span class="rv-via">{via[1]}</span>' + eh
         etapas[-1][1].append(f'<div class="rv-t rv-{"x" if hecho else letra}"><i>{i}</i>{titulo}{eh}</div>')
     dep = re.search(r'Depende de: (.+?)\.?$', bloque, re.M)
     nota = '' if hecho else ' · '.join(filter(None, [f'E{etapa}', dep and f'depende de {dep[1]}']))
@@ -80,6 +83,7 @@ CSSV = ('.rv-e{display:grid;grid-template-columns:104px 1fr;gap:8px;margin-botto
         '.rv-A{background:#EEEDFE;color:#3C3489}'
         f'.rv-x{{background:{V("bg-neutral", "#eee")};color:{V("text-muted", "#888")};text-decoration:line-through}}'
         '.rv-lg{display:flex;gap:10px;font-size:11px;margin-bottom:8px}.rv-lg span{padding:2px 8px;border-radius:6px}'
+        '.rv-via{border:1px solid currentColor;border-radius:6px;padding:0 5px;font-size:10px;margin-left:5px}'
         '.rv-en{background:#fd0;color:#000;border-radius:6px;padding:0 5px;font-size:11px;margin-left:5px}')
 leyenda = '<div class="rv-lg">' + ''.join(f'<span class="rv-{l}">{l} {nombre.lower()}</span>' for l, nombre in LETRAS) + '<span class="rv-x">hecho</span></div>'
 vista = f'<style>{CSSV}</style>' + leyenda + ''.join(
