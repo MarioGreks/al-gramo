@@ -1,0 +1,43 @@
+# Comprobaciones de cada PR: las mismas que pide CLAUDE.md antes de dar algo por terminado.
+name: Comprobaciones
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprobaciones-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comprobar:
+    name: ${{ matrix.carpeta }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - carpeta: app
+            orden: npx tsc --noEmit && npx expo lint && npx vitest run
+          - carpeta: scrapers
+            orden: npm run typecheck && npm test
+          - carpeta: supabase
+            orden: npm run check
+    defaults:
+      run:
+        working-directory: ${{ matrix.carpeta }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: ${{ matrix.carpeta }}/package-lock.json
+
+      - run: npm ci
+
+      - run: ${{ matrix.orden }}
