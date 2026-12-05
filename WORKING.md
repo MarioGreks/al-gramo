@@ -5,10 +5,10 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-05
 
 ## Ahora mismo
-- Nada en curso
+- `P2` Entrar con Google (rama `feat/P2-entrar-google`)
 
 ## Siguiente
-- `P2` Entrar con Google
+- `P3` Conector de un segundo súper
 
 ## Bloqueado
 - Nada
