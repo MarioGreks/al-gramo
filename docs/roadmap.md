@@ -58,33 +58,44 @@ _Foto del ticket: la compra, la nevera y el gasto se apuntan solos._
     - Depende de: Q5.
     - Llega por: OTA.
 
-## Etapa 4 — IA y aspecto
+## Etapa 4 — Menú más flexible
+_No todas las comidas se planifican ni se cocinan igual._
+
+8. `Q7` **Desayunos opcionales en fin de semana.** Sábado y domingo se puede añadir un desayuno; ninguno es obligatorio.
+    - Hecho cuando: se puede añadir y quitar el desayuno de cada día del fin de semana, sus ingredientes entran en la lista solo si está puesto y un hueco vacío no cuenta como pendiente.
+    - Llega por: OTA.
+
+9. `Q8` **«Sobras» como plato sin ingredientes.** Poner en una comida o cena que se aprovecha lo que ya hay cocinado.
+    - Hecho cuando: «Sobras» se puede elegir en cualquier hueco del menú y no añade nada a la lista de la compra.
+    - Llega por: OTA.
+
+## Etapa 5 — IA y aspecto
 _Mejoras sobre una base ya usable._
 
-8. `Q2` **Recetas generadas con Gemini.** Para el hogar, revisables antes de guardar.
+10. `Q2` **Recetas generadas con Gemini.** Para el hogar, revisables antes de guardar.
     - Hecho cuando: una receta generada se guarda y entra en el menú.
     - Llega por: OTA.
 
-9. `Q3` **Clasificar productos con Gemini.** Donde las reglas no asocian ingrediente.
+11. `Q3` **Clasificar productos con Gemini.** Donde las reglas no asocian ingrediente.
     - Hecho cuando: los productos sin ingrediente se reducen, medido antes y después.
     - Llega por: OTA.
 
-10. `A1` **Fotos en las recetas.** Pexels o Unsplash, con crédito del autor.
+12. `A1` **Fotos en las recetas.** Pexels o Unsplash, con crédito del autor.
     - Hecho cuando: las recetas base muestran foto y crédito.
     - Llega por: OTA.
 
-11. `A2` **Reforma de la pestaña Hogar.** Hoy es un conjunto de desplegables y seleccionables sin orden.
+13. `A2` **Reforma de la pestaña Hogar.** Hoy es un conjunto de desplegables y seleccionables sin orden.
     - Hecho cuando: las opciones están agrupadas en secciones claras y no se pierde ninguna función.
     - Llega por: OTA.
 
-12. `A3` **Nueva paleta de color en toda la app.** Cuatro colores derivados de uno base por proporción áurea ([especificación](PALETA-COLOR.md)).
+14. `A3` **Nueva paleta de color en toda la app.** Cuatro colores derivados de uno base por proporción áurea ([especificación](PALETA-COLOR.md)).
     - [ ] Elegir el color base y validar la paleta antes de aplicarla
     - [ ] Modo claro y oscuro en el tema (`app/src/constants/theme.ts`)
     - [ ] Sustituir los colores escritos a mano en las pantallas por los del tema
     - Hecho cuando: toda la app usa la paleta nueva y los textos cumplen contraste AA.
     - Llega por: OTA.
 
-13. `A4` **Icono y pantalla de carga con la nueva paleta.**
+15. `A4` **Icono y pantalla de carga con la nueva paleta.**
     - Hecho cuando: la APK nueva muestra el icono y la carga con los colores de la app.
     - Depende de: A3.
     - Llega por: Reinstalación.
