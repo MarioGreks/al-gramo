@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { addDays, formatWeekRangeShort, weekDays, weekStart } from './dates';
+import { addDays, formatMonth, formatWeekRangeShort, weekDays, weekStart } from './dates';
 
 describe('weekStart', () => {
   it('devuelve el lunes de cualquier día de la semana', () => {
@@ -19,6 +19,10 @@ describe('weekStart', () => {
     expect(weekStart(new Date(2026, 0, 1))).toBe('2025-12-29'); // jueves
     expect(weekStart(new Date(2026, 2, 1))).toBe('2026-02-23'); // domingo
   });
+});
+
+it('escribe el mes con su año', () => {
+  expect(formatMonth('2026-12-01')).toBe('Diciembre 2026');
 });
 
 describe('addDays y weekDays', () => {

@@ -45,7 +45,7 @@ cd app; npx expo start
 
 La app se actualiza sola con **EAS Update** (OTA). Reinstalar la APK es la excepción. Detalles en [docs/INSTALAR-APK.md](docs/INSTALAR-APK.md).
 
-**Basta con una actualización OTA** (`npx eas-cli@latest update --channel preview --message "..."` desde `app/`):
+**Basta con una actualización OTA** (`npx eas-cli@latest update --channel preview --environment preview --message "..."` desde `app/`):
 - Cambios en `app/src` y `app/assets`: pantallas, textos, estilos, lógica, imágenes y fuentes internas.
 - Cambios en Supabase (migraciones, funciones). No pasan por la app, pero hay que aplicarlos en el proyecto antes de publicar la OTA que los usa.
 

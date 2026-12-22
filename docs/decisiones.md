@@ -19,6 +19,7 @@ Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones d
 | A qué semana va | A la que se ve en la Lista | La compra de una semana se suele hacer antes de que empiece. |
 | Qué va a la nevera | Lo que el catálogo asocia a un ingrediente; el resto es solo gasto | El producto emparejado manda sobre la pista de la IA. |
 | No contar dos veces | Lo ya marcado en la lista no se suma; si otro móvil la cambia, no se guarda nada | Marcar una línea ya mete la compra en la nevera. |
+| Mes de una semana | El de su lunes | Cada semana cuenta una sola vez y el mes es la suma de sus barras. |
 | Ticket repetido | Mismo hogar, fecha y total | Es lo único fiable que se lee siempre. |
 
 ## 2026-12-22: arreglos del audit

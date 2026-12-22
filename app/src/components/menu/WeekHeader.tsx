@@ -4,10 +4,16 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FontSize, FontWeight, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-type WeekHeaderProps = { label: string; onPrev: () => void; onNext: () => void };
+type WeekHeaderProps = {
+  label: string;
+  /** Lo que cambian las flechas, para el lector de pantalla. */
+  unit?: 'Semana' | 'Mes';
+  onPrev: () => void;
+  onNext: () => void;
+};
 
 /** Semana actual en una línea ("23 – 29 nov") con flechas para ir a la anterior o a la siguiente. */
-export function WeekHeader({ label, onPrev, onNext }: WeekHeaderProps) {
+export function WeekHeader({ label, unit = 'Semana', onPrev, onNext }: WeekHeaderProps) {
   const theme = useTheme();
   const arrow = (name: 'chevron-back' | 'chevron-forward', text: string, onPress: () => void) => (
     <Pressable
@@ -20,11 +26,11 @@ export function WeekHeader({ label, onPrev, onNext }: WeekHeaderProps) {
   );
   return (
     <View style={styles.row}>
-      {arrow('chevron-back', 'Semana anterior', onPrev)}
+      {arrow('chevron-back', `${unit} anterior`, onPrev)}
       <Text style={[styles.label, { color: theme.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
         {label}
       </Text>
-      {arrow('chevron-forward', 'Semana siguiente', onNext)}
+      {arrow('chevron-forward', `${unit} siguiente`, onNext)}
     </View>
   );
 }
