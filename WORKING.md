@@ -17,5 +17,5 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 
 ## Notas de traspaso
 - La versión de la app es la de `app/app.json`; no hay `VERSION.txt`.
-- 1.6.0 publicada por OTA el 2026-12-22. La OTA necesita `--environment preview`.
+- 1.7.0 publicada el 2026-12-22 (OTA y release `v1.7.0`). La OTA necesita `--environment preview`.
 - La ficha del Archivo sigue en una versión anterior a la 1.5.1: actualizarla con el OK del usuario.
