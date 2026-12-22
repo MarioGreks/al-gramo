@@ -138,13 +138,20 @@ export async function saveGeneratedMenu(menuId: string, assignments: MenuAssignm
 }
 
 /**
- * Sustituye los comensales de una comida. Quien sigue conserva su `eats_alt`;
- * si ya nadie come la alternativa, se quita.
+ * Sustituye los comensales de una comida. Quien sigue conserva su `eats_alt` y los de
+ * `altPersonIds` pasan a la alternativa; si ya nadie come la alternativa, se quita.
  */
-export async function setAttendance(menuMealId: string, personIds: string[]): Promise<void> {
+export async function setAttendance(
+  menuMealId: string,
+  personIds: string[],
+  altPersonIds: string[] = [],
+): Promise<void> {
   const prev = await supabase.from('meal_attendance').select('person_id, eats_alt').eq('menu_meal_id', menuMealId);
   fail(prev.error);
-  const altBefore = new Set((prev.data ?? []).filter((a) => a.eats_alt).map((a) => a.person_id));
+  const altBefore = new Set([
+    ...(prev.data ?? []).filter((a) => a.eats_alt).map((a) => a.person_id),
+    ...altPersonIds,
+  ]);
   const keep = [...new Set(personIds)];
   const rows = keep.map((personId) => ({
     menu_meal_id: menuMealId,

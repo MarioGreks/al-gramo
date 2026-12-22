@@ -20,8 +20,17 @@ import { PrefsSheet } from '@/components/menu/PrefsSheet';
 import { WeekHeader } from '@/components/menu/WeekHeader';
 import { Compact, FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { addDays, formatWeekRangeShort, parseDateString, toDateString, weekDays, weekStart } from '@/lib/data';
-import type { MealSlot, Recipe } from '@/lib/planner';
+import {
+  addDays,
+  formatWeekRangeShort,
+  parseDateString,
+  toAssignment,
+  toDateString,
+  weekDays,
+  weekStart,
+} from '@/lib/data';
+import { mealConflicts, type MealSlot, type MenuAssignment, type Recipe } from '@/lib/planner';
+import { confirmAllergy } from '@/lib/confirmAllergy';
 import { consejoDelDia, errorConexion, menuListo, presupuestoSuperado, vacioMenu, type PlatoMenu } from '@/lib/pucherito/frases';
 import { syncMealReminders } from '@/lib/mealReminders';
 import { useSession } from '@/lib/session';
@@ -106,10 +115,22 @@ function MenuContent({ householdId }: { householdId: string }) {
     setTarget({ date, slot });
   }
 
+  /** Nombres de quienes no deberían comer lo que les toca en esa comida. */
+  function conflictNames(a: MenuAssignment, recipeById: Map<string, Recipe>): string[] {
+    if (!data) return [];
+    const ingById = new Map(data.ctx.ingredients.map((i) => [i.id, i]));
+    return mealConflicts(a, recipeById, data.ctx.people, ingById).map((id) => data.people.get(id)?.name ?? 'Persona');
+  }
+
   async function pick(recipe: Recipe) {
     if (!target) return;
     const t = target;
     setTarget(null);
+    if (data) {
+      const dish = { ...t, recipeId: recipe.id, attendeeIds: data.ctx.people.map((p) => p.id) };
+      const risk = conflictNames(dish, new Map([[recipe.id, recipe]]));
+      if (risk.length > 0 && !(await confirmAllergy(risk))) return;
+    }
     await run(() => fill(t.date, t.slot, recipe));
   }
 
@@ -178,6 +199,12 @@ function MenuContent({ householdId }: { householdId: string }) {
     };
   };
 
+  const noticeFor = (date: string, slot: MealSlot): string | null => {
+    const m = data.meals.find((x) => x.date === date && x.slot === slot);
+    const names = m && !m.cookedAt ? conflictNames(toAssignment(m), recipeById) : [];
+    return names.length > 0 ? `No apto para ${names.join(' y ')}` : (mealNotices?.get(`${date}|${slot}`) ?? null);
+  };
+
   return (
     <Screen>
       <ScrollView
@@ -205,10 +232,7 @@ function MenuContent({ householdId }: { householdId: string }) {
                 label={dayLabel(parseDateString(date))}
                 isToday={date === today}
                 meals={{ comida: mealView(date, 'comida'), cena: mealView(date, 'cena') }}
-                notices={{
-                  comida: mealNotices?.get(`${date}|comida`) ?? null,
-                  cena: mealNotices?.get(`${date}|cena`) ?? null,
-                }}
+                notices={{ comida: noticeFor(date, 'comida'), cena: noticeFor(date, 'cena') }}
                 onOpen={(id) => router.push(`/receta/${id}` as Href)}
                 onChoose={(slot) => openChooser(date, slot)}
               />

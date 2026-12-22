@@ -10,7 +10,6 @@ export {
   sideFor,
   suggestAltRecipes,
   MAX_ALT_PER_WEEK,
-  recipeAllergens,
   createRng,
   isWeekendDate,
   maxPrepFor,
@@ -25,5 +24,5 @@ export type { FitBudgetInput, FitBudgetResult } from './budget';
 export { buildShoppingList, totalPortions, AISLE_ORDER } from './shopping';
 export type { BuildShoppingListInput } from './shopping';
 export { applyPurchase, applyCooking, markAsLeftovers, pantryCoverage } from './pantry';
-export { mealParts } from './parts';
+export { mealParts, mealConflicts, recipeAllergens } from './parts';
 export type { MealPart } from './parts';

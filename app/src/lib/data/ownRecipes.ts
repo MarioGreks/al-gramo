@@ -87,16 +87,23 @@ export async function saveOwnRecipe(householdId: string, form: OwnRecipeForm, id
   return data.id;
 }
 
-/** Fechas (aaaa-mm-dd) de las comidas sin cocinar que usan la receta. */
-export async function mealsUsingRecipe(id: string): Promise<string[]> {
+/**
+ * Fechas (aaaa-mm-dd) de las comidas sin cocinar que usan la receta: `dates` como plato o
+ * guarnición y `altDates` como plato alternativo.
+ */
+export async function mealsUsingRecipe(id: string): Promise<{ dates: string[]; altDates: string[] }> {
   const { data, error } = await supabase
     .from('menu_meals')
-    .select('date')
-    .eq('recipe_id', id)
+    .select('date, alt_recipe_id')
+    .or(`recipe_id.eq.${id},side_recipe_id.eq.${id},alt_recipe_id.eq.${id}`)
     .is('cooked_at', null)
     .order('date');
   if (error) throw new Error(error.message);
-  return [...new Set(data.map((m) => m.date))];
+  const unique = (rows: typeof data) => [...new Set(rows.map((m) => m.date))];
+  return {
+    dates: unique(data.filter((m) => m.alt_recipe_id !== id)),
+    altDates: unique(data.filter((m) => m.alt_recipe_id === id)),
+  };
 }
 
 /** Borra la receta; la cascada quita sus ingredientes y sus comidas del menú. */

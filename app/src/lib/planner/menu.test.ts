@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ing, person, prod, recipe, week } from './fixtures';
 import { MAX_ALT_PER_WEEK, generateWeekMenu, suggestAlternatives, type GenerateMenuInput } from './menu';
+import { mealConflicts } from './parts';
 import type { MenuAssignment, Recipe } from './types';
 
 const ingredients = [
@@ -55,11 +56,11 @@ describe('generateWeekMenu: restricciones', () => {
     expect(ids(menu).sort()).toEqual(['otra-sin', 'sin-alergenos']);
   });
 
-  it('un alérgeno solo en un ingrediente opcional no excluye la receta', () => {
+  it('un alérgeno en un ingrediente opcional también excluye la receta', () => {
     const recipes = [recipe('r', 'arroz', [['arroz', 100], ['salsa_soja', 5, true]])];
     const ppl = [person('p1', { allergens: ['soja'] })];
     const menu = generateWeekMenu(input({ recipes, people: ppl, slots: [{ date: '2026-11-30', slot: 'comida', attendeeIds: ['p1'] }] }));
-    expect(menu[0].recipeId).toBe('r');
+    expect(menu[0].recipeId).toBeNull();
   });
 
   it('solo cuentan los alérgenos de quienes comen en ese hueco', () => {
@@ -358,5 +359,39 @@ describe('guarniciones, alternativas y valoraciones', () => {
       );
       expect(menu[0].recipeId).toBe('b');
     }
+  });
+});
+
+describe('alérgicos', () => {
+  const allergic = [person('p1', { allergens: ['soja'] }), person('p2')];
+  const slots = week(['p1', 'p2'], 1).slice(0, 1);
+  const extras: Recipe = { ...recipe('extras', 'x', [['arroz', 80]]), hasExtras: true };
+  const plain = recipe('plain', 'y', [['arroz', 80]]);
+  const soy = recipe('soy', 'z', [['salsa_soja', 10]]);
+  const side = recipe('side', 'guarnicion', [['salsa_soja', 10]]);
+  const byId = new Map([extras, plain, soy, side].map((r) => [r.id, r]));
+  const ingById = new Map(ingredients.map((i) => [i.id, i]));
+  const conflicts = (over: Partial<MenuAssignment>) =>
+    mealConflicts(
+      { date: slots[0].date, slot: 'comida', recipeId: 'plain', attendeeIds: ['p1', 'p2'], ...over },
+      byId,
+      allergic,
+      ingById,
+    );
+
+  it('una receta con extras no se asigna a un alérgico pero sí sale al elegir a mano', () => {
+    const data = input({ recipes: [extras], people: allergic, slots });
+    const menu = generateWeekMenu(data);
+    expect(menu[0].recipeId).toBeNull();
+    expect(suggestAlternatives(0, { ...data, assignments: menu }, 3)).toEqual([]);
+    expect(suggestAlternatives(0, { ...data, assignments: menu }, 3, true)).toEqual([extras]);
+  });
+
+  it('mealConflicts: alternativa quitada, guarnición, extras y sin conflicto', () => {
+    expect(conflicts({ recipeId: 'soy', altRecipeId: 'plain', altAttendeeIds: ['p1'] })).toEqual([]);
+    expect(conflicts({ recipeId: 'soy', altRecipeId: null, altAttendeeIds: [] })).toEqual(['p1']);
+    expect(conflicts({ sideRecipeId: 'side' })).toEqual(['p1']);
+    expect(conflicts({ recipeId: 'extras' })).toEqual(['p1']);
+    expect(conflicts({})).toEqual([]);
   });
 });
