@@ -22,7 +22,7 @@ type State = { week: string; menuId: string; hasMenu: boolean; entries: Shopping
  * Lista de la compra de una semana: carga, tiempo real (solo con la pestaña a la vista),
  * tachado optimista y acciones. Los errores de las acciones se lanzan para que la pantalla avise.
  */
-export function useShoppingList(householdId: string, userId: string, week: string) {
+export function useShoppingList(householdId: string, week: string) {
   const [state, setState] = useState<State | null>(null);
   const [errorWeek, setErrorWeek] = useState<string | null>(null);
   const seq = useRef(0);
@@ -103,7 +103,7 @@ export function useShoppingList(householdId: string, userId: string, week: strin
       pending.current.set(entry.id, checked);
       setEntries((list) => list.map((e) => (e.id === entry.id ? { ...e, checked } : e)));
       try {
-        await toggleChecked(householdId, entry, checked, userId);
+        await toggleChecked(entry, checked);
       } catch (e) {
         pending.current.delete(entry.id);
         await load();
@@ -115,7 +115,7 @@ export function useShoppingList(householdId: string, userId: string, week: strin
         }, 1500);
       }
     },
-    [householdId, userId, load],
+    [load],
   );
 
   const generate = useCallback(async () => {

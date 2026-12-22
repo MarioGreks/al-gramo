@@ -66,12 +66,14 @@ export function useWeekMenu(householdId: string, week: string, filters?: PrepFil
     const id = ++seq.current;
     try {
       const menuId = await getOrCreateMenu(householdId, week);
-      const [meals, ctx, people, details] = await Promise.all([
-        loadMenu(menuId),
-        loadPlanContext(householdId, week),
+      const meals = await loadMenu(menuId);
+      const [ctx, people] = await Promise.all([
+        loadPlanContext(householdId, week, meals),
         loadPersonBadges(householdId),
         loadRecipeDetails(),
       ]);
+      // Si el catálogo se ha recargado, los detalles también; si no, sale de la caché.
+      const details = await loadRecipeDetails();
       if (id !== seq.current) return;
       setData({ week, menuId, meals, ctx, people, details });
       setErrorWeek(null);

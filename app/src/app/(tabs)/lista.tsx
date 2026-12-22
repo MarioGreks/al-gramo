@@ -23,11 +23,11 @@ import { compraTerminada, errorConexion, listaHecha, vacioLista } from '@/lib/pu
 import { useSession } from '@/lib/session';
 import { useShoppingList } from '@/lib/useShoppingList';
 
-function ListaContent({ householdId, userId }: { householdId: string; userId: string }) {
+function ListaContent({ householdId }: { householdId: string }) {
   const theme = useTheme();
   const { say } = usePucherito();
   const [week, setWeek] = useState(() => weekStart());
-  const { data, error, load, toggle, generate, addCustom, setPrice, remove, clear } = useShoppingList(householdId, userId, week);
+  const { data, error, load, toggle, generate, addCustom, setPrice, remove, clear } = useShoppingList(householdId, week);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pricing, setPricing] = useState<ShoppingEntry | null>(null);
@@ -199,7 +199,7 @@ function ListaContent({ householdId, userId }: { householdId: string; userId: st
 export default function ListaScreen() {
   const { household, userId } = useSession();
   if (!household || !userId) return null;
-  return <ListaContent householdId={household.id} userId={userId} />;
+  return <ListaContent householdId={household.id} />;
 }
 
 const styles = StyleSheet.create({

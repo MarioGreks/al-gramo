@@ -2,13 +2,14 @@ import { supabase } from '@/lib/supabase';
 import { buildShoppingList, recipesOfHousehold, round2 } from '@/lib/planner';
 import type { MenuAssignment, Staple } from '@/lib/planner';
 
-import { invalidateCatalog, loadCatalog } from './catalog';
+import { loadCatalog, loadCatalogFor } from './catalog';
 import { fetchAll } from './fetchAll';
 import { loadPantry, loadPeople, loadProducts, supermarketIdBySlug } from './household';
 import { mapProducts } from './mappers';
-import { adjustPantry } from './pantry';
-import { toAssignment } from './cooking';
-import { loadMenu } from './menus';
+import { toPantryRows, type PantryDelta } from './pantry';
+import { pantryAfterMeals, toAssignment } from './cooking';
+import { toDateString, weekStart } from './dates';
+import { loadMenu, type MenuMealInfo } from './menus';
 import {
   listToRows,
   purchasedAmount,
@@ -58,6 +59,26 @@ export async function loadShoppingList(householdId: string, menuId: string): Pro
 }
 
 /**
+ * Comidas sin cocinar, de hoy en adelante, de las semanas entre la actual y `week` (sin incluirla):
+ * su comida ya está en casa y no puede contarse otra vez.
+ */
+async function mealsBefore(householdId: string, week: string): Promise<MenuMealInfo[]> {
+  const current = weekStart();
+  if (week <= current) return [];
+  const { data, error } = await supabase
+    .from('menus')
+    .select('id')
+    .eq('household_id', householdId)
+    .gte('week_start', current)
+    .lt('week_start', week)
+    .order('week_start');
+  fail(error);
+  const meals = (await Promise.all((data ?? []).map((m) => loadMenu(m.id)))).flat();
+  const today = toDateString(new Date());
+  return meals.filter((m) => !m.cookedAt && m.date >= today);
+}
+
+/**
  * Calcula la lista de la semana (menú no cocinado − despensa + básicos) y sustituye las filas
  * NO tachadas del menú. Se conservan las tachadas y las cosas sueltas. Devuelve total y nº de líneas.
  */
@@ -65,10 +86,9 @@ export async function generateShoppingList(
   householdId: string,
   menuId: string,
 ): Promise<{ total: number; count: number }> {
-  const [menuRes, meals, cachedCatalog, people, pantry, stapleRes, preferredRes] = await Promise.all([
-    supabase.from('menus').select('supermarket_id').eq('id', menuId).maybeSingle(),
+  const [menuRes, meals, people, pantry, stapleRes, preferredRes] = await Promise.all([
+    supabase.from('menus').select('supermarket_id, week_start').eq('id', menuId).maybeSingle(),
     loadMenu(menuId),
-    loadCatalog(),
     loadPeople(householdId),
     loadPantry(householdId),
     supabase.from('household_staples').select('ingredient_id, weekly_amount').eq('household_id', householdId),
@@ -78,14 +98,8 @@ export async function generateShoppingList(
   fail(stapleRes.error);
   fail(preferredRes.error);
 
-  // Otro móvil pudo crear o cambiar una receta del menú (principal, guarnición o alternativa):
-  // con la caché vieja se perderían sus ingredientes.
-  const known = new Set(cachedCatalog.recipes.map((r) => r.id));
-  let catalog = cachedCatalog;
-  if (meals.some((m) => [m.recipeId, m.sideRecipeId, m.altRecipeId].some((id) => id && !known.has(id)))) {
-    invalidateCatalog();
-    catalog = await loadCatalog();
-  }
+  const earlier = menuRes.data ? await mealsBefore(householdId, menuRes.data.week_start) : [];
+  const catalog = await loadCatalogFor([...meals, ...earlier]);
 
   const supermarketId = menuRes.data?.supermarket_id ?? (await supermarketIdBySlug('mercadona'));
   const products = supermarketId
@@ -107,12 +121,13 @@ export async function generateShoppingList(
     (preferredRes.data ?? []).map((p) => [p.ingredient_id, p.product_id]),
   );
 
+  const recipes = recipesOfHousehold(catalog.recipes, householdId);
   const list = buildShoppingList({
     assignments,
-    recipes: recipesOfHousehold(catalog.recipes, householdId),
+    recipes,
     ingredients: catalog.ingredients,
     people,
-    pantry,
+    pantry: pantryAfterMeals(earlier, recipes, people, pantry, { ingredients: catalog.ingredients, products }),
     products,
     preferredProductByIngredient,
     staples,
@@ -135,42 +150,28 @@ export async function generateShoppingList(
  * y devuelve false (así la despensa no se suma dos veces).
  */
 export async function toggleChecked(
-  householdId: string,
   item: ShoppingEntry,
   checked: boolean,
-  userId: string,
 ): Promise<boolean> {
-  const patch = {
-    checked,
-    checked_by: checked ? userId : null,
-    checked_at: checked ? new Date().toISOString() : null,
-  };
-  const { data, error } = await supabase
-    .from('shopping_items')
-    .update(patch)
-    .eq('id', item.id)
-    .eq('checked', !checked)
-    .select('id');
-  fail(error);
-  if (!data || data.length === 0) return false;
-
-  if (item.kind !== 'product' || !item.ingredientId || !item.packageAmount || !item.packageUnit) return true;
-  try {
+  const deltas: PantryDelta[] = [];
+  if (item.kind === 'product' && item.ingredientId && item.packageAmount && item.packageUnit) {
     const { ingredients } = await loadCatalog();
     const ingredient = ingredients.find((i) => i.id === item.ingredientId);
-    if (!ingredient) return true;
-    const added = purchasedAmount(item, { packageAmount: item.packageAmount, packageUnit: item.packageUnit }, ingredient);
-    if (added <= 0) return true;
-    await adjustPantry(householdId, [{ ingredientId: ingredient.id, delta: checked ? added : -added, unit: ingredient.unit }]);
-  } catch (e) {
-    // Sin despensa actualizada, la línea no debe quedar tachada.
-    await supabase
-      .from('shopping_items')
-      .update({ checked: !checked, checked_by: null, checked_at: null })
-      .eq('id', item.id);
-    throw e;
+    if (ingredient) {
+      const added = purchasedAmount(item, { packageAmount: item.packageAmount, packageUnit: item.packageUnit }, ingredient);
+      if (added > 0) {
+        deltas.push({ ingredientId: ingredient.id, delta: checked ? added : -added, unit: ingredient.unit });
+      }
+    }
   }
-  return true;
+  // La línea y la despensa cambian en la misma transacción.
+  const { data, error } = await supabase.rpc('check_shopping_item', {
+    p_item: item.id,
+    p_checked: checked,
+    p_pantry: toPantryRows(deltas),
+  });
+  fail(error);
+  return data === true;
 }
 
 /** Vacía la lista de la compra de un menú (tachadas incluidas; lo ya guardado en la nevera se queda). */

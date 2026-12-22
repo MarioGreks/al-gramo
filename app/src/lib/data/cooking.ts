@@ -1,5 +1,5 @@
 import { applyCooking, mealParts } from '@/lib/planner';
-import type { MenuAssignment, PantryChange, PantryItem, Person, Recipe } from '@/lib/planner';
+import type { CatalogContext, MenuAssignment, PantryChange, PantryItem, Person, Recipe } from '@/lib/planner';
 
 import type { MenuMealInfo } from './menus';
 
@@ -25,6 +25,7 @@ export function cookingChanges(
   recipes: Recipe[],
   people: Person[],
   pantry: PantryItem[],
+  catalog?: CatalogContext,
 ): { pantry: PantryItem[]; changes: PantryChange[] } {
   const recipeById = new Map(recipes.map((r) => [r.id, r]));
   const total = new Map<string, number>();
@@ -32,10 +33,21 @@ export function cookingChanges(
   // Si se quitó un comensal, ya no come la alternativa.
   const assignment = { ...toAssignment(meal), altAttendeeIds: meal.altAttendeeIds.filter((id) => meal.attendeeIds.includes(id)) };
   for (const part of mealParts(assignment, recipeById)) {
-    const res = applyCooking(next, part.recipe, part.attendeeIds, people);
+    const res = applyCooking(next, part.recipe, part.attendeeIds, people, catalog);
     next = res.pantry;
     for (const c of res.changes) total.set(c.ingredientId, (total.get(c.ingredientId) ?? 0) + c.delta);
   }
   const changes = [...total].map(([ingredientId, delta]) => ({ ingredientId, delta: Math.round(delta * 100) / 100 }));
   return { pantry: next, changes };
+}
+
+/** La despensa que quedará después de cocinar esas comidas (no baja de 0). */
+export function pantryAfterMeals(
+  meals: MenuMealInfo[],
+  recipes: Recipe[],
+  people: Person[],
+  pantry: PantryItem[],
+  catalog?: CatalogContext,
+): PantryItem[] {
+  return meals.reduce((left, meal) => cookingChanges(meal, recipes, people, left, catalog).pantry, pantry);
 }

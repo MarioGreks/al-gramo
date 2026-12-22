@@ -89,11 +89,13 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
           setState('missing');
           return;
         }
-        const [ctx, people, details] = await Promise.all([
-          loadPlanContext(householdId, weekStart(parseDateString(meal.date))),
+        const [ctx, people] = await Promise.all([
+          loadPlanContext(householdId, weekStart(parseDateString(meal.date)), meals),
           loadPersonBadges(householdId),
           loadRecipeDetails(),
         ]);
+        // Si el catálogo se ha recargado, los detalles también; si no, sale de la caché.
+        const details = await loadRecipeDetails();
         setData({ meals, meal, ctx, people, details });
         if (!keepAttendees) setAttendees(meal.attendeeIds);
         setState('ready');
@@ -357,7 +359,7 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
     if (!ok) return;
     setBusy(true);
     try {
-      await markCooked(householdId, { ...meal, attendeeIds: attendees }, ctx.recipes, ctx.people, ctx.pantry);
+      await markCooked({ ...meal, attendeeIds: attendees }, ctx.recipes, ctx.people, ctx.pantry, ctx);
       goBack();
       say(platoCocinado, 'happy');
     } catch (e) {

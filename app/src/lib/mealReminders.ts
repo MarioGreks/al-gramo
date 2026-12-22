@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 
-import { addDays, findMenuId, loadCatalog, loadMenu, loadPersonBadges, weekStart, type MenuMealInfo } from '@/lib/data';
+import { addDays, findMenuId, loadCatalogFor, loadMenu, loadPersonBadges, weekStart, type MenuMealInfo } from '@/lib/data';
 import { CHANNEL_ID, ensurePermission } from '@/lib/reminder';
 
 /**
@@ -111,14 +111,15 @@ async function run(householdId: string): Promise<void> {
     }
     const start = weekStart();
     const ids = await Promise.all([start, addDays(start, 7)].map((w) => findMenuId(householdId, w)));
-    const [catalog, badges, ...menus] = await Promise.all([
-      loadCatalog(),
+    const [badges, ...menus] = await Promise.all([
       loadPersonBadges(householdId),
       ...ids.filter((id): id is string => id !== null).map((id) => loadMenu(id)),
     ]);
+    const meals = menus.flat() as MenuMealInfo[];
+    const catalog = await loadCatalogFor(meals);
     const titles = new Map(catalog.recipes.map((r) => [r.id, r.title]));
     const names = new Map([...badges].map(([id, b]) => [id, b.name]));
-    const reminders = buildMealReminders(menus.flat() as MenuMealInfo[], titles, names, new Date());
+    const reminders = buildMealReminders(meals, titles, names, new Date());
     await cancelAll();
     for (const r of reminders) {
       await Notifications.scheduleNotificationAsync({

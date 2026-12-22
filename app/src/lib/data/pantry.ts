@@ -37,14 +37,19 @@ export async function loadPantryEntries(householdId: string): Promise<PantryEntr
 
 export type PantryDelta = { ingredientId: string; delta: number; unit: AmountUnit };
 
+/** Los cambios en el formato que esperan las funciones SQL (sin los que no cambian nada). */
+export function toPantryRows(deltas: PantryDelta[]) {
+  return deltas
+    .filter((d) => Number.isFinite(d.delta) && d.delta !== 0)
+    .map((d) => ({ ingredient_id: d.ingredientId, delta: d.delta, unit: d.unit }));
+}
+
 /**
  * Suma (delta positivo) o resta (negativo, sin bajar de 0) en la despensa, de forma atómica
  * en el servidor: dos móviles a la vez no se pisan.
  */
 export async function adjustPantry(householdId: string, deltas: PantryDelta[]): Promise<void> {
-  const items = deltas
-    .filter((d) => Number.isFinite(d.delta) && d.delta !== 0)
-    .map((d) => ({ ingredient_id: d.ingredientId, delta: d.delta, unit: d.unit }));
+  const items = toPantryRows(deltas);
   if (items.length === 0) return;
   const { error } = await supabase.rpc('adjust_pantry', { p_household: householdId, p_items: items });
   fail(error);

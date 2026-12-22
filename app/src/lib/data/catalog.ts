@@ -8,6 +8,7 @@ export type Catalog = { ingredients: Ingredient[]; recipes: Recipe[] };
 
 let cache: Catalog | null = null;
 let pending: Promise<Catalog> | null = null;
+const invalidateListeners: (() => void)[] = [];
 
 async function fetchCatalog(): Promise<Catalog> {
   // RLS decide qué recetas ve el usuario: las base y las de su hogar.
@@ -33,14 +34,16 @@ async function fetchCatalog(): Promise<Catalog> {
 export function loadCatalog(): Promise<Catalog> {
   if (cache) return Promise.resolve(cache);
   if (!pending) {
-    pending = fetchCatalog()
+    // Si se invalida mientras descarga, `pending` cambia y esta descarga vieja no se guarda.
+    const request: Promise<Catalog> = fetchCatalog()
       .then((catalog) => {
-        cache = catalog;
+        if (pending === request) cache = catalog;
         return catalog;
       })
       .finally(() => {
-        pending = null;
+        if (pending === request) pending = null;
       });
+    pending = request;
   }
   return pending;
 }
@@ -49,4 +52,26 @@ export function loadCatalog(): Promise<Catalog> {
 export function invalidateCatalog(): void {
   cache = null;
   pending = null;
+  invalidateListeners.forEach((listener) => listener());
+}
+
+/** Para las cachés que dependen del catálogo (así no hay que importarlas aquí: sería circular). */
+export function onCatalogInvalidated(listener: () => void): void {
+  invalidateListeners.push(listener);
+}
+
+type MealRecipes = { recipeId: string; sideRecipeId: string | null; altRecipeId: string | null };
+
+/**
+ * Catálogo para pintar o calcular esas comidas. Otro móvil pudo crear una receta (principal,
+ * guarnición o alternativa): si falta alguna en la caché, se recarga una vez.
+ */
+export async function loadCatalogFor(meals: MealRecipes[]): Promise<Catalog> {
+  const catalog = await loadCatalog();
+  const known = new Set(catalog.recipes.map((r) => r.id));
+  if (!meals.some((m) => [m.recipeId, m.sideRecipeId, m.altRecipeId].some((id) => id && !known.has(id)))) {
+    return catalog;
+  }
+  invalidateCatalog();
+  return loadCatalog();
 }

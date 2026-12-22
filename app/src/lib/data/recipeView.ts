@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 
+import { onCatalogInvalidated } from './catalog';
 import { fetchAll } from './fetchAll';
 import { syncShoppingList } from './shoppingSync';
 
@@ -13,10 +14,13 @@ export type RecipeDetail = {
 };
 
 let cache: Map<string, RecipeDetail> | null = null;
+let version = 0;
+onCatalogInvalidated(invalidateRecipeDetails);
 
 /** Descripción, pasos, minutos y foto de todas las recetas visibles (cacheado en memoria). */
 export async function loadRecipeDetails(): Promise<Map<string, RecipeDetail>> {
   if (cache) return cache;
+  const startedAt = version;
   const rows = await fetchAll((from, to) =>
     supabase
       .from('recipes')
@@ -24,7 +28,7 @@ export async function loadRecipeDetails(): Promise<Map<string, RecipeDetail>> {
       .order('id')
       .range(from, to),
   );
-  cache = new Map(
+  const details = new Map(
     rows.map((r) => [
       r.id,
       {
@@ -36,12 +40,15 @@ export async function loadRecipeDetails(): Promise<Map<string, RecipeDetail>> {
       },
     ]),
   );
-  return cache;
+  // Invalidado mientras descargaba: no se guarda.
+  if (startedAt === version) cache = details;
+  return details;
 }
 
 /** Olvida los detalles cacheados (tras crear, editar o borrar una receta propia). */
 export function invalidateRecipeDetails(): void {
   cache = null;
+  version += 1;
 }
 
 /** Id del menú al que pertenece una comida, o null si no existe. */
@@ -74,17 +81,15 @@ export async function addMeal(
   attendeeIds: string[],
   sideRecipeId: string | null = null,
 ): Promise<string> {
-  const { data, error } = await supabase
-    .from('menu_meals')
-    .insert({ menu_id: menuId, date, slot, recipe_id: recipeId, side_recipe_id: sideRecipeId })
-    .select('id')
-    .single();
+  const { data, error } = await supabase.rpc('add_menu_meal', {
+    p_menu: menuId,
+    p_date: date,
+    p_slot: slot,
+    p_recipe: recipeId,
+    p_side: sideRecipeId,
+    p_attendees: attendeeIds,
+  });
   if (error) throw new Error(error.message);
-  const rows = [...new Set(attendeeIds)].map((personId) => ({ menu_meal_id: data.id, person_id: personId }));
-  if (rows.length > 0) {
-    const att = await supabase.from('meal_attendance').insert(rows);
-    if (att.error) throw new Error(att.error.message);
-  }
   void syncShoppingList(menuId);
-  return data.id;
+  return data!;
 }

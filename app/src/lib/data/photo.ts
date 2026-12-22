@@ -22,7 +22,6 @@ async function explain(error: unknown, kind: 'foto' | 'audio' = 'foto'): Promise
   if (error instanceof FunctionsHttpError) {
     const res = error.context as Response;
     if (res.status === 404) return PHOTO_NOT_ENABLED;
-    if (res.status === 429) return 'Hoy se ha agotado la cuota gratuita de Gemini. Prueba más tarde.';
     if (res.status === 401) return 'Tu sesión ha caducado. Cierra la app y vuelve a entrar.';
     try {
       const body = (await res.json()) as { error?: unknown };
@@ -34,6 +33,7 @@ async function explain(error: unknown, kind: 'foto' | 'audio' = 'foto'): Promise
     } catch {
       // Sin cuerpo legible: mensaje genérico.
     }
+    if (res.status === 429) return 'Hoy se ha agotado la cuota gratuita de Gemini. Prueba más tarde.';
     if (kind === 'audio' && res.status === 400) return AUDIO_NOT_UPDATED;
   }
   return kind === 'audio'
