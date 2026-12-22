@@ -49,8 +49,18 @@ misma pantalla de revisión que la foto, y no añade nada hasta que pulses **Añ
 ## Leer un ticket de compra
 
 En **Lista** hay un botón **🧾 Leer un ticket**: haz la foto del ticket entero, estirado y con buena luz.
-La app empareja cada línea con los productos del catálogo y enseña cantidad y precio.
+La app empareja cada línea con los productos del catálogo y enseña cantidad y precio. Al pulsar
+**Guardar la compra**:
 
+- El total se apunta como gasto de la semana que se ve en Lista. Se puede corregir antes de guardar.
+- Los ingredientes van a la nevera y quedan marcados en la lista. Lo que no es un ingrediente (patatas fritas,
+  bollería, refrescos) solo cuenta en el gasto. Se puede cambiar línea a línea.
+- Lo que ya estaba marcado en la lista no se suma otra vez a la nevera.
+- El mismo ticket (misma fecha y mismo total) no se guarda dos veces.
+
+Para que funcione:
+
+- **Hay que ejecutar la migración** `supabase/migrations/20261222000003_tickets.sql` en el SQL Editor.
 - **Hay que volver a pegar el código de la función**, igual que se explica en el apartado del audio.
   Si aparece "Para leer tickets hay que actualizar la función", la desplegada todavía es la antigua.
 - Tapa los datos de la tarjeta o del cliente: la foto se envía a Google.

@@ -224,6 +224,17 @@ export type HouseholdStaple = {
   weekly_amount: number;
 };
 
+export type Receipt = {
+  id: string;
+  created_at: string;
+  household_id: string;
+  week_start: string;
+  purchased_on: string;
+  store: string;
+  total: number;
+  created_by: string | null;
+};
+
 export type PreferredProduct = { household_id: string; ingredient_id: string; product_id: string };
 
 export type Database = {
@@ -298,6 +309,7 @@ export type Database = {
         Update: Partial<ShoppingItemInsert>;
         Relationships: [];
       };
+      receipts: { Row: Receipt; Insert: never; Update: never; Relationships: [] };
       household_staples: { Row: HouseholdStaple; Insert: never; Update: never; Relationships: [] };
       preferred_products: { Row: PreferredProduct; Insert: never; Update: never; Relationships: [] };
     };
@@ -319,6 +331,18 @@ export type Database = {
       mark_meal_cooked: {
         Args: { p_meal: string; p_pantry: { ingredient_id: string; delta: number; unit: AmountUnit }[] };
         Returns: boolean;
+      };
+      save_receipt: {
+        Args: {
+          p_household: string;
+          p_week: string;
+          p_date: string;
+          p_store: string;
+          p_total: number;
+          p_pantry: { ingredient_id: string; delta: number; unit: AmountUnit }[];
+          p_items: string[];
+        };
+        Returns: undefined;
       };
       add_menu_meal: {
         Args: {

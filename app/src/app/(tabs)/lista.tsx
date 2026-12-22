@@ -20,9 +20,10 @@ import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Compact, FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { addDays, formatWeekRangeShort, summarize, weekStart, type ShoppingEntry } from '@/lib/data';
-import { compraTerminada, errorConexion, listaHecha, vacioLista } from '@/lib/pucherito/frases';
-import { readTicket } from '@/lib/data/ticket';
+import { addDays, formatWeekRangeShort, saveReceipt, summarize, weekStart, type ShoppingEntry } from '@/lib/data';
+import { compraTerminada, errorConexion, listaHecha, ticketGuardado, vacioLista } from '@/lib/pucherito/frases';
+import { readTicket, type Ticket } from '@/lib/data/ticket';
+import type { TicketLine } from '@/lib/data/ticketMatch';
 import { useSession } from '@/lib/session';
 import { usePhotoReader } from '@/lib/useFridgePhoto';
 import { useShoppingList } from '@/lib/useShoppingList';
@@ -84,6 +85,19 @@ function ListaContent({ householdId }: { householdId: string }) {
   async function makeList() {
     const result = await generate();
     say(listaHecha(result.total), 'celebrate');
+  }
+
+  async function saveTicket(read: Ticket, spent: number, stored: TicketLine[]) {
+    try {
+      await saveReceipt(householdId, week, read, spent, stored, data?.entries ?? []);
+      say(ticketGuardado(spent), 'celebrate');
+    } catch (e) {
+      alertError(e);
+      throw e;
+    } finally {
+      // También si falla: puede que otro móvil haya cambiado la lista.
+      await load();
+    }
   }
 
   async function confirmRemake() {
@@ -193,6 +207,9 @@ function ListaContent({ householdId }: { householdId: string }) {
         phase={ticket.phase}
         ticket={ticket.result}
         error={ticket.error}
+        week={week}
+        entries={data.entries}
+        onSave={saveTicket}
         onRetry={() => void ticket.start('camera')}
         onLibrary={() => void ticket.start('library')}
         onClose={ticket.reset}

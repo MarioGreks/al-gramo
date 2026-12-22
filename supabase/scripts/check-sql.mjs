@@ -655,6 +655,55 @@ await comprobar('replace_shopping_items no repite un recordatorio ya tachado', a
   return (n === 1 && total === 2) || `repetidas=${n} total=${total}`;
 });
 
+// ---------------------------------------------------------------- tickets
+const guardar = (uid, total, items = [], pantry = compra, date = '2027-01-05') =>
+  rpc(uid, 'save_receipt($1, $2, $3, $4, $5, $6::jsonb, $7::uuid[])', [
+    hogar.id, '2027-01-04', date, 'Mercadona', total, JSON.stringify(pantry), items]);
+const tickets = () => cuenta('select count(*) n from receipts');
+const pendiente = (await db.query(
+  `insert into shopping_items (household_id, menu_id, ingredient_id) values ($1, $2, $3) returning id`,
+  [hogar.id, menuPasos, ingredientes[1]])).rows[0].id;
+base = await cantidad(USUARIO_A, ingredientes[0]);
+
+await comprobar('save_receipt guarda el gasto, suma a la despensa y marca la lista', async () => {
+  await guardar(USUARIO_A, 23.45, [pendiente]);
+  const n = await cantidad(USUARIO_A, ingredientes[0]);
+  const item = (await db.query('select checked, checked_by from shopping_items where id = $1', [pendiente])).rows[0];
+  const r = (await db.query('select total, created_by from receipts')).rows;
+  return (n === base + 250 && item.checked && item.checked_by === USUARIO_A && r.length === 1
+    && Number(r[0].total) === 23.45 && r[0].created_by === USUARIO_A) || `n=${n} ${JSON.stringify({ item, r })}`;
+});
+await comprobar('save_receipt: el mismo ticket dos veces falla y no suma otra vez', async () => {
+  const err = await falla(() => guardar(USUARIO_B, 23.45));
+  const n = await cantidad(USUARIO_A, ingredientes[0]);
+  return (/receipts_household_id_purchased_on_total_key/.test(err) && n === base + 250) || `err=${err} n=${n}`;
+});
+await comprobar('save_receipt: si una línea ya estaba marcada no guarda nada', async () => {
+  const err = await falla(() => guardar(USUARIO_A, 5, [pendiente]));
+  const n = await cantidad(USUARIO_A, ingredientes[0]);
+  return (/ha cambiado/.test(err) && n === base + 250 && (await tickets()) === 1) || `err=${err} n=${n}`;
+});
+await comprobar('save_receipt: si falla la despensa no queda el ticket', async () => {
+  const err = await falla(() => guardar(USUARIO_A, 6, [], [{ ingredient_id: NADIE, delta: 1, unit: 'g' }]));
+  return (err !== null && (await tickets()) === 1) || `err=${err} tickets=${await tickets()}`;
+});
+await comprobar('save_receipt: rechaza un total de 0 y admite un ticket sin nada para la nevera', async () => {
+  const cero = await falla(() => guardar(USUARIO_A, 0, [], []));
+  const solo = await falla(() => guardar(USUARIO_B, 7, [], []));
+  return (cero !== null && solo === null && (await tickets()) === 2) || `cero=${cero} solo=${solo}`;
+});
+await comprobar('Tickets: un usuario ajeno no guarda, no ve ni borra', async () => {
+  const err = await falla(() => guardar(AJENO, 8, [], []));
+  const ve = await comoUsuario(AJENO, () => cuenta('select count(*) n from receipts'));
+  await comoUsuario(AJENO, () => db.query('delete from receipts'));
+  return (err !== null && ve === 0 && (await tickets()) === 2) || `err=${err} ve=${ve} tickets=${await tickets()}`;
+});
+await comprobar('Tickets: un miembro borra uno, pero no puede modificarlo', async () => {
+  const cambia = await comoUsuario(USUARIO_B, () => falla(() => db.query('update receipts set total = 1')));
+  await comoUsuario(USUARIO_B, () => db.query('delete from receipts where total = 7'));
+  return (cambia !== null && (await tickets()) === 1) || `cambia=${cambia} tickets=${await tickets()}`;
+});
+
 // ---------------------------------------------------------------- límite de IA
 const usar = (uid) => rpc(uid, 'use_ai_quota()');
 await comprobar('use_ai_quota: el uso 21 da false y otro usuario sigue en true', async () => {
