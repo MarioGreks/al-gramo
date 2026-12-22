@@ -30,16 +30,22 @@ for p in prs:
     for i in re.findall(rf'\b({ID})\b', p['title'] + ' ' + p['headRefName'], re.I):
         curso.setdefault(i.upper(), []).append(f"#{p['number']} {p['headRefName']}" + (' (borrador)' if p['isDraft'] else ''))
 
+def progreso(bloque):
+    """Casillas marcadas de una tarea, «3/4», o '' si no tiene."""
+    c = re.findall(r'^\s+- \[([ x])\]', bloque, re.M)
+    return f"{c.count('x')}/{len(c)}" if c else ''
+
 if '--texto' in sys.argv:
     print(f'Roadmap de {fuente}')
     vias = dict(m.groups() for b in re.split(r'\n(?=\d+\. `|## )', md) if (m := re.match(rf'\d+\. `({ID})`.*?Llega por: (\w+)', b, re.S)))
+    hechas = {m[1]: progreso(b) for b in re.split(r'\n(?=\d+\. `|## )', md) if (m := re.match(rf'\d+\. `({ID})`', b))}
     etapa = None
     for line in md.split('\n'):
         if line.startswith('## '): etapa = line[3:]; print(f'\n{etapa}')
         m = re.match(rf'(\d+)\. `({ID})` (.*)', line)
         if m and etapa and not m.group(3).startswith('~~'):
             titulo = re.sub(r'\*\*|`', '', m.group(3))[:80]
-            print(f"  {m.group(1):>2}. {m.group(2):<4} {titulo}" + (f" [{vias[m.group(2)]}]" if m.group(2) in vias else '') + (f"  <- EN CURSO: {'; '.join(curso[m.group(2)])}" if m.group(2) in curso else ''))
+            print(f"  {m.group(1):>2}. {m.group(2):<4} {titulo}" + (f" [{vias[m.group(2)]}]" if m.group(2) in vias else '') + (f" [{hechas[m.group(2)]} hecho]" if hechas[m.group(2)] else '') + (f"  <- EN CURSO: {'; '.join(curso[m.group(2)])}" if m.group(2) in curso else ''))
     print('\nPR abiertos sin ID de tarea:', ', '.join(f"#{p['number']}" for p in prs if not re.search(rf'\b{ID}\b', p['title'] + p['headRefName'])) or 'ninguno')
     sys.exit()
 
@@ -64,6 +70,7 @@ for bloque in re.split(r'\n(?=\d+\. `|## )', md):
     if etapas:
         eh = '<span class="rv-en">en curso</span>' if i in curso else ''
         if via and not hecho: eh = f'<span class="rv-via">{via[1]}</span>' + eh
+        if (p := progreso(bloque)) and not hecho: eh = f'<span class="rv-via">{p} hecho</span>' + eh
         etapas[-1][1].append(f'<div class="rv-t rv-{"x" if hecho else letra}"><i>{i}</i>{titulo}{eh}</div>')
     dep = re.search(r'Depende de: (.+?)\.?$', bloque, re.M)
     nota = '' if hecho else ' · '.join(filter(None, [f'E{etapa}', dep and f'depende de {dep[1]}']))
