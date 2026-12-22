@@ -5,10 +5,10 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-22
 
 ## Ahora mismo
-- Nada en curso
+- `P3` Conector de Eroski, rama `feat/P3-segundo-super`
 
 ## Siguiente
-- `P3` Conector de un segundo súper
+- `Q1` Comparador del coste de la lista entre súpers
 
 ## Bloqueado
 - Nada
