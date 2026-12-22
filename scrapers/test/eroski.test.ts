@@ -58,6 +58,7 @@ describe('normalización de Eroski con páginas reales', () => {
     expect(amount(item('Queso raro', 5, '1 KILO A 20,00 €'))).toEqual([250, 'g']);
     expect(amount(item('Lechuga Batavia, unidad', 1.19))).toEqual([1, 'ud']);
     expect(amount(item('Cosa rara', 1))).toBe('no se pudo determinar el tamaño del paquete');
+    expect(amount(item('Fideo fino, paquete 900 kg', 2.59))).toBe('tamaño del paquete no creíble');
     expect(amount(item('Patata, malla 5 kg', 0))).toBe('precio no válido');
   });
 
@@ -69,6 +70,9 @@ describe('normalización de Eroski con páginas reales', () => {
     expect(of('Dulce de leche LA LECHERA, lata 397 g', category('leche-batidos'))).toBeNull();
     expect(of('Azúcar blanco AZUCARERA, paquete 1 kg', category('azucar'))).toBe('azucar');
     expect(of('Sirope de ágave AZUCARERA, bocabajo 360 g', category('azucar'))).toBeNull();
+    expect(of('Pasta piñones GALLO, paquete 450 g', category('legumbres-arroz-y-pasta'))).not.toBe('pinones');
+    expect(of('Roulé con chalota y cebollino RIANS, tarrina 125 g', category('queso-y-membrillo'))).not.toBe('cebollino');
+    expect(of('Crisp de sésamo y sal WASA, paquete 190 g', category('pan-de-molde'))).not.toBe('sesamo');
     expect(of('Agua mineral EVIAN, botella 1,5 litros', category('agua'))).toBe('agua');
   });
 });
