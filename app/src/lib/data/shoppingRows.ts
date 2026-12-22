@@ -4,33 +4,31 @@
  */
 import { unitQuantityLabel } from '@/lib/amountLabels';
 import type { ShoppingItemInsert, ShoppingItemRow } from '@/lib/database.types';
-import { applyPurchase, round2 } from '@/lib/planner';
+import { AISLE_ORDER, applyPurchase, round2 } from '@/lib/planner';
 import type { AmountUnit, Ingredient, Product, ShoppingList } from '@/lib/planner';
 
+const AISLE_NAMES: Record<string, string> = {
+  fruta_verdura: 'Fruta y verdura',
+  carne: 'Carne',
+  pescado: 'Pescado',
+  charcuteria_quesos: 'Charcutería y quesos',
+  lacteos_huevos: 'Lácteos y huevos',
+  panaderia: 'Panadería',
+  despensa: 'Despensa',
+  conservas: 'Conservas',
+  congelados: 'Congelados',
+  aceites_especias: 'Aceites y especias',
+  bebidas: 'Bebidas',
+};
+
 /** Pasillos en el orden del súper, con su nombre para mostrar. */
-export const AISLES: { key: string; label: string }[] = [
-  { key: 'fruta_verdura', label: 'Fruta y verdura' },
-  { key: 'carne', label: 'Carne' },
-  { key: 'pescado', label: 'Pescado' },
-  { key: 'charcuteria_quesos', label: 'Charcutería y quesos' },
-  { key: 'lacteos_huevos', label: 'Lácteos y huevos' },
-  { key: 'panaderia', label: 'Panadería' },
-  { key: 'despensa', label: 'Despensa' },
-  { key: 'conservas', label: 'Conservas' },
-  { key: 'congelados', label: 'Congelados' },
-  { key: 'aceites_especias', label: 'Aceites y especias' },
-  { key: 'bebidas', label: 'Bebidas' },
-];
+export const AISLES: { key: string; label: string }[] = AISLE_ORDER.map((key) => ({ key, label: AISLE_NAMES[key] }));
 
 export const OTHER_AISLE = { key: 'otros', label: 'Otros' };
 
 /** Clave de pasillo conocida (las desconocidas o vacías pasan a 'otros'). */
 export function normalizeAisle(aisle: string | null | undefined): string {
   return AISLES.some((a) => a.key === aisle) ? (aisle as string) : OTHER_AISLE.key;
-}
-
-export function aisleLabel(aisle: string | null | undefined): string {
-  return AISLES.find((a) => a.key === aisle)?.label ?? OTHER_AISLE.label;
 }
 
 export function aisleRank(aisle: string | null | undefined): number {

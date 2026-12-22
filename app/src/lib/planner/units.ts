@@ -37,15 +37,6 @@ export function toIngredientUnit(
   return convertAmount(amount, from, ingredient.unit, ingredient.gramsPerUnit);
 }
 
-/** Atajo inverso: de la unidad del ingrediente a `to`. */
-export function fromIngredientUnit(
-  amount: number,
-  to: AmountUnit,
-  ingredient: Pick<Ingredient, 'unit' | 'gramsPerUnit'>,
-): Conversion | null {
-  return convertAmount(amount, ingredient.unit, to, ingredient.gramsPerUnit);
-}
-
 /** Redondea a 2 decimales (cantidades y euros) evitando ruido de coma flotante. */
 export function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;

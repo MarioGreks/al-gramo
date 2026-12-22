@@ -2,18 +2,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Modal } from 'react-native';
 
 import { DialogCard } from './DialogCard';
-import { dialog, subscribe, takeNext, type DialogApi, type DialogRequest } from './dialogBus';
+import { dialog, subscribe, takeNext, type DialogRequest } from './dialogBus';
 
+/** Diálogos propios de la app, en lugar del `Alert` nativo de Android: `await dialog.confirm({ title: '...' })`. */
 export { dialog };
-
-/**
- * Diálogos propios de la app, en lugar del `Alert` nativo de Android:
- * `const dlg = useDialog(); if (await dlg.confirm({ title: '...' })) { ... }`.
- * Desde código que no es un componente se usa `dialog` directamente.
- */
-export function useDialog(): DialogApi {
-  return dialog;
-}
 
 type Current = { id: number; request: DialogRequest };
 

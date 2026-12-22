@@ -80,11 +80,6 @@ export function applyCooking(
   return { pantry: next, changes };
 }
 
-/** Marca todo lo que hay en la despensa como sobras (al cerrar la semana). Inmutable. */
-export function markAsLeftovers(pantry: PantryItem[]): PantryItem[] {
-  return pantry.map((p) => (p.amount > 0 ? { ...p, isLeftover: true } : p));
-}
-
 /** Cuántos ingredientes principales de la receta hay en la despensa (sin opcionales ni sal/aceite/especias). */
 export function pantryCoverage(
   recipe: Recipe,

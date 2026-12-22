@@ -63,7 +63,7 @@ npx eas-cli@latest update --channel preview --message "Qué cambia en esta versi
 ```
 
 Las APK instaladas con el perfil `preview` leen el canal `preview`. Cada vez que se abre o se
-vuelve a la app (como mucho cada 6 horas) se busca una actualización; si hay una, se descarga
+vuelve a la app (como mucho cada 30 minutos) se busca una actualización; si hay una, se descarga
 en segundo plano, Pucherito avisa y se aplica la próxima vez que se abra la app.
 
 Para la APK del perfil `production`, usa `--channel production`.

@@ -58,15 +58,6 @@ export type NotifyOptions = {
   mood?: PucheritoMood;
 };
 
-export type ChooseOption<T> = { text: string; value: T; style?: DialogButtonStyle };
-
-export type ChooseOptions<T> = {
-  title: string;
-  message?: string;
-  options: ChooseOption<T>[];
-  mood?: PucheritoMood;
-};
-
 /** Pide confirmación: true si acepta, false si cancela o pulsa atrás. */
 function confirm(o: ConfirmOptions): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
@@ -98,22 +89,5 @@ function notify(o: NotifyOptions): Promise<void> {
   });
 }
 
-/** Varias opciones; devuelve el valor elegido, o null si se cierra con atrás sin opción de cancelar. */
-function choose<T>(o: ChooseOptions<T>): Promise<T | null> {
-  const cancel = o.options.find((b) => b.style === 'cancel');
-  return new Promise<T | null>((resolve) => {
-    enqueue({
-      title: o.title,
-      message: o.message,
-      mood: o.mood,
-      cancelValue: cancel ? cancel.value : null,
-      resolve: (v) => resolve(v as T | null),
-      buttons: o.options.map((b) => ({ text: b.text, value: b.value, style: b.style ?? 'default' })),
-    });
-  });
-}
-
-/** Misma API que `useDialog()`, para código que no es un componente. */
-export const dialog = { confirm, notify, choose };
-
-export type DialogApi = typeof dialog;
+/** Sirve también para código que no es un componente. */
+export const dialog = { confirm, notify };

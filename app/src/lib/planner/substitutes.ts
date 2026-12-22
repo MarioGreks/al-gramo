@@ -24,6 +24,23 @@ export type CatalogContext = {
   substitutes?: SubstituteMap;
 };
 
+const byIngredientCache = new WeakMap<Product[], Map<string, Product[]>>();
+
+/** Productos agrupados por ingrediente. Se calcula una vez por array: no hay que modificarlo después. */
+export function productsByIngredient(products: Product[]): Map<string, Product[]> {
+  let map = byIngredientCache.get(products);
+  if (!map) {
+    map = new Map();
+    for (const p of products) {
+      const group = map.get(p.ingredientId);
+      if (group) group.push(p);
+      else map.set(p.ingredientId, [p]);
+    }
+    byIngredientCache.set(products, map);
+  }
+  return map;
+}
+
 /**
  * Devuelve el ingrediente cuyo producto se comprará: el propio si tiene algún producto;
  * si no, el primer sustituto con producto (y sin alérgenos que el original no tuviera);
@@ -35,7 +52,8 @@ export function resolveProductIngredient(
 ): Ingredient | null {
   const original = ctx.ingredients.find((i) => i.id === ingredientId);
   if (!original) return null;
-  const hasProduct = (id: string) => ctx.products.some((p) => p.ingredientId === id);
+  const byIngredient = productsByIngredient(ctx.products);
+  const hasProduct = (id: string) => byIngredient.has(id);
   if (hasProduct(original.id)) return original;
 
   const map = ctx.substitutes ?? DEFAULT_SUBSTITUTES;

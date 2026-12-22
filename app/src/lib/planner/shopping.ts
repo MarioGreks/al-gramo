@@ -1,5 +1,5 @@
 import { mealParts } from './parts';
-import { resolveProductIngredient } from './substitutes';
+import { productsByIngredient, resolveProductIngredient } from './substitutes';
 import type {
   Ingredient,
   MenuAssignment,
@@ -25,8 +25,8 @@ export const AISLE_ORDER = [
   'panaderia',
   'despensa',
   'conservas',
-  'aceites_especias',
   'congelados',
+  'aceites_especias',
   'bebidas',
 ];
 
@@ -181,7 +181,7 @@ export function buildShoppingList(input: BuildShoppingListInput): ShoppingList {
   const items: ShoppingItem[] = [];
   let total = 0;
   for (const g of groups.values()) {
-    const candidates = products.filter((p) => p.ingredientId === g.ingredient.id);
+    const candidates = productsByIngredient(products).get(g.ingredient.id) ?? [];
     const choice = chooseProduct(g.needed, g.ingredient, candidates, preferred[g.ingredient.id]);
     if (!choice) {
       missing.push({ ingredientId: g.ingredient.id, neededAmount: round2(g.needed), unit: g.ingredient.unit });
