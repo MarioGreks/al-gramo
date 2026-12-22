@@ -573,6 +573,112 @@ await comprobar('recipe_ratings: no se puede votar como otro usuario ni en un ho
     || `comoOtro=${comoOtro} hogarAjeno=${hogarAjeno} lee=${lee} seis=${seis} quedan=${quedan}`;
 });
 
+// ---------------------------------------------------------------- pasos atómicos
+const AJENO = '77777777-7777-4777-8777-777777777777';
+const NADIE = '00000000-0000-4000-8000-000000000000';
+const rpc = (uid, sql, params) =>
+  comoUsuario(uid, async () => (await db.query(`select ${sql} r`, params)).rows[0].r);
+const tachar = (uid, item, checked, items) =>
+  rpc(uid, 'check_shopping_item($1, $2, $3::jsonb)', [item, checked, JSON.stringify(items)]);
+const cocinar = (uid, meal, items) => rpc(uid, 'mark_meal_cooked($1, $2::jsonb)', [meal, JSON.stringify(items)]);
+const anadir = (uid, menu, date, people) =>
+  rpc(uid, "add_menu_meal($1, $2, 'comida', $3, null, $4::uuid[])", [menu, date, rec1, people]);
+const menuPasos = (await db.query(
+  `insert into menus (household_id, week_start) values ($1, '2027-01-04') returning id`, [hogar.id])).rows[0].id;
+const linea = (await db.query(
+  `insert into shopping_items (household_id, menu_id, ingredient_id) values ($1, $2, $3) returning id`,
+  [hogar.id, menuPasos, ingredientes[0]])).rows[0].id;
+const tachada = async () => (await db.query('select checked from shopping_items where id = $1', [linea])).rows[0].checked;
+const compra = [{ ingredient_id: ingredientes[0], delta: 250, unit: 'g' }];
+const gasto = [{ ingredient_id: ingredientes[0], delta: -100, unit: 'g' }];
+let base = await cantidad(USUARIO_A, ingredientes[0]);
+
+await comprobar('check_shopping_item: si el ajuste de despensa falla, la línea no queda tachada', async () => {
+  const err = await falla(() => tachar(USUARIO_A, linea, true, [{ ingredient_id: NADIE, delta: 1, unit: 'g' }]));
+  return (err !== null && (await tachada()) === false) || `err=${err} tachada=${await tachada()}`;
+});
+await comprobar('check_shopping_item: tachar dos veces suma una sola vez', async () => {
+  const uno = await tachar(USUARIO_A, linea, true, compra);
+  const dos = await tachar(USUARIO_B, linea, true, compra);
+  const n = await cantidad(USUARIO_A, ingredientes[0]);
+  const por = (await db.query('select checked_by from shopping_items where id = $1', [linea])).rows[0].checked_by;
+  return (uno === true && dos === false && n === base + 250 && por === USUARIO_A) || `${uno}/${dos} n=${n} por=${por}`;
+});
+await comprobar('check_shopping_item: un usuario ajeno no puede destachar', async () => {
+  const r = await tachar(AJENO, linea, false, [{ ingredient_id: ingredientes[0], delta: -250, unit: 'g' }]);
+  const n = await cantidad(USUARIO_A, ingredientes[0]);
+  return (r === false && (await tachada()) === true && n === base + 250) || `r=${r} n=${n}`;
+});
+await comprobar('check_shopping_item: destachar resta', async () => {
+  const r = await tachar(USUARIO_A, linea, false, [{ ingredient_id: ingredientes[0], delta: -250, unit: 'g' }]);
+  const n = await cantidad(USUARIO_A, ingredientes[0]);
+  return (r === true && (await tachada()) === false && n === base) || `r=${r} n=${n}`;
+});
+
+let plato;
+await comprobar('add_menu_meal crea la comida y su asistencia sin duplicados', async () => {
+  plato = await anadir(USUARIO_A, menuPasos, '2027-01-04', [pers1, pers1, pers2]);
+  const n = await cuenta('select count(*) n from meal_attendance where menu_meal_id = $1', [plato]);
+  return n === 2 || `asistentes ${n}`;
+});
+await comprobar('add_menu_meal: con un comensal inexistente no deja la comida', async () => {
+  const err = await falla(() => anadir(USUARIO_A, menuPasos, '2027-01-05', [NADIE]));
+  const n = await cuenta('select count(*) n from menu_meals where menu_id = $1', [menuPasos]);
+  return (err !== null && n === 1) || `err=${err} comidas=${n}`;
+});
+await comprobar('add_menu_meal: un usuario ajeno no puede añadir', async () => {
+  const err = await falla(() => anadir(AJENO, menuPasos, '2027-01-06', [pers1]));
+  const n = await cuenta('select count(*) n from menu_meals where menu_id = $1', [menuPasos]);
+  return (err !== null && n === 1) || `err=${err} comidas=${n}`;
+});
+
+await ajustar(USUARIO_A, hogar.id, [{ ingredient_id: ingredientes[0], delta: 500, unit: 'g' }]);
+base = await cantidad(USUARIO_A, ingredientes[0]);
+await comprobar('mark_meal_cooked: un usuario ajeno no puede', async () => {
+  const r = await cocinar(AJENO, plato, gasto);
+  const n = await cantidad(USUARIO_A, ingredientes[0]);
+  return (r === false && n === base) || `r=${r} n=${n}`;
+});
+await comprobar('mark_meal_cooked: cocinar dos veces descuenta una', async () => {
+  const uno = await cocinar(USUARIO_A, plato, gasto);
+  const dos = await cocinar(USUARIO_B, plato, gasto);
+  const n = await cantidad(USUARIO_A, ingredientes[0]);
+  return (uno === true && dos === false && n === base - 100) || `${uno}/${dos} n=${n}`;
+});
+
+await comprobar('replace_shopping_items no repite un recordatorio ya tachado', async () => {
+  const otro = { ...filasLista[1], packages: null };
+  await tachar(USUARIO_A, linea, true, []);
+  await rehacer(USUARIO_A, menuPasos, [filasLista[0], otro]);
+  const n = await cuenta('select count(*) n from shopping_items where menu_id = $1 and ingredient_id = $2', [menuPasos, ingredientes[0]]);
+  const total = await lineas(menuPasos);
+  return (n === 1 && total === 2) || `repetidas=${n} total=${total}`;
+});
+
+// ---------------------------------------------------------------- límite de IA
+const usar = (uid) => rpc(uid, 'use_ai_quota()');
+await comprobar('use_ai_quota: el uso 21 da false y otro usuario sigue en true', async () => {
+  for (let i = 1; i <= 20; i++) {
+    if ((await usar(USUARIO_A)) !== true) return `uso ${i} rechazado`;
+  }
+  const extra = await usar(USUARIO_A);
+  const otro = await usar(USUARIO_B);
+  return (extra === false && otro === true) || `extra=${extra} otro=${otro}`;
+});
+await comprobar('use_ai_quota: con 1000 usos en total ya no entra nadie', async () => {
+  await db.query(`insert into ai_usage select $1, day, 979 from ai_usage where user_id = $2`, [NADIE, USUARIO_A]);
+  const r = await usar(AJENO);
+  await db.query('delete from ai_usage where user_id = $1', [NADIE]);
+  return r === false || `r=${r}`;
+});
+await comprobar('Un usuario no puede leer ni escribir ai_usage', async () => {
+  return comoUsuario(USUARIO_A, async () => {
+    const lee = await falla(() => db.query('select * from ai_usage'));
+    const escribe = await falla(() => db.query('update ai_usage set uses = 0'));
+    return (lee !== null && escribe !== null) || `lee=${lee} escribe=${escribe}`;
+  });
+});
+
 // ---------------------------------------------------------------- leave_household
 await comprobar('leave_household: un no miembro falla', async () => {
   const ajeno = '44444444-4444-4444-8444-444444444444';

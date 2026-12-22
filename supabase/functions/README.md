@@ -16,7 +16,12 @@ vive como secreto en Supabase y nunca llega a la app.
   del ingrediente ("medio kilo" → 500 g). Máximo ~1,5 MB de audio en base64 (≈ 60 s de voz en AAC).
 - Las llamadas de foto de versiones anteriores de la app siguen funcionando igual.
 - Al actualizar el código hay que volver a pegarlo en el Dashboard (o desplegar con la CLI).
-- Códigos: `400` entrada no válida, `401` sin sesión, `429` cuota de Gemini agotada, `502` fallo de Gemini.
+- Límite diario: 20 usos por usuario y 1000 en total (el día cambia a medianoche UTC). Cuenta cada
+  petición válida, aunque luego falle Gemini.
+- Antes de desplegar la función hay que ejecutar la migración `20261222000002_limite_ia.sql`; sin ella
+  responde `500`.
+- Códigos: `400` entrada no válida, `401` sin sesión, `429` límite diario alcanzado o cuota de Gemini
+  agotada, `500` falta el secreto o la migración del límite, `502` fallo de Gemini.
 - No registra la imagen en los logs.
 
 ### Secretos
