@@ -5,7 +5,7 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-22
 
 ## Ahora mismo
-- Nada
+- `Q4` (rama `feat/Q4-algoritmo-ticket`): la compra del ticket la saca un algoritmo propio; la IA solo pasa la foto a texto. Antes de la OTA hay que volver a desplegar `identificar-nevera`.
 
 ## Siguiente
 - `Q7` Desayunos opcionales en fin de semana

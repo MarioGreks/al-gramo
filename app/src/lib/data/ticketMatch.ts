@@ -10,11 +10,9 @@ import { parseDateString, toDateString } from './dates';
 import type { PantryDelta } from './pantry';
 import { formatPrice, type ShoppingEntry } from './shoppingRows';
 
-/** Línea tal como la devuelve la función `identificar-nevera` con `ticket: true`. */
+/** Línea del ticket, tal como la saca `parseTicket`. */
 export type RawTicketLine = {
   text: string;
-  /** Ingrediente que propone la IA, o null. Solo es una pista: manda el producto emparejado. */
-  slug: string | null;
   quantity: number;
   /** Kilos si se vende a peso; 0 si se vende por unidades. */
   kg: number;
@@ -83,7 +81,7 @@ function priceGap(line: RawTicketLine, product: TicketProduct): number {
 const MIN_NAME = 0.4;
 const MIN_SCORE = 0.85;
 
-function bestProduct(line: RawTicketLine, hintId: string | null, products: { product: TicketProduct; words: string[] }[]) {
+function bestProduct(line: RawTicketLine, products: { product: TicketProduct; words: string[] }[]) {
   const words = tokens(line.text);
   let best: TicketProduct | null = null;
   let bestScore = MIN_SCORE;
@@ -91,7 +89,7 @@ function bestProduct(line: RawTicketLine, hintId: string | null, products: { pro
     const name = nameScore(words, productWords);
     if (name < MIN_NAME) continue;
     const gap = priceGap(line, product);
-    const score = name + (gap < 0.005 ? 0.4 : gap < 0.1 ? 0.2 : gap > 0.5 ? -0.3 : 0) + (hintId && product.ingredientId === hintId ? 0.2 : 0);
+    const score = name + (gap < 0.005 ? 0.4 : gap < 0.1 ? 0.2 : gap > 0.5 ? -0.3 : 0);
     if (score > bestScore) {
       best = product;
       bestScore = score;
@@ -100,36 +98,24 @@ function bestProduct(line: RawTicketLine, hintId: string | null, products: { pro
   return best;
 }
 
-function purchased(line: RawTicketLine, product: TicketProduct | null, ingredient: Ingredient | null): number {
-  if (!ingredient) return 0;
+function purchased(line: RawTicketLine, product: TicketProduct, ingredient: Ingredient): number {
   const bought =
     line.kg > 0
       ? toIngredientUnit(line.kg * 1000, 'g', ingredient)
-      : product && toIngredientUnit(line.quantity * product.packageAmount, product.packageUnit, ingredient);
+      : toIngredientUnit(line.quantity * product.packageAmount, product.packageUnit, ingredient);
   return bought ? round2(bought.value) : 0;
 }
 
-/** Cruza las líneas leídas con el catálogo del súper. */
+/** Cruza las líneas leídas con el catálogo del súper. Sin producto reconocido, o con uno sin ingrediente, solo es gasto. */
 export function matchTicket(lines: RawTicketLine[], products: TicketProduct[], ingredients: Ingredient[]): TicketLine[] {
   const byId = new Map(ingredients.map((i) => [i.id, i]));
-  const bySlug = new Map(ingredients.map((i) => [i.slug, i]));
   const indexed = products.map((product) => ({ product, words: tokens(product.name) }));
 
   return lines.map((line) => {
-    const hint = line.slug ? (bySlug.get(line.slug) ?? null) : null;
-    const product = bestProduct(line, hint?.id ?? null, indexed);
-    if (product) {
-      // El catálogo manda: un producto sin ingrediente es un consumible, aunque la IA proponga uno.
-      const ingredient = (product.ingredientId && byId.get(product.ingredientId)) || hint;
-      const amount = purchased(line, product, ingredient);
-      return { ...line, product, ingredient, amount, toPantry: Boolean(product.ingredientId) && amount > 0 };
-    }
-    // Sin producto claro: el envase se estima con el de ese ingrediente que tenga el precio más parecido.
-    const [similar] = products
-      .filter((p) => hint && p.ingredientId === hint.id)
-      .sort((a, b) => priceGap(line, a) - priceGap(line, b));
-    const amount = purchased(line, similar ?? null, hint);
-    return { ...line, product: null, ingredient: hint, amount, toPantry: amount > 0 };
+    const product = bestProduct(line, indexed);
+    const ingredient = (product?.ingredientId && byId.get(product.ingredientId)) || null;
+    const amount = product && ingredient ? purchased(line, product, ingredient) : 0;
+    return { ...line, product, ingredient, amount, toPantry: amount > 0 };
   });
 }
 
