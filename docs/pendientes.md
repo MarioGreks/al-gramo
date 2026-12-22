@@ -6,7 +6,6 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 ## Lista y menú
 - Cambiar o cocinar una comida de esta semana no recalcula sola la lista ya hecha de la semana siguiente; se arregla al rehacerla — caso poco frecuente — (PR #11, 2026-12-22)
 - El total estimado de la pantalla de menú no reserva lo que gastarán las semanas anteriores, así que puede quedar por debajo de la lista real — es una estimación — (PR #11, 2026-12-22)
-
 - Un ticket cuya fecha no se lee se guarda con la de hoy, así que escaneado otro día no se detecta como repetido — se ve en el historial y se puede borrar — (Q5, 2026-12-22)
 
 ## Supabase
