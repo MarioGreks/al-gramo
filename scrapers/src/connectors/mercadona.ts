@@ -116,6 +116,7 @@ export function createMercadonaConnector(
 
   return {
     slug: 'mercadona',
+    name: 'Mercadona',
     normalizeRaw: (item: RawItem) =>
       normalizeMercadonaProduct(item.product as MercadonaProduct, item.categoryPath),
     async *fetchProducts(opts: FetchOptions = {}): AsyncGenerator<NormalizedProduct> {

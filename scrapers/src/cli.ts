@@ -78,8 +78,8 @@ async function main(): Promise<void> {
       if (result.ok) {
         products.push({ ...result.product, ingredientSlug: matchIngredient(result.product) });
       } else {
-        const p = item.product as { id?: unknown; display_name?: unknown };
-        stats.discarded.push({ externalId: String(p.id), name: String(p.display_name), reason: result.reason });
+        const p = item.product as { id?: unknown; display_name?: unknown; name?: unknown };
+        stats.discarded.push({ externalId: String(p.id), name: String(p.display_name ?? p.name), reason: result.reason });
       }
     }
   } else {
@@ -118,7 +118,7 @@ async function main(): Promise<void> {
   } else {
     log('Subiendo a Supabase...');
     const incomplete = stats.failedCategories.length > 0 || args.limitCategories !== undefined;
-    const result = await syncProducts(args.supermarket, products, undefined, log, incomplete);
+    const result = await syncProducts(connector, products, undefined, log, incomplete);
     log(`Subidos ${result.upserted} productos; desactivados ${result.deactivated}.`);
     if (result.deactivationSkipped) log(`AVISO: ${result.deactivationSkipped}`);
     if (result.unknownSlugs.length > 0) {

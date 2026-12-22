@@ -15,8 +15,8 @@ function fakeClient(activeIds: string[]) {
         eq: () => query,
         order: () => query,
         update: () => query,
-        upsert: () => Promise.resolve({ error: null }),
-        maybeSingle: () => Promise.resolve({ data, error: null }),
+        upsert: () => Object.assign(Promise.resolve({ error: null }), { select: () => query }),
+        single: () => Promise.resolve({ data, error: null }),
         range: () => Promise.resolve({ data, error: null }),
         in: (_column: string, ids: string[]) => {
           deactivated.push(...ids);
@@ -29,25 +29,26 @@ function fakeClient(activeIds: string[]) {
   return { client, deactivated };
 }
 
+const mercadona = { slug: 'mercadona', name: 'Mercadona' };
 const read = (...ids: string[]) => ids.map((externalId) => ({ externalId, ingredientSlug: null }) as MappedProduct);
 
 describe('syncProducts: desactivación', () => {
   it('con lectura completa desactiva solo lo que falta', async () => {
     const { client, deactivated } = fakeClient(['1', '2', '3']);
-    const result = await syncProducts('mercadona', read('1', '2'), client);
+    const result = await syncProducts(mercadona, read('1', '2'), client);
     expect(deactivated).toEqual(['3']);
     expect(result).toMatchObject({ upserted: 2, deactivated: 1, deactivationSkipped: undefined });
   });
   it('con lectura incompleta sube pero no desactiva nada', async () => {
     const { client, deactivated } = fakeClient(['1', '2', '3']);
-    const result = await syncProducts('mercadona', read('1', '2'), client, undefined, true);
+    const result = await syncProducts(mercadona, read('1', '2'), client, undefined, true);
     expect(deactivated).toEqual([]);
     expect(result).toMatchObject({ upserted: 2, deactivated: 0 });
     expect(result.deactivationSkipped).toMatch(/incompleta/);
   });
   it('si falta más de la mitad no desactiva nada', async () => {
     const { client, deactivated } = fakeClient(['1', '2', '3']);
-    const result = await syncProducts('mercadona', read('1'), client);
+    const result = await syncProducts(mercadona, read('1'), client);
     expect(deactivated).toEqual([]);
     expect(result.deactivationSkipped).toMatch(/más de la mitad/);
   });

@@ -28,6 +28,10 @@ export class PoliteClient {
   }
 
   async getJson<T>(url: string): Promise<T> {
+    return JSON.parse(await this.getText(url, 'application/json')) as T;
+  }
+
+  async getText(url: string, accept = 'text/html'): Promise<string> {
     let lastError: unknown;
     for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
       const wait = this.lastRequestAt + this.minIntervalMs - Date.now();
@@ -37,9 +41,9 @@ export class PoliteClient {
       let retryAfterMs = 0;
       try {
         const res = await fetch(url, {
-          headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+          headers: { 'User-Agent': USER_AGENT, Accept: accept },
         });
-        if (res.ok) return (await res.json()) as T;
+        if (res.ok) return await res.text();
         lastError = new Error(`HTTP ${res.status} en ${url}`);
         if (res.status !== 429 && res.status < 500) throw lastError; // 4xx: no reintentar
         const header = Number(res.headers.get('retry-after'));

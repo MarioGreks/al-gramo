@@ -2,6 +2,15 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
+## 2026-12-22: segundo súper (P3)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Qué súper | Eroski, no Carrefour ni Dia | Carrefour, Dia y Alcampo rechazan cualquier cliente automático (403) y Consum excluye su API en `robots.txt`. Eroski permite sus páginas de listado. |
+| Dónde se ejecuta | En un PC propio, no en GitHub Actions | Eroski responde 403 a las IPs de GitHub. Es el plan B ya previsto en el diseño. |
+| Qué se lee | 37 secciones con ingredientes de cocina, no todo el catálogo | 440 páginas en lugar de unas 780. |
+| Alta del súper | La hace el conector al subir | Evita una migración por cada súper. |
+
 ## 2026-12-22: arreglos del audit
 
 | Decisión | Elegida | Motivo |
