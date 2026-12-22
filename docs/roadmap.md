@@ -3,7 +3,7 @@
 **Se trabaja por etapas, de lo más fundamental a lo menos.** Dentro de cada etapa, de arriba abajo.
 - Cada tarea tiene un **ID estable**: `O` optimización, `P` producción, `Q` calidad de vida, `A` estética. El número delante es solo la posición.
 - Lo hecho va ~~tachado~~ en su sitio.
-- Cada tarea que toca la app o sus datos lleva `Llega por:`. **OTA**: la app se actualiza sola. **Reinstalación**: hay que compilar una APK nueva e instalarla.
+- Cada tarea que toca la app o sus datos lleva `Llega por:`. **OTA**: la app se actualiza sola. **Reinstalación**: hay que compilar una APK nueva e instalarla; estas tareas van siempre en su propia etapa, la última.
 - Verlo desde cualquier rama: `scripts\ver_roadmap.ps1` (lee `main`). El visor depende del formato de las tareas.
 
 ---
@@ -39,6 +39,7 @@ _Foto del ticket: la compra, la nevera y el gasto se apuntan solos._
     - [ ] Foto del ticket desde Al Gramo y detección del texto
     - [ ] Emparejar cada línea con los productos de la base de datos
     - [ ] Precio según el peso (a granel) o según las unidades
+    - De momento Gemini pasa la foto a texto y un algoritmo propio saca la compra. En `Q9` la foto dejará de salir del móvil.
     - Hecho cuando: con la foto de un ticket real salen sus líneas con producto, cantidad y precio.
     - Llega por: OTA.
 
@@ -95,7 +96,15 @@ _Mejoras sobre una base ya usable._
     - Hecho cuando: toda la app usa la paleta nueva y los textos cumplen contraste AA.
     - Llega por: OTA.
 
-15. `A4` **Icono y pantalla de carga con la nueva paleta.**
+## Etapa 6 — Cambios que obligan a reinstalar
+_Se juntan todos en una sola APK, para reinstalar una vez. Antes de empezar, avisar a quien tenga la app._
+
+15. `Q9` **Leer el ticket sin que la foto salga del móvil.** El texto lo reconoce el propio móvil en lugar de Gemini; el algoritmo que saca la compra es el mismo.
+    - Hecho cuando: un ticket real se lee sin conexión a Google y sus líneas salen igual de bien que con Gemini.
+    - Depende de: Q4.
+    - Llega por: Reinstalación.
+
+16. `A4` **Icono y pantalla de carga con la nueva paleta.**
     - Hecho cuando: la APK nueva muestra el icono y la carga con los colores de la app.
     - Depende de: A3.
     - Llega por: Reinstalación.
