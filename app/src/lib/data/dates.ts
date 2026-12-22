@@ -35,12 +35,22 @@ export function weekDays(start: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));
 }
 
-const SHORT_MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MONTHS = [
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+];
+
+/** "Diciembre 2026". */
+export function formatMonth(date: string): string {
+  const d = parseDateString(date);
+  const name = MONTHS[d.getMonth()];
+  return `${name[0].toUpperCase()}${name.slice(1)} ${d.getFullYear()}`;
+}
 
 /** "22 dic". */
 export function formatDayShort(date: string): string {
   const d = parseDateString(date);
-  return `${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}`;
+  return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
 }
 
 /** "23 – 29 nov"; si la semana cruza de mes o de año, "29 dic – 4 ene". */

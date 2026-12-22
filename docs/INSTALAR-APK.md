@@ -59,7 +59,7 @@ Perfiles disponibles en `app/eas.json`:
 
 ```bash
 cd app
-npx eas-cli@latest update --channel preview --message "Qué cambia en esta versión"
+npx eas-cli@latest update --channel preview --environment preview --message "Qué cambia en esta versión"
 ```
 
 Las APK instaladas con el perfil `preview` leen el canal `preview`. Cada vez que se abre o se

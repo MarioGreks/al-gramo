@@ -13,6 +13,7 @@ import { StickySummary } from '@/components/lista/StickySummary';
 import { ShoppingSections } from '@/components/lista/ShoppingSections';
 import { SupermarketTotals } from '@/components/lista/SupermarketTotals';
 import { TicketModal } from '@/components/lista/TicketModal';
+import { WeekSpend } from '@/components/lista/WeekSpend';
 import { WeekHeader } from '@/components/menu/WeekHeader';
 import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
 import { usePucherito } from '@/components/pucherito/PucheritoProvider';
@@ -36,6 +37,8 @@ function ListaContent({ householdId }: { householdId: string }) {
   const ticket = usePhotoReader('ticket', readTicket);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** Cambia para volver a leer el gasto de la semana. */
+  const [spendKey, setSpendKey] = useState(0);
   const [pricing, setPricing] = useState<ShoppingEntry | null>(null);
   // Estado "todo tachado" anterior (null = aún sin datos): la celebración solo salta al cambiar.
   const wasDone = useRef<boolean | null>(null);
@@ -60,6 +63,7 @@ function ListaContent({ householdId }: { householdId: string }) {
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
+    setSpendKey((k) => k + 1);
     await load();
     setRefreshing(false);
   }, [load]);
@@ -91,6 +95,7 @@ function ListaContent({ householdId }: { householdId: string }) {
     try {
       await saveReceipt(householdId, week, read, spent, stored, data?.entries ?? []);
       say(ticketGuardado(spent), 'celebrate');
+      setSpendKey((k) => k + 1);
     } catch (e) {
       alertError(e);
       throw e;
@@ -200,6 +205,7 @@ function ListaContent({ householdId }: { householdId: string }) {
           )}
           {data.hasMenu && !hasList ? <AddItemBar onAdd={addCustom} /> : null}
           <Button title="🧾 Leer un ticket" variant="secondary" onPress={() => void ticket.start('camera')} />
+          <WeekSpend key={spendKey} householdId={householdId} week={week} />
         </KeyboardAwareScrollView>
         {hasList ? <StickySummary summary={summary} done={done} scrollY={scrollY} threshold={summaryEnd} /> : null}
       </View>

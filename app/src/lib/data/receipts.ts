@@ -38,3 +38,31 @@ export async function saveReceipt(
   });
   fail(error);
 }
+
+export type ReceiptInfo = { id: string; weekStart: string; purchasedOn: string; store: string; total: number };
+
+/** Tickets de las semanas que empiezan entre `from` y `to` (incluidas), del más reciente al más antiguo. */
+export async function loadReceipts(householdId: string, from: string, to: string): Promise<ReceiptInfo[]> {
+  const { data, error } = await supabase
+    .from('receipts')
+    .select('id, week_start, purchased_on, store, total')
+    .eq('household_id', householdId)
+    .gte('week_start', from)
+    .lte('week_start', to)
+    .order('purchased_on', { ascending: false })
+    .order('created_at', { ascending: false });
+  fail(error);
+  return (data ?? []).map((r) => ({
+    id: r.id,
+    weekStart: r.week_start,
+    purchasedOn: r.purchased_on,
+    store: r.store,
+    total: Number(r.total),
+  }));
+}
+
+/** Borra el gasto; la nevera y la lista no cambian. */
+export async function deleteReceipt(id: string): Promise<void> {
+  const { error } = await supabase.from('receipts').delete().eq('id', id);
+  fail(error);
+}
