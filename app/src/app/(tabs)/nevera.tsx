@@ -190,7 +190,7 @@ function NeveraContent({ householdId }: { householdId: string }) {
       <PhotoReviewModal
         visible={photo.phase !== 'idle'}
         phase={photo.phase}
-        matches={photo.matches}
+        matches={photo.result ?? []}
         error={photo.error}
         onAdd={addPhoto}
         onRetry={takePhoto}

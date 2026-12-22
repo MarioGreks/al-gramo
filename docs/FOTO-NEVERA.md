@@ -46,6 +46,16 @@ misma pantalla de revisión que la foto, y no añade nada hasta que pulses **Añ
 - Si el permiso del micrófono está denegado, la app ofrece abrir los ajustes del móvil.
 - Habla cerca y despacio. Si no dices cantidad, la app apunta una estimada con poca confianza (sin marcar).
 
+## Leer un ticket de compra
+
+En **Lista** hay un botón **🧾 Leer un ticket**: haz la foto del ticket entero, estirado y con buena luz.
+La app empareja cada línea con los productos del catálogo y enseña cantidad y precio.
+
+- **Hay que volver a pegar el código de la función**, igual que se explica en el apartado del audio.
+  Si aparece "Para leer tickets hay que actualizar la función", la desplegada todavía es la antigua.
+- Tapa los datos de la tarjeta o del cliente: la foto se envía a Google.
+- Cuenta en el mismo límite diario que las fotos y los audios.
+
 ## Cosas a saber
 
 - **Privacidad:** en el plan gratuito Google puede usar las fotos para mejorar sus productos. Evita

@@ -16,7 +16,7 @@ export const PHOTO_NOT_ENABLED = 'La foto aún no está activada. Mira docs/FOTO
 export const AUDIO_NOT_UPDATED = 'Para usar el audio hay que actualizar la función. Mira docs/FOTO-NEVERA.md';
 
 /** Traduce el error de la Edge Function a un mensaje en español. */
-async function explain(error: unknown, kind: 'foto' | 'audio' = 'foto'): Promise<string> {
+export async function explainFunctionError(error: unknown, kind: 'foto' | 'audio' = 'foto'): Promise<string> {
   if (error instanceof FunctionsFetchError) return 'No hay conexión. Comprueba internet e inténtalo de nuevo.';
   if (error instanceof FunctionsRelayError) return PHOTO_NOT_ENABLED;
   if (error instanceof FunctionsHttpError) {
@@ -53,7 +53,7 @@ async function callFunction(
   const { data, error } = await supabase.functions.invoke('identificar-nevera', {
     body: { ...media, ingredients },
   });
-  if (error) throw new Error(await explain(error, kind));
+  if (error) throw new Error(await explainFunctionError(error, kind));
 
   const items: FunctionItem[] = Array.isArray(data?.items) ? data.items : [];
   const transcript = typeof data?.transcript === 'string' ? data.transcript.trim() : '';
