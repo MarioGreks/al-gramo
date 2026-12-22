@@ -38,7 +38,7 @@ const products = [
 ];
 
 const line = (text: string, over: Partial<RawTicketLine> = {}): RawTicketLine => ({
-  text, slug: null, quantity: 1, kg: 0, unitPrice: 0, price: 1, ...over,
+  text, quantity: 1, kg: 0, unitPrice: 0, price: 1, ...over,
 });
 const match = (l: RawTicketLine) => matchTicket([l], products, ingredients)[0];
 
@@ -55,10 +55,10 @@ describe('emparejar líneas del ticket', () => {
     expect(r).toMatchObject({ amount: 486, toPantry: true, ingredient: platano });
   });
 
-  it('los consumibles solo cuentan en el gasto, aunque la IA proponga un ingrediente', () => {
+  it('los consumibles solo cuentan en el gasto', () => {
     const lines = [
-      line('PATATAS FRITAS', { slug: 'patata', price: 1.25 }),
-      line('CROISSANT', { slug: 'pan', quantity: 2, price: 1.1 }),
+      line('PATATAS FRITAS', { price: 1.25 }),
+      line('CROISSANT', { quantity: 2, price: 1.1 }),
       line('MONSTER ENERGY', { price: 1.39 }),
       line('HELADO VAINILLA', { price: 3.3 }),
       line('PAPEL HIGIENICO', { price: 4 }),
@@ -66,13 +66,8 @@ describe('emparejar líneas del ticket', () => {
     expect(matchTicket(lines, products, ingredients).map((r) => r.toPantry)).toEqual([false, false, false, false, false]);
   });
 
-  it('sin producto claro usa la pista de la IA y el envase de precio más parecido', () => {
-    const r = match(line('GRANO CORTO SOS', { slug: 'arroz', price: 3 }));
-    expect(r).toMatchObject({ product: null, ingredient: arroz, amount: 1000, toPantry: true });
-  });
-
-  it('sin saber la cantidad no va a la nevera', () => {
-    expect(match(line('BARRA RUSTICA', { slug: 'pan' }))).toMatchObject({ ingredient: pan, amount: 0, toPantry: false });
+  it('sin producto claro solo cuenta en el gasto', () => {
+    expect(match(line('BARRA RUSTICA'))).toMatchObject({ product: null, ingredient: null, amount: 0, toPantry: false });
   });
 });
 
@@ -96,7 +91,7 @@ describe('guardar el ticket', () => {
   });
 
   it('una línea sin cantidad no suma ni marca', () => {
-    expect(receiptPlan([match(line('BARRA RUSTICA', { slug: 'pan' }))], [entry('1', pan.id)])).toEqual({ deltas: [], itemIds: [] });
+    expect(receiptPlan([match(line('BARRA RUSTICA'))], [entry('1', pan.id)])).toEqual({ deltas: [], itemIds: [] });
   });
 
   it('lo ya marcado en la lista no se cuenta otra vez, salvo un recordatorio, que nunca sumó', () => {

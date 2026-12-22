@@ -25,6 +25,7 @@ import {
 } from '@/lib/data';
 import type { Ticket } from '@/lib/data/ticket';
 import type { TicketLine } from '@/lib/data/ticketMatch';
+import { ticketGap } from '@/lib/data/ticketParse';
 import type { PhotoPhase } from '@/lib/useFridgePhoto';
 
 type Props = {
@@ -49,6 +50,7 @@ function Review({ ticket, week, entries, onSave, onClose }: Pick<Props, 'week' |
   const [text, setText] = useState(() => ticketTotal(ticket).toFixed(2).replace('.', ','));
   const [busy, setBusy] = useState(false);
   const total = parseAmount(text);
+  const gap = ticketGap(ticket);
   const toPantry = ticket.lines.map((l, i) => chosen[i] ?? (l.toPantry && !alreadyStored(l, entries)));
 
   async function save() {
@@ -69,6 +71,11 @@ function Review({ ticket, week, entries, onSave, onClose }: Pick<Props, 'week' |
         Compra del {formatDayShort(purchaseDate(ticket.date, toDateString(new Date())))}. Se apunta en la semana{' '}
         {formatWeekRangeShort(week)}.
       </Text>
+      {gap ? (
+        <Text style={[styles.hint, { color: theme.text }]}>
+          Las líneas no suman el total: {gap > 0 ? 'faltan' : 'sobran'} {formatPrice(Math.abs(gap))}. Repásalas antes de guardar.
+        </Text>
+      ) : null}
       <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
         {ticket.lines.map((line, i) => (
           <View key={i} style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>

@@ -49,8 +49,9 @@ misma pantalla de revisión que la foto, y no añade nada hasta que pulses **Añ
 ## Leer un ticket de compra
 
 En **Lista** hay un botón **🧾 Leer un ticket**: haz la foto del ticket entero, estirado y con buena luz.
-La app empareja cada línea con los productos del catálogo y enseña cantidad y precio. Al pulsar
-**Guardar la compra**:
+Gemini solo pasa la foto a texto. Un algoritmo de la app (`app/src/lib/data/ticketParse.ts`) saca los
+productos, unidades, peso, precio y total, y los empareja con el catálogo. Si las líneas no suman el total
+impreso, lo avisa. Al pulsar **Guardar la compra**:
 
 - El total se apunta como gasto de la semana que se ve en Lista. Se puede corregir antes de guardar.
 - Los ingredientes van a la nevera y quedan marcados en la lista. Lo que no es un ingrediente (patatas fritas,

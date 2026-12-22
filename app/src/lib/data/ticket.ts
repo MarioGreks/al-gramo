@@ -3,7 +3,8 @@ import { supabase } from '@/lib/supabase';
 import { loadCatalog } from './catalog';
 import { fetchAll } from './fetchAll';
 import { explainFunctionError } from './photo';
-import { findSupermarket, matchTicket, type RawTicketLine, type TicketLine, type TicketProduct } from './ticketMatch';
+import { findSupermarket, matchTicket, type TicketLine, type TicketProduct } from './ticketMatch';
+import { parseTicket } from './ticketParse';
 
 export type Ticket = {
   store: string;
@@ -45,32 +46,31 @@ async function loadTicketProducts(supermarketId: string): Promise<TicketProduct[
 }
 
 /**
- * Lee la foto de un ticket (JPEG en base64, sin prefijo) y empareja sus líneas con el catálogo
- * del súper (o con el de Mercadona si es una tienda sin catálogo). Lanza Error en español.
+ * Lee la foto de un ticket (JPEG en base64, sin prefijo): la función solo la pasa a texto,
+ * `parseTicket` saca la compra y sus líneas se emparejan con el catálogo del súper (o con el de Mercadona si es una tienda sin catálogo). Lanza Error en español.
  */
 export async function readTicket(base64: string): Promise<Ticket> {
-  const { ingredients } = await loadCatalog();
   const { data, error } = await supabase.functions.invoke('identificar-nevera', {
-    body: { image: base64, ticket: true, ingredients: ingredients.map(({ slug, name, unit }) => ({ slug, name, unit })) },
+    body: { image: base64, ticket: true },
   });
   if (error) throw new Error(await explainFunctionError(error));
-  // Una función antigua ignora `ticket` y contesta con los alimentos de la foto.
-  if (!Array.isArray(data?.lines)) throw new Error(TICKET_NOT_UPDATED);
+  if (!Array.isArray(data?.rows)) throw new Error(TICKET_NOT_UPDATED);
 
-  const lines = data.lines as RawTicketLine[];
+  const rows = (data.rows as unknown[]).map(String);
+  const parsed = parseTicket(rows);
+  const { ingredients } = await loadCatalog();
   const { data: supermarkets, error: smError } = await supabase.from('supermarkets').select('*');
   if (smError) throw new Error(smError.message);
-  const store = String(data.store ?? '');
-  const known = findSupermarket(store, supermarkets);
+  // El nombre no siempre es la primera fila: se busca en la cabecera.
+  const known = findSupermarket(rows.slice(0, 8).join(' '), supermarkets);
   let products = known ? await loadTicketProducts(known.id) : [];
   if (products.length === 0) {
     const mercadona = supermarkets.find((s) => s.slug === 'mercadona');
     if (mercadona) products = await loadTicketProducts(mercadona.id);
   }
   return {
-    store: known?.name ?? store,
-    date: typeof data.date === 'string' ? data.date : null,
-    total: Number(data.total) || 0,
-    lines: matchTicket(lines, products, ingredients),
+    ...parsed,
+    store: known?.name ?? parsed.store,
+    lines: matchTicket(parsed.lines, products, ingredients),
   };
 }
