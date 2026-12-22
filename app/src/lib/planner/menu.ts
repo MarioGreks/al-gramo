@@ -1,5 +1,5 @@
 import { applyCooking } from './pantry';
-import { mealParts } from './parts';
+import { mealParts, recipeAllergens } from './parts';
 import { totalPortions } from './shopping';
 import { resolveProductIngredient } from './substitutes';
 import { isSide } from './types';
@@ -113,16 +113,6 @@ export function createRng(seed: number | string): () => number {
 
 // ---------------------------------------------------------------- validez
 
-/** Alérgenos de una receta: unión de los de sus ingredientes no opcionales. */
-export function recipeAllergens(recipe: Recipe, ingById: Map<string, Ingredient>): Set<string> {
-  const set = new Set<string>();
-  for (const ri of recipe.ingredients) {
-    if (ri.optional) continue;
-    for (const a of ingById.get(ri.ingredientId)?.allergens ?? []) set.add(a);
-  }
-  return set;
-}
-
 /** Motivo por el que la receta no vale para el hueco, o null si vale. */
 function invalidReason(
   recipe: Recipe,
@@ -137,6 +127,8 @@ function invalidReason(
     const disliked = new Set(p.dislikedIngredientIds);
     if (recipe.ingredients.some((ri) => !ri.optional && disliked.has(ri.ingredientId))) return 'gusto';
   }
+  // Lo escrito a mano puede llevar cualquier alérgeno.
+  if (recipe.hasExtras && attendees.some((p) => p.allergens.length > 0)) return 'extras';
   return null;
 }
 
@@ -250,7 +242,9 @@ function allergicSplit(
 ): string[] | null {
   if (!recipe.mealSlots.includes(slot.slot)) return null;
   const allergens = recipeAllergens(recipe, ingById);
-  const allergic = attendees.filter((p) => p.allergens.some((a) => allergens.has(a)));
+  const allergic = attendees.filter(
+    (p) => p.allergens.length > 0 && (recipe.hasExtras || p.allergens.some((a) => allergens.has(a))),
+  );
   const rest = attendees.filter((p) => !allergic.includes(p));
   if (allergic.length === 0 || rest.length < allergic.length) return null;
   const dislikes = (p: Person) =>
@@ -500,7 +494,10 @@ export function suggestAlternatives(
   slotIndex: number,
   input: GenerateMenuInput & { assignments: MenuAssignment[] },
   n = 3,
-  /** Elección a mano: tras las sugeridas, añade el resto de recetas que no chocan con alergias ni gustos. */
+  /**
+   * Elección a mano: tras las sugeridas, añade el resto de recetas que no chocan con alergias ni gustos,
+   * incluidas las de ingredientes escritos a mano (la pantalla pide confirmación).
+   */
   includeAll = false,
 ): Recipe[] {
   const { slots, assignments, recipes } = input;
@@ -519,7 +516,7 @@ export function suggestAlternatives(
       !isSide(r) &&
       r.id !== current &&
       !seen.has(r.id) &&
-      invalidReason(r, slot, attendees, helpers.ingById) === null,
+      [null, 'extras'].includes(invalidReason(r, slot, attendees, helpers.ingById)),
   );
   return [...best, ...rest];
 }

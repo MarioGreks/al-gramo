@@ -51,6 +51,8 @@ export type Recipe = {
   /** Etiquetas de la receta (p. ej. 'pide_guarnicion'). */
   tags?: string[];
   ingredients: RecipeIngredient[];
+  /** Tiene ingredientes escritos a mano, de los que no se conocen los alérgenos. */
+  hasExtras?: boolean;
 };
 
 /** Las guarniciones acompañan a un plato principal: nunca son plato principal ni alternativa. */

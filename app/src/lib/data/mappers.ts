@@ -47,6 +47,7 @@ export function mapRecipe(row: RecipeRow, ingredientRows: RecipeIngredientRow[])
       amountPerServing: num(ri.grams_per_serving, 0),
       optional: ri.optional ?? false,
     })),
+    hasExtras: (row.extra_ingredients?.length ?? 0) > 0,
   };
 }
 

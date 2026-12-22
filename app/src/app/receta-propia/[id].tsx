@@ -142,13 +142,26 @@ export default function RecetaPropiaEditor() {
 
   async function confirmDelete() {
     setSaving(true);
-    let days: string[] = [];
+    const dayName = (d: string) => dayLabel(parseDateString(d)).split(' ')[0].toLowerCase();
+    let used: Awaited<ReturnType<typeof mealsUsingRecipe>>;
     try {
-      days = (await mealsUsingRecipe(id)).map((d) => dayLabel(parseDateString(d)).split(' ')[0].toLowerCase());
+      used = await mealsUsingRecipe(id);
     } catch {
-      // Si no se puede consultar, se pregunta igualmente con el aviso general.
+      // Sin saber si es la alternativa de alguien, no se borra.
+      setSaving(false);
+      void dialog.notify({ title: 'No se pudo borrar', message: 'Comprueba tu conexión.', mood: 'worried' });
+      return;
     }
     setSaving(false);
+    if (used.altDates.length > 0) {
+      void dialog.notify({
+        title: 'No se puede borrar todavía',
+        message: `Es el plato alternativo del ${joinDays(used.altDates.map(dayName))}. Cámbialo antes de borrarla.`,
+        mood: 'thinking',
+      });
+      return;
+    }
+    const days = used.dates.map(dayName);
     const ok = await dialog.confirm({
       title: '¿Borrar esta receta?',
       message:

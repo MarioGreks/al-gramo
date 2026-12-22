@@ -39,15 +39,17 @@ import {
 import { loadPlanContext, type PlanContext } from '@/lib/menuPlan';
 import { badgeLabel } from '@/lib/personIcons';
 import {
+  mealConflicts,
   mealParts,
-  recipeAllergens,
   sideFor,
   suggestAltRecipes,
   suggestAlternatives,
   suggestSides,
+  type MenuAssignment,
   type Recipe,
 } from '@/lib/planner';
 import { platoCocinado } from '@/lib/pucherito/frases';
+import { confirmAllergy } from '@/lib/confirmAllergy';
 import { buildIngredientLines } from '@/lib/recipeAmounts';
 import { useSession } from '@/lib/session';
 
@@ -167,8 +169,14 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
   const lines = buildIngredientLines(shown, shownIds, ctx.people, ctx.ingredients, ctx.pantry);
   const altNames = altIds.map((id) => people.get(id)?.name ?? 'Persona');
   const altLabel = `Para ${altNames.join(', ')}`;
+  const ingById = new Map(ctx.ingredients.map((i) => [i.id, i]));
+  const conflictsOf = (a: MenuAssignment) => mealConflicts(a, recipeById, ctx.people, ingById);
+  const nameOf = (id: string) => people.get(id)?.name ?? 'esa persona';
+  const currentMeal = { ...toAssignment(meal), attendeeIds: attendees, altAttendeeIds: altIds };
+  const conflicts = conflictsOf(currentMeal);
 
   async function toggle(personId: string) {
+    if (busy) return;
     const next = attendees.includes(personId) ? attendees.filter((id) => id !== personId) : [...attendees, personId];
     if (next.length === 0) {
       void dialog.notify({
@@ -179,9 +187,25 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
       return;
     }
     const before = attendees;
+    setBusy(true);
+    let toAlt: string[] = [];
+    if (!before.includes(personId)) {
+      const altNext = meal.altAttendeeIds.filter((id) => next.includes(id));
+      const added = { ...currentMeal, attendeeIds: next, altAttendeeIds: altNext };
+      if (conflictsOf(added).includes(personId)) {
+        const withAlt = { ...added, altAttendeeIds: [...altNext, personId] };
+        if (altRecipe && !conflictsOf(withAlt).includes(personId)) {
+          toAlt = [personId];
+        } else if (!(await confirmAllergy([nameOf(personId)]))) {
+          setBusy(false);
+          return;
+        }
+      }
+    }
     setAttendees(next);
     try {
-      await setAttendance(mealId, next);
+      await setAttendance(mealId, next, toAlt);
+      await load();
     } catch (e) {
       setAttendees(before);
       void dialog.notify({
@@ -190,6 +214,7 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
         mood: 'worried',
       });
     }
+    setBusy(false);
   }
 
   function planInput() {
@@ -242,13 +267,13 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
   }
 
   async function removeAlt() {
-    const allergens = recipeAllergens(recipe!, new Map(ctx.ingredients.map((i) => [i.id, i])));
-    const blocked = ctx.people.filter((p) => altIds.includes(p.id) && p.allergens.some((a) => allergens.has(a)));
+    const onlyMain = { ...currentMeal, altRecipeId: null, altAttendeeIds: [], sideRecipeId: null };
+    const blocked = conflictsOf(onlyMain).filter((id) => altIds.includes(id));
     if (blocked.length > 0) {
       void dialog.notify({
         title: 'Mejor no quitarla',
-        message: `El plato principal lleva algo que no le sienta bien a ${blocked
-          .map((p) => people.get(p.id)?.name ?? 'esa persona')
+        message: `El plato principal puede llevar algo que no le sienta bien a ${blocked
+          .map(nameOf)
           .join(' y ')}. Dejo la alternativa para que coma sin problema.`,
         mood: 'worried',
       });
@@ -304,6 +329,12 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
         assignments,
         seed: `${householdId}:${mealId}`,
       });
+      const changed = { ...currentMeal, recipeId: r.id, sideRecipeId: side, altRecipeId: null, altAttendeeIds: [] };
+      const risk = conflictsOf(changed);
+      if (risk.length > 0 && !(await confirmAllergy(risk.map(nameOf)))) {
+        setBusy(false);
+        return;
+      }
       await replaceMeal(mealId, r, side);
       await load();
     } catch (e) {
@@ -362,6 +393,11 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
           </Text>
         </View>
         <Text style={[styles.title, { color: theme.text }]}>{shown.title}</Text>
+        {conflicts.length > 0 ? (
+          <Text style={[styles.body, { color: theme.accent }]}>
+            {`Ojo: esto puede no sentarle bien a ${conflicts.map(nameOf).join(' y ')}.`}
+          </Text>
+        ) : null}
         {cooked ? (
           <View style={[styles.stamp, { backgroundColor: theme.primarySoft }]}>
             <Ionicons name="checkmark-circle" size={26} color={theme.primary} />

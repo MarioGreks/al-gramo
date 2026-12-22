@@ -90,6 +90,11 @@ describe('mapIngredient', () => {
 });
 
 describe('mapRecipe', () => {
+  it('marca hasExtras con ingredientes escritos a mano', () => {
+    expect(mapRecipe({ ...recipeRow, extra_ingredients: ['salsa de ostras'] }, []).hasExtras).toBe(true);
+    expect(mapRecipe(recipeRow, []).hasExtras).toBe(false);
+  });
+
   it('rellena prepMinutes desde prep_minutes', () => {
     expect(mapRecipe({ ...recipeRow, prep_minutes: 25 }, []).prepMinutes).toBe(25);
   });
@@ -105,6 +110,7 @@ describe('mapRecipe', () => {
       source: 'base',
       tags: [],
       householdId: null,
+      hasExtras: false,
       ingredients: [
         { ingredientId: 'i1', amountPerServing: 80, optional: false },
         { ingredientId: 'i2', amountPerServing: 5, optional: true },
