@@ -12,5 +12,5 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 - El tope de IA por usuario se salta creando cuentas anónimas; el tope total protege la cuota, pero se puede agotar para todos — (PR #9, 2026-12-22)
 
 ## Sin probar
-- En un móvil: avisos de alergias, tachar, cocinar y añadir plato con las funciones nuevas — falta aplicar las migraciones — (PR #10, #11 y #12, 2026-12-22)
+- En un móvil: avisos de alergias, tachar, cocinar y añadir plato con las funciones nuevas — publicado en la 1.5.1, falta probarlo a mano — (PR #10, #11 y #12, 2026-12-22)
 - `identificar-nevera` con el límite diario, desplegada — (PR #9, 2026-12-22)
