@@ -43,6 +43,7 @@ export type { RecipeDetail } from './recipeView';
 export {
   loadShoppingList,
   generateShoppingList,
+  compareSupermarkets,
   toggleChecked,
   addCustomItem,
   setCustomPrice,
@@ -65,7 +66,7 @@ export {
   summarize,
   purchasedAmount,
 } from './shoppingRows';
-export type { ShoppingEntry, ShoppingSummary } from './shoppingRows';
+export type { ShoppingEntry, ShoppingSummary, SupermarketTotal } from './shoppingRows';
 export {
   STALE_DAYS,
   formatPantryAmount,

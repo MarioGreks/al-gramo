@@ -5,13 +5,14 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-22
 
 ## Ahora mismo
-- `Q1` Comparador del coste de la lista entre súpers, rama `feat/Q1-comparador`
+- `Q4` Leer el ticket de compra desde una foto, rama `feat/Q4-leer-ticket`
 
 ## Siguiente
-- `Q4` Leer el ticket de compra desde una foto
+- `Q5` Apuntar la compra del ticket
 
 ## Bloqueado
 - `P3`: el conector de Eroski está hecho, pero sus productos aún no están en la base. Eroski rechaza las IPs de GitHub, así que se sube desde un PC propio: poner `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en un `.env` de la raíz (ignorado por git), ejecutar `npm run sync -- --super eroski` en `scrapers/` y programarlo a diario. Entonces se tacha `P3`.
+- `Q1`: hecho, pero la tarjeta solo sale con dos súperes con productos. Se tacha cuando Eroski esté en la base (ver `P3`) y se vea en la lista.
 
 ## Notas de traspaso
 - La versión de la app es la de `app/app.json`; no hay `VERSION.txt`.

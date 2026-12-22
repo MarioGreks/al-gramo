@@ -5,6 +5,7 @@ import { buildShoppingList } from '@/lib/planner';
 import { ing, prod } from '@/lib/planner/fixtures';
 
 import {
+  compareTotals,
   detailLine,
   formatAmount,
   formatPrice,
@@ -156,5 +157,31 @@ describe('listToRows y despensa', () => {
   it('comprar suma paquetes en la unidad del ingrediente', () => {
     const added = purchasedAmount({ packages: 2 }, { packageAmount: 500, packageUnit: 'g' }, lentejas);
     expect(added).toBe(1000);
+  });
+});
+
+describe('comparador de súperes', () => {
+  const azafran = ing('azafran', { name: 'Azafrán' });
+  const entry = (over: Partial<ShoppingEntry>) =>
+    ({ ...rowsToEntries([row({})], new Map(), new Map())[0], kind: 'product', ...over }) as ShoppingEntry;
+  const entries = [
+    entry({ ingredientId: lentejas.id, neededAmount: 1200 }),
+    entry({ kind: 'missing', ingredientId: azafran.id, neededAmount: 1 }),
+    entry({ kind: 'custom', name: 'Papel de cocina', price: 3 }),
+  ];
+  const a = { slug: 'a', name: 'A', products: [prod('lentejas', 1000, 'g', 1.5), prod('azafran', 2, 'g', 2)] };
+  const b = { slug: 'b', name: 'B', products: [prod('lentejas', 500, 'g', 0.8)] };
+
+  it('calcula la misma lista con los paquetes y precios de cada súper, sin cosas sueltas', () => {
+    expect(compareTotals(entries, [lentejas, azafran], [a, b, { slug: 'c', name: 'C', products: [] }])).toEqual([
+      { slug: 'a', name: 'A', total: 5, missing: 0, best: true },
+      // Más barato, pero le falta un ingrediente: no se marca como el mejor.
+      { slug: 'b', name: 'B', total: 2.4, missing: 1, best: false },
+    ]);
+  });
+
+  it('con lo mismo disponible, el mejor es el más barato', () => {
+    const totals = compareTotals(entries.slice(0, 1), [lentejas], [a, b]);
+    expect(totals.find((t) => t.best)?.slug).toBe('b');
   });
 });
