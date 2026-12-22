@@ -11,10 +11,12 @@ import { pantryAfterMeals, toAssignment } from './cooking';
 import { toDateString, weekStart } from './dates';
 import { loadMenu, type MenuMealInfo } from './menus';
 import {
+  compareTotals,
   listToRows,
   purchasedAmount,
   rowsToEntries,
   type ShoppingEntry,
+  type SupermarketTotal,
 } from './shoppingRows';
 
 const ID_CHUNK = 150;
@@ -142,6 +144,25 @@ export async function generateShoppingList(
   });
   fail(error);
   return { total: list.total, count: list.items.length };
+}
+
+/** Súperes que se comparan: los que tienen conector en scrapers/. */
+const COMPARED = ['mercadona', 'eroski'];
+
+/** Coste de esa misma lista en cada súper con catálogo. */
+export async function compareSupermarkets(entries: ShoppingEntry[]): Promise<SupermarketTotal[]> {
+  const [{ ingredients }, { data, error }] = await Promise.all([
+    loadCatalog(),
+    supabase.from('supermarkets').select('*').in('slug', COMPARED),
+  ]);
+  fail(error);
+  const ids = ingredients.map((i) => i.id);
+  const supermarkets = await Promise.all(
+    (data ?? [])
+      .sort((a, b) => COMPARED.indexOf(a.slug) - COMPARED.indexOf(b.slug))
+      .map(async ({ id, slug, name }) => ({ slug, name, products: await loadProducts(id, ids) })),
+  );
+  return compareTotals(entries, ingredients, supermarkets);
 }
 
 /**

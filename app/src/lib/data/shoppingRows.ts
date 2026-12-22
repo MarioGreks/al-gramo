@@ -4,7 +4,7 @@
  */
 import { unitQuantityLabel } from '@/lib/amountLabels';
 import type { ShoppingItemInsert, ShoppingItemRow } from '@/lib/database.types';
-import { AISLE_ORDER, applyPurchase, round2 } from '@/lib/planner';
+import { AISLE_ORDER, applyPurchase, buildShoppingList, round2 } from '@/lib/planner';
 import type { AmountUnit, Ingredient, Product, ShoppingList } from '@/lib/planner';
 
 const AISLE_NAMES: Record<string, string> = {
@@ -201,6 +201,35 @@ export function summarize(entries: ShoppingEntry[]): ShoppingSummary {
     pendingTotal: round2(buyable.filter((e) => !e.checked).reduce((sum, e) => sum + e.price, 0)),
     allDone: buyable.length > 0 && buyable.every((e) => e.checked),
   };
+}
+
+export type SupermarketTotal = {
+  slug: string;
+  name: string;
+  total: number;
+  /** Ingredientes de la lista que ese súper no tiene (no suman en el total). */
+  missing: number;
+  /** El más barato entre los que tienen más cosas de la lista. */
+  best: boolean;
+};
+
+/** Lo que costaría la misma lista (sin las cosas sueltas) en cada súper. Omite los que no tienen productos. */
+export function compareTotals(
+  entries: ShoppingEntry[],
+  ingredients: Ingredient[],
+  supermarkets: { slug: string; name: string; products: Product[] }[],
+): SupermarketTotal[] {
+  const staples = entries.flatMap((e) =>
+    e.kind !== 'custom' && e.ingredientId ? [{ ingredientId: e.ingredientId, weeklyAmount: e.neededAmount }] : [],
+  );
+  const totals = supermarkets
+    .filter((s) => s.products.length > 0)
+    .map(({ slug, name, products }) => {
+      const list = buildShoppingList({ assignments: [], recipes: [], people: [], pantry: [], ingredients, products, staples });
+      return { slug, name, total: list.total, missing: list.missing.length };
+    });
+  const [first] = [...totals].sort((a, b) => a.missing - b.missing || a.total - b.total);
+  return totals.map((t) => ({ ...t, best: t === first }));
 }
 
 /** Cantidad que entra en la despensa al comprar la línea (en la unidad del ingrediente). */

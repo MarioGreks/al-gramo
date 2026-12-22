@@ -11,6 +11,7 @@ import { ListSummary } from '@/components/lista/ListSummary';
 import { PriceModal } from '@/components/lista/PriceModal';
 import { StickySummary } from '@/components/lista/StickySummary';
 import { ShoppingSections } from '@/components/lista/ShoppingSections';
+import { SupermarketTotals } from '@/components/lista/SupermarketTotals';
 import { WeekHeader } from '@/components/menu/WeekHeader';
 import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
 import { usePucherito } from '@/components/pucherito/PucheritoProvider';
@@ -167,6 +168,7 @@ function ListaContent({ householdId }: { householdId: string }) {
                 }}>
                 <ListSummary summary={summary} done={done} />
               </View>
+              <SupermarketTotals entries={data.entries} />
               <ShoppingSections
                 entries={data.entries}
                 onToggle={(e) => void toggle(e).catch(alertError)}
