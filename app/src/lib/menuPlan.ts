@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
-  loadCatalog,
+  loadCatalogFor,
   loadPantry,
   loadRatings,
   loadPeople,
@@ -10,6 +10,7 @@ import {
   supermarketIdBySlug,
   weekDays,
   type Catalog,
+  type MenuMealInfo,
   type RatingSummary,
 } from '@/lib/data';
 import { parseMenuPrefs, type MenuPrefs } from '@/lib/menuPrefs';
@@ -23,9 +24,13 @@ export type PlanContext = Omit<MenuContext, 'seed'> & {
 };
 
 /** Carga catálogo, personas, despensa, productos (Mercadona) y recetas recientes. */
-export async function loadPlanContext(householdId: string, week: string): Promise<PlanContext> {
+export async function loadPlanContext(
+  householdId: string,
+  week: string,
+  meals: MenuMealInfo[],
+): Promise<PlanContext> {
   const [catalog, people, pantry, recent, supermarketId, ratingSummaries] = await Promise.all([
-    loadCatalog(),
+    loadCatalogFor(meals),
     loadPeople(householdId),
     loadPantry(householdId),
     recentRecipeIds(householdId, week),

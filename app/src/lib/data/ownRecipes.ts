@@ -2,13 +2,23 @@ import { supabase } from '@/lib/supabase';
 
 import { invalidateCatalog } from './catalog';
 import { toPerServing, validateRecipeForm, type OwnRecipeForm } from './ownRecipeForm';
-import { invalidateRecipeDetails } from './recipeView';
+import { syncShoppingList } from './shoppingSync';
 
 export { toPerServing, type OwnRecipeForm };
 
-function refreshCaches() {
-  invalidateCatalog();
-  invalidateRecipeDetails();
+/** Menús con comidas sin cocinar que usan la receta. Si la consulta falla, ninguno. */
+async function menusUsingRecipe(id: string): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('menu_meals')
+    .select('menu_id')
+    .or(`recipe_id.eq.${id},side_recipe_id.eq.${id},alt_recipe_id.eq.${id}`)
+    .is('cooked_at', null);
+  if (error) console.warn('No se pudo actualizar la lista', error.message);
+  return [...new Set((data ?? []).map((m) => m.menu_id))];
+}
+
+function syncMenus(menuIds: string[]): void {
+  menuIds.forEach((menuId) => void syncShoppingList(menuId));
 }
 
 /** Receta propia lista para el formulario (cantidades para `base_servings` personas). */
@@ -64,7 +74,8 @@ export async function saveOwnRecipe(householdId: string, form: OwnRecipeForm, id
     if (delRes.error) throw new Error(delRes.error.message);
     const { error } = await supabase.from('recipes').update(values).eq('id', id);
     if (error) throw new Error(error.message);
-    refreshCaches();
+    invalidateCatalog();
+    void menusUsingRecipe(id).then(syncMenus);
     return id;
   }
 
@@ -83,7 +94,7 @@ export async function saveOwnRecipe(householdId: string, form: OwnRecipeForm, id
       throw new Error(ins.error.message);
     }
   }
-  refreshCaches();
+  invalidateCatalog();
   return data.id;
 }
 
@@ -108,7 +119,10 @@ export async function mealsUsingRecipe(id: string): Promise<{ dates: string[]; a
 
 /** Borra la receta; la cascada quita sus ingredientes y sus comidas del menú. */
 export async function deleteOwnRecipe(id: string): Promise<void> {
+  // Antes de borrar: después, la cascada ya habrá quitado las comidas.
+  const menuIds = await menusUsingRecipe(id);
   const { error } = await supabase.from('recipes').delete().eq('id', id);
   if (error) throw new Error(error.message);
-  refreshCaches();
+  invalidateCatalog();
+  syncMenus(menuIds);
 }

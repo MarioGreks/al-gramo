@@ -1,9 +1,8 @@
 import { supabase } from '@/lib/supabase';
-import type { MealSlot, MenuAssignment, PantryItem, Person, Recipe } from '@/lib/planner';
+import type { CatalogContext, MealSlot, MenuAssignment, PantryItem, Person, Recipe } from '@/lib/planner';
 
 import { addDays } from './dates';
-import { loadCatalog } from './catalog';
-import { adjustPantry } from './pantry';
+import { toPantryRows } from './pantry';
 import { cookingChanges } from './cooking';
 import { supermarketIdBySlug } from './household';
 import { syncShoppingList, syncShoppingListOfMeal } from './shoppingSync';
@@ -224,44 +223,29 @@ export async function setMealAlt(
 
 /**
  * Marca la comida como cocinada (pone cooked_at) y descuenta los ingredientes de la despensa
- * (principal, alternativa y guarnición; solo los que cambian) con un ajuste atómico en el servidor.
+ * (principal, alternativa y guarnición; solo los que cambian) en la misma transacción.
  * `meal` lleva ya los comensales editados. Devuelve la despensa nueva.
  * Si otro móvil ya la había marcado, no descuenta nada y devuelve la despensa tal cual.
  */
 export async function markCooked(
-  householdId: string,
   meal: MenuMealInfo,
   recipes: Recipe[],
   people: Person[],
   pantry: PantryItem[],
+  catalog: CatalogContext,
 ): Promise<PantryItem[]> {
-  // Primero se marca, y solo si nadie la había marcado ya: así la despensa nunca se resta dos veces.
-  const { data: marked, error } = await supabase
-    .from('menu_meals')
-    .update({ cooked_at: new Date().toISOString() })
-    .eq('id', meal.id)
-    .is('cooked_at', null)
-    .select('id');
+  const { pantry: next, changes } = cookingChanges(meal, recipes, people, pantry, catalog);
+  const unitById = new Map(catalog.ingredients.map((i) => [i.id, i.unit]));
+  const deltas = changes.flatMap((c) => {
+    const unit = unitById.get(c.ingredientId);
+    return unit ? [{ ingredientId: c.ingredientId, delta: c.delta, unit }] : [];
+  });
+  const { data: marked, error } = await supabase.rpc('mark_meal_cooked', {
+    p_meal: meal.id,
+    p_pantry: toPantryRows(deltas),
+  });
   fail(error);
-  if (!marked || marked.length === 0) return pantry;
-
-  const { pantry: next, changes } = cookingChanges(meal, recipes, people, pantry);
-  if (changes.length > 0) {
-    const { ingredients } = await loadCatalog();
-    const unitById = new Map(ingredients.map((i) => [i.id, i.unit]));
-    const deltas = changes.flatMap((c) => {
-      const unit = unitById.get(c.ingredientId);
-      return unit ? [{ ingredientId: c.ingredientId, delta: c.delta, unit }] : [];
-    });
-    try {
-      await adjustPantry(householdId, deltas);
-    } catch (e) {
-      // Sin despensa descontada, la comida no debe quedar cocinada.
-      await supabase.from('menu_meals').update({ cooked_at: null }).eq('id', meal.id);
-      throw e;
-    }
-  }
-  return next;
+  return marked ? next : pantry;
 }
 
 /** Ids de recetas usadas en las `weeksBack` semanas anteriores a `beforeWeekStart`. */

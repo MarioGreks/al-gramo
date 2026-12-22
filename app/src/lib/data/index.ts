@@ -1,4 +1,4 @@
-export { loadCatalog, invalidateCatalog } from './catalog';
+export { loadCatalog, loadCatalogFor, invalidateCatalog } from './catalog';
 export type { Catalog } from './catalog';
 export {
   loadPantryEntries,

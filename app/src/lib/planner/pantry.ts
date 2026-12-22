@@ -7,7 +7,8 @@ import type {
   Recipe,
   ShoppingItem,
 } from './types';
-import { round2, toIngredientUnit } from './units';
+import { resolveProductIngredient, type CatalogContext } from './substitutes';
+import { convertAmount, round2, toIngredientUnit } from './units';
 
 /** Suma `delta` al ingrediente (creándolo si no estaba). Devuelve una despensa nueva. */
 function addToPantry(pantry: PantryItem[], ingredientId: string, delta: number): PantryItem[] {
@@ -42,12 +43,14 @@ export function applyPurchase(
  * Al cocinar: resta lo usado (ingredientes no opcionales × raciones de los comensales)
  * sin bajar de 0. Devuelve la despensa nueva y los cambios realmente aplicados
  * (delta negativo; solo de ingredientes que estaban en la despensa y se han gastado algo).
+ * Con `catalog`, lo que no cubre el ingrediente sale del sustituto que se compró en su lugar.
  */
 export function applyCooking(
   pantry: PantryItem[],
   recipe: Recipe,
   attendeeIds: string[],
   people: Person[],
+  catalog?: CatalogContext,
 ): { pantry: PantryItem[]; changes: PantryChange[] } {
   const portions = attendeeIds.reduce(
     (sum, id) => sum + (people.find((p) => p.id === id)?.portionFactor ?? 0),
@@ -55,14 +58,24 @@ export function applyCooking(
   );
   let next = pantry;
   const changes: PantryChange[] = [];
+  /** Gasta hasta `need` del ingrediente y devuelve cuánto se ha gastado. */
+  const take = (ingredientId: string, need: number) => {
+    const used = Math.min(next.find((p) => p.ingredientId === ingredientId)?.amount ?? 0, need);
+    if (used <= 0) return 0;
+    next = addToPantry(next, ingredientId, -used);
+    changes.push({ ingredientId, delta: -round2(used) });
+    return used;
+  };
   for (const ri of recipe.ingredients) {
     if (ri.optional) continue;
-    const item = next.find((p) => p.ingredientId === ri.ingredientId);
-    if (!item || item.amount <= 0) continue;
-    const used = Math.min(item.amount, ri.amountPerServing * portions);
-    if (used <= 0) continue;
-    next = addToPantry(next, ri.ingredientId, -used);
-    changes.push({ ingredientId: ri.ingredientId, delta: -round2(used) });
+    const need = ri.amountPerServing * portions;
+    const remaining = need - take(ri.ingredientId, need);
+    if (remaining <= 0 || !catalog) continue;
+    const original = catalog.ingredients.find((i) => i.id === ri.ingredientId);
+    const target = resolveProductIngredient(ri.ingredientId, catalog);
+    if (!original || !target || target.id === original.id) continue;
+    const conv = convertAmount(remaining, original.unit, target.unit, original.gramsPerUnit ?? target.gramsPerUnit);
+    if (conv) take(target.id, conv.value);
   }
   return { pantry: next, changes };
 }

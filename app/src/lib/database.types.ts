@@ -312,6 +312,25 @@ export type Database = {
         Args: { p_household: string; p_items: { ingredient_id: string; delta: number; unit: AmountUnit }[] };
         Returns: PantryItem[];
       };
+      check_shopping_item: {
+        Args: { p_item: string; p_checked: boolean; p_pantry: { ingredient_id: string; delta: number; unit: AmountUnit }[] };
+        Returns: boolean;
+      };
+      mark_meal_cooked: {
+        Args: { p_meal: string; p_pantry: { ingredient_id: string; delta: number; unit: AmountUnit }[] };
+        Returns: boolean;
+      };
+      add_menu_meal: {
+        Args: {
+          p_menu: string;
+          p_date: string;
+          p_slot: 'comida' | 'cena';
+          p_recipe: string;
+          p_side: string | null;
+          p_attendees: string[];
+        };
+        Returns: string;
+      };
       replace_shopping_items: {
         Args: { p_household: string; p_menu: string; p_rows: ShoppingItemInsert[] };
         Returns: undefined;
