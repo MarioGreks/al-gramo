@@ -123,13 +123,16 @@ Mientras falten los secretos, el trabajo termina con un aviso y sin fallar.
 3. Regístralo en `src/connectors/index.ts`.
 4. Añade fixtures reales recortados en `test/fixtures/` y pruebas como las de
    `test/mercadona.test.ts`.
-5. Añade el slug a la matriz de `catalogos.yml`. Si el súper bloquea las
+5. Añade un trabajo en `catalogos.yml` (otro `--super <super>`). Si el súper bloquea las
    IPs de GitHub, ejecuta ese conector desde un PC propio (siguiente apartado).
 
 Las reglas de mapeo son comunes a todos los súperes; añade palabras específicas
 solo si hacen falta.
 
-## Plan B: ejecutarlo desde un PC propio (Programador de tareas de Windows)
+## Eroski (y plan B): ejecutarlo desde un PC propio (Programador de tareas de Windows)
+
+Eroski responde 403 a las IPs de GitHub Actions, así que su conector no está en `catalogos.yml`:
+se ejecuta desde un PC propio. Lo mismo sirve para Mercadona si algún día bloquea GitHub.
 
 1. Instala Node 20 o superior y clona el repositorio en `<ruta-del-proyecto>`.
 2. Crea `<ruta-del-proyecto>\.env` con `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y
@@ -140,7 +143,8 @@ solo si hacen falta.
    ```bat
    @echo off
    cd /d "<ruta-del-proyecto>\scrapers"
-   call npm run sync -- --super mercadona >> out\sincronizar.log 2>&1
+   if not exist out mkdir out
+   call npm run sync -- --super eroski >> out\sincronizar.log 2>&1
    ```
 
 5. En el **Programador de tareas**: *Crear tarea básica* → desencadenador *Diariamente*
