@@ -27,7 +27,7 @@ const rule = (slug: string, all: string[], none: string[] = [], cat?: string[]):
   ...(cat ? { cat } : {}),
 });
 
-/** Categoría de verdura/fruta fresca de Mercadona. */
+/** Categoría de verdura/fruta fresca (nombre de Mercadona; los demás súperes lo imitan). */
 const FRESCO = ['fruta y verdura'];
 /** Palabras que delatan platos preparados o derivados, no el ingrediente en bruto. */
 const ELABORADO = [
@@ -43,7 +43,7 @@ export const MAPPING_RULES: MappingRule[] = [
   rule('tomate_frito', ['tomate', 'frito*'], ['ketchup', 'pizza', 'atun', 'bonito', 'sardina', 'caballa']),
   rule('tomate', ['tomate'], ['seco*', 'frito', 'ketchup', 'concentrad*', 'gazpacho', 'zumo', 'salsa', 'sofrito'], FRESCO),
   rule('cebolleta', ['cebolleta'], [], FRESCO),
-  rule('cebolla', ['cebolla'], ['frita*', 'crujiente*', 'en polvo', 'caramelizad*'], FRESCO),
+  rule('cebolla', ['cebolla'], ['lechuga', 'frita*', 'crujiente*', 'en polvo', 'caramelizad*'], FRESCO),
   rule('ajo', ['ajo'], ['polvo', 'granulad*', 'laminad*', 'negro*', 'salsa', 'chips', 'aceite', 'aroma*'], FRESCO),
   rule('patata', ['patata'], ['frita*', 'chips', 'congelad*', 'pure', 'ensaladilla', 'tortilla', 'gajo*', 'bravas'], FRESCO),
   rule('boniato', ['boniato|batata'], [], FRESCO),
@@ -108,7 +108,7 @@ export const MAPPING_RULES: MappingRule[] = [
   rule('conejo', ['conejo'], ['pate'], ['carne']),
 
   // ------------------------------------------------------- charcutería y quesos
-  rule('jamon_serrano', ['jamon', 'serrano*|curado*|iberico*|reserva|gran reserva|paleta'], ['cocido*', 'york', 'queso', 'pizza', 'sandwich', 'croqueta*'], ['charcuteria']),
+  rule('jamon_serrano', ['jamon', 'serrano*|curado*|iberico*|reserva|gran reserva|paleta'], ['pato', 'cocido*', 'york', 'queso', 'pizza', 'sandwich', 'croqueta*'], ['charcuteria']),
   rule('jamon_cocido', ['jamon', 'cocido*|york|fiambre|lonchas|loncheado*'], ['serrano*', 'curado*', 'queso', 'pizza', 'sandwich', 'croqueta*', 'pavo'], ['charcuteria']),
   rule('chorizo', ['chorizo*'], ['pizza', 'pate', 'sandwich', 'croqueta*', 'sobrasada', 'lenteja', 'paella', 'salsa'], ['charcuteria']),
   rule('panceta', ['panceta*|bacon|beicon'], ['queso', 'pizza', 'salsa', 'carbonara', 'dados', 'sandwich'], ['charcuteria|carne']),
@@ -125,8 +125,8 @@ export const MAPPING_RULES: MappingRule[] = [
   rule('queso_curado', ['queso', 'curado*|semicurado*|viejo|manchego|tierno|oveja|parmesano|gouda|edam|emmental|tabla'], ['rallad*', 'cabra', 'fresco*', 'untar', 'crema', 'pizza', 'tarta', 'fundido*', 'lonchas', 'snack'], ['charcuteria|quesos']),
 
   // ----------------------------------------------------------- pescado y marisco
-  rule('gambas_congeladas', ['gamba|langostino', 'congelad*|ultracongelad*|pelad*'], ['rebozad*', 'empanad*', 'croqueta*', 'ensalada', 'surtido', 'paella', 'arroz']),
-  rule('gambas', ['gamba|langostino'], ['congelad*', 'ultracongelad*', 'rebozad*', 'empanad*', 'croqueta*', 'ensalada', 'surtido', 'paella', 'arroz', 'surimi'], ['pescado|marisco']),
+  rule('gambas_congeladas', ['gamba|langostino', 'congelad*|ultracongelad*|pelad*'], ['gula*', 'rebozad*', 'empanad*', 'croqueta*', 'ensalada', 'surtido', 'paella', 'arroz']),
+  rule('gambas', ['gamba|langostino'], ['gula*', 'congelad*', 'ultracongelad*', 'rebozad*', 'empanad*', 'croqueta*', 'ensalada', 'surtido', 'paella', 'arroz', 'surimi'], ['pescado|marisco']),
   // La pescadilla va antes que la merluza: "Pescadilla de merluza" es pescadilla.
   rule('pescadilla', ['pescadilla'], ['rebozad*', 'empanad*', 'croqueta*', 'palitos', 'ahumad*'], ['pescado|marisco']),
   rule('merluza_congelada', ['merluza'], ['rebozad*', 'empanad*', 'croqueta*', 'palitos', 'nugget*', 'romana', 'varitas', 'surimi', 'pate', 'conserva', 'lata'], ['congelad*|ultracongelad*']),
@@ -145,8 +145,8 @@ export const MAPPING_RULES: MappingRule[] = [
 
   // ------------------------------------------------------------ lácteos y huevos
   rule('huevo', ['huevo'], ['codorniz', 'chocolate', 'kinder', 'pasta', 'fideo', 'tallarin', 'nido', 'duro*', 'cocid*', 'liquid*', 'clara*', 'yema*', 'hilado', 'mayonesa', 'tortilla', 'ensalada', 'sorpresa'], ['huevos']),
-  rule('leche_sin_lactosa', ['leche', 'sin lactosa'], ['batido*', 'condensad*', 'evaporad*', 'crecimiento', 'infantil', 'chocolate', 'cacao', 'cafe', 'fermentad*', 'kefir', 'yogur', 'merengada', 'crema', 'arroz', 'flan', 'natilla*', 'bebida*'], ['leche']),
-  rule('leche', ['leche'], ['batido*', 'condensad*', 'evaporad*', 'crecimiento', 'infantil', 'chocolate', 'cacao', 'cafe', 'fermentad*', 'kefir', 'yogur', 'merengada', 'crema', 'arroz', 'flan', 'natilla*', 'bebida*', 'coco', 'sabor*', 'caramelo', 'fresa', 'vainilla', 'polvo', 'nata', 'avena', 'soja', 'almendra', 'sin lactosa', 'lactea*', 'cabra', 'oveja', 'limpiadora', 'corporal', 'bebe', 'galleta', 'cereal*', 'cuajada', 'helado'], ['huevos, leche|leche']),
+  rule('leche_sin_lactosa', ['leche', 'sin lactosa'], ['dulce de leche', 'evaporizada', 'batido*', 'condensad*', 'evaporad*', 'crecimiento', 'infantil', 'chocolate', 'cacao', 'cafe', 'fermentad*', 'kefir', 'yogur', 'merengada', 'crema', 'arroz', 'flan', 'natilla*', 'bebida*'], ['leche']),
+  rule('leche', ['leche'], ['dulce de leche', 'evaporizada', 'batido*', 'condensad*', 'evaporad*', 'crecimiento', 'infantil', 'chocolate', 'cacao', 'cafe', 'fermentad*', 'kefir', 'yogur', 'merengada', 'crema', 'arroz', 'flan', 'natilla*', 'bebida*', 'coco', 'sabor*', 'caramelo', 'fresa', 'vainilla', 'polvo', 'nata', 'avena', 'soja', 'almendra', 'sin lactosa', 'lactea*', 'cabra', 'oveja', 'limpiadora', 'corporal', 'bebe', 'galleta', 'cereal*', 'cuajada', 'helado'], ['huevos, leche|leche']),
   rule('bebida_avena', ['bebida*|leche', 'avena'], ['cereal*', 'galleta', 'yogur', 'barrita*', 'chocolate', 'cafe', 'barista'], ['leche|huevos, leche']),
   rule('yogur_griego', ['yogur', 'griego*'], ['fresa', 'limon', 'sabor*', 'miel', 'coco', 'fruta*', 'frutas', 'arandano*', 'melocoton', 'stracciatella', 'cereza', 'mango', 'vainilla', 'piña', 'higo', 'mermelada', 'cereal*', 'frutos', 'bifidus']),
   rule('yogur_natural', ['yogur', 'natural*'], ['griego*', 'sabor*', 'fruta*', 'coco', 'soja', 'vegetal*', 'azucarad*', 'macedonia', 'fresa', 'limon', 'bifidus', 'liquid*', 'beber', 'pienso'], ['yogures|postres']),
@@ -194,7 +194,7 @@ export const MAPPING_RULES: MappingRule[] = [
   rule('harina_maiz', ['harina', 'maiz']),
   rule('harina_maiz', ['maicena|maizena']),
   rule('harina_trigo', ['harina'], ['maiz', 'arroz', 'avena', 'garbanzo', 'almendra', 'espelta', 'centeno', 'castana*', 'coco', 'lino', 'sin gluten', 'tempura', 'pan', 'preparad*', 'bizcocho*', 'lentejas', 'soja', 'quinoa', 'cereal*', 'galleta', 'tapioca', 'trigo sarraceno', 'sarraceno']),
-  rule('azucar', ['azucar*'], ['sin azucar*', 'caramel*', 'chicle*', 'edulcorante*', 'sacarina', 'sucralosa', 'stevia', 'mermelada*', 'chocolate', 'cacao', 'cereal*', 'galleta', 'bebida*', 'refresco*', 'yogur', 'zumo', 'bajo en azucar*', 'moreno*', 'glass*', 'vainillad*', 'avainillad*', 'sobres'], ['azucar']),
+  rule('azucar', ['azucar*'], ['sirope', 'panela', 'azucarito*', 'glace', 'sin azucar*', 'caramel*', 'chicle*', 'edulcorante*', 'sacarina', 'sucralosa', 'stevia', 'mermelada*', 'chocolate', 'cacao', 'cereal*', 'galleta', 'bebida*', 'refresco*', 'yogur', 'zumo', 'bajo en azucar*', 'moreno*', 'glass*', 'vainillad*', 'avainillad*', 'sobres'], ['azucar']),
   rule('miel', ['miel'], ['pan', 'cereal*', 'galleta', 'mostaza', 'turron', 'barrita*', 'yogur', 'granola', 'cacahuete', 'frutos secos', 'vinagre', 'salsa', 'te', 'infusion*', 'jamon', 'cerdo', 'pollo', 'queso', 'caramelo*', 'pastel*', 'bizcocho*', 'tostad*', 'copos', 'muesli', 'snack', 'bebida*', 'leche', 'almendra', 'sesamo', 'limon'], ['azucar|aceite, especias|cereales|cacao|desayuno']),
   rule('cacao_polvo', ['cacao', 'polvo|puro|desgrasad*|0'], ['crema', 'untar', 'barrita*', 'galleta', 'yogur', 'batido*', 'cereal*', 'chocolate']),
   rule('galletas_maria', ['galleta', 'maria'], ['chocolate', 'relleno*', 'cacao']),
@@ -244,7 +244,7 @@ export const MAPPING_RULES: MappingRule[] = [
   rule('menestra_congelada', ['menestra'], ['crema', 'lata'], ['congelados']),
 
   // -------------------------------------------------------------------- bebidas
-  rule('zumo_naranja', ['zumo', 'naranja'], ['multifruta*', 'tomate', 'mango', 'pina', 'manzana', 'melocoton', 'zanahoria', 'limon', 'pomelo', 'uva', 'granada', 'platano', 'fresa', 'mandarina', 'kiwi', 'pera', 'frutas', 'vitamin*', 'lima', 'mosto', 'smoothie', 'nectar', 'cerveza', 'refresco*']),
+  rule('zumo_naranja', ['zumo', 'naranja'], ['agua', 'multifruta*', 'tomate', 'mango', 'pina', 'manzana', 'melocoton', 'zanahoria', 'limon', 'pomelo', 'uva', 'granada', 'platano', 'fresa', 'mandarina', 'kiwi', 'pera', 'frutas', 'vitamin*', 'lima', 'mosto', 'smoothie', 'nectar', 'cerveza', 'refresco*']),
   rule('vino_blanco', [], ['vinagre', 'espumoso*', 'cava', 'sangria', 'tinto de verano', 'sin alcohol', 'cocina', 'rosado*', 'tinto*'], ['vino blanco']),
   rule('vino_tinto', [], ['vinagre', 'espumoso*', 'cava', 'sangria', 'tinto de verano', 'sin alcohol', 'cocina', 'rosado*', 'blanco*'], ['vino tinto']),
   rule('cerveza', ['cerveza'], ['vinagre', 'salsa', 'sin alcohol', 'radler', 'limon', 'pan', 'queso', 'snack'], ['bodega|cerveza']),

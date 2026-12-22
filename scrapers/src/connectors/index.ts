@@ -3,10 +3,12 @@
  * (cumpliendo la interfaz Connector) y regístralo aquí.
  */
 import type { Connector } from '../types.js';
+import { createEroskiConnector } from './eroski.js';
 import { createMercadonaConnector } from './mercadona.js';
 
 const factories: Record<string, () => Connector> = {
   mercadona: () => createMercadonaConnector(),
+  eroski: () => createEroskiConnector(),
 };
 
 export const AVAILABLE_SUPERMARKETS = Object.keys(factories);

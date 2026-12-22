@@ -174,7 +174,7 @@ await comprobar('Ingredientes en "ud" con grams_per_unit', async () => {
   const r = await db.query(`select slug from ingredients where unit = 'ud' and grams_per_unit is null`);
   return r.rows.length === 0 || r.rows.map((x) => x.slug).join(', ');
 });
-await comprobar('Supermercados insertados (5)', async () => (await cuenta('select count(*) n from supermarkets')) === 5);
+await comprobar('Supermercados insertados (6)', async () => (await cuenta('select count(*) n from supermarkets')) === 6);
 await comprobar('Publicación realtime con 4 tablas', async () => {
   const n = await cuenta(`select count(*) n from pg_publication_tables where pubname = 'supabase_realtime'`);
   return n === 4 || `hay ${n}`;

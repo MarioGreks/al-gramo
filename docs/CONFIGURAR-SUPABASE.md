@@ -26,10 +26,11 @@ En el proyecto, abre **SQL Editor** y ejecuta, en este orden, el contenido de es
 10. `supabase/migrations/20261205000001_reescalado_recetas.sql`
 11. `supabase/migrations/20261222000001_pasos_atomicos.sql`
 12. `supabase/migrations/20261222000002_limite_ia.sql`
-13. `supabase/seed/01_ingredientes.sql`
-14. `supabase/seed/02_recetas.sql`
-15. `supabase/seed/03_recetas_1_3.sql`
-16. `supabase/seed/04_recetas_1_4.sql`
+13. `supabase/migrations/20261222000003_eroski.sql`
+14. `supabase/seed/01_ingredientes.sql`
+15. `supabase/seed/02_recetas.sql`
+16. `supabase/seed/03_recetas_1_3.sql`
+17. `supabase/seed/04_recetas_1_4.sql`
 
 Cuando se añada una migración nueva a `supabase/migrations/`, basta con ejecutar solo esa en
 el SQL Editor (en orden de fecha si hay varias pendientes).

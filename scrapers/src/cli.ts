@@ -78,8 +78,8 @@ async function main(): Promise<void> {
       if (result.ok) {
         products.push({ ...result.product, ingredientSlug: matchIngredient(result.product) });
       } else {
-        const p = item.product as { id?: unknown; display_name?: unknown };
-        stats.discarded.push({ externalId: String(p.id), name: String(p.display_name), reason: result.reason });
+        const p = item.product as { id?: unknown; display_name?: unknown; name?: unknown };
+        stats.discarded.push({ externalId: String(p.id), name: String(p.display_name ?? p.name), reason: result.reason });
       }
     }
   } else {
