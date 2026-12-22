@@ -30,14 +30,6 @@ export function parseMenuPrefs(raw: unknown): MenuPrefs {
   };
 }
 
-export function samePrefs(a: MenuPrefs, b: MenuPrefs): boolean {
-  return (
-    a.maxPrepWeekday === b.maxPrepWeekday &&
-    a.maxPrepWeekend === b.maxPrepWeekend &&
-    a.weeklyBudget === b.weeklyBudget
-  );
-}
-
 /**
  * Importe escrito en el campo (admite coma decimal). Vacío = sin límite (null);
  * texto no válido o menor o igual que 0 = undefined.

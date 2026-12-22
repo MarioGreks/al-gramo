@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ing, person, prod, recipe, week } from './fixtures';
-import { MAX_ALT_PER_WEEK, generateWeekMenu, suggestAlternatives, type GenerateMenuInput } from './menu';
+import { MAX_ALT_PER_WEEK, generateWeekMenu, suggestAlternatives, withoutCooked, type GenerateMenuInput } from './menu';
 import { mealConflicts } from './parts';
 import type { MenuAssignment, Recipe } from './types';
 
@@ -150,7 +150,7 @@ describe('generateWeekMenu: restricciones', () => {
 });
 
 describe('generateWeekMenu: puntuación', () => {
-  it('la despensa favorece las recetas que la gastan (sobre todo las sobras)', () => {
+  it('la despensa favorece las recetas que la gastan', () => {
     const recipes = [
       recipe('con-lentejas', 'legumbre', [['lentejas', 100], ['tomate', 50]]),
       recipe('sin-lentejas', 'verdura', [['cebolla', 100], ['tomate', 50]]),
@@ -158,7 +158,7 @@ describe('generateWeekMenu: puntuación', () => {
     const slots = [{ date: '2026-11-30', slot: 'comida' as const, attendeeIds: ['p1', 'p2'] }];
     for (let seed = 1; seed <= 15; seed++) {
       const menu = generateWeekMenu(
-        input({ recipes, slots, seed, pantry: [{ ingredientId: 'i-lentejas', amount: 500, isLeftover: true }] }),
+        input({ recipes, slots, seed, pantry: [{ ingredientId: 'i-lentejas', amount: 500 }] }),
       );
       expect(menu[0].recipeId).toBe('con-lentejas');
     }
@@ -393,5 +393,21 @@ describe('alérgicos', () => {
     expect(conflicts({ sideRecipeId: 'side' })).toEqual(['p1']);
     expect(conflicts({ recipeId: 'extras' })).toEqual(['p1']);
     expect(conflicts({})).toEqual([]);
+  });
+});
+
+describe('withoutCooked', () => {
+  it('quita los huecos y las recetas ya cocinadas, y el menú nuevo no los repite', () => {
+    const slots = week(['p1', 'p2'], 3);
+    const meal = (i: number, recipeId: string, cookedAt: string | null) => ({ ...slots[i], recipeId, cookedAt });
+    const left = withoutCooked(slots, manyRecipes(), [
+      meal(0, 'arroz-1', '2026-11-30T14:00:00Z'),
+      meal(1, 'pasta-1', null),
+    ]);
+    expect(left.slots).toEqual(slots.slice(1));
+    expect(left.recipes.map((r) => r.id)).toEqual(manyRecipes().map((r) => r.id).filter((id) => id !== 'arroz-1'));
+    for (let seed = 1; seed <= 15; seed++) {
+      expect(ids(generateWeekMenu(input({ ...left, seed })))).not.toContain('arroz-1');
+    }
   });
 });

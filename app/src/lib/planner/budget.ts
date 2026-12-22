@@ -1,4 +1,4 @@
-import { suggestAlternatives, type MenuContext } from './menu';
+import { sideFor, suggestAlternatives, type MenuContext } from './menu';
 import { buildShoppingList, type BuildShoppingListInput } from './shopping';
 import type { MealSlotPlan, MenuAssignment } from './types';
 
@@ -33,7 +33,6 @@ export type FitBudgetResult = {
  */
 export function fitBudget(input: FitBudgetInput): FitBudgetResult {
   const { budget, assignments: initial, ...rest } = input;
-  const { recipes } = rest;
   const totalOf = (assignments: MenuAssignment[]) => buildShoppingList({ ...rest, assignments }).total;
 
   let assignments = initial;
@@ -53,34 +52,37 @@ export function fitBudget(input: FitBudgetInput): FitBudgetResult {
       assignments,
     };
 
-    let best: { index: number; recipeId: string; total: number } | null = null;
+    let best: { assignments: MenuAssignment[]; total: number } | null = null;
     for (let index = 0; index < assignments.length; index++) {
-      if (!assignments[index].recipeId) continue;
+      const current = assignments[index];
+      if (!current.recipeId) continue;
+      // La guarnición no depende del plato: se calcula una vez por hueco.
+      let side: string | null | undefined;
       for (const alt of suggestAlternatives(index, context, ALTERNATIVES_PER_SLOT)) {
-        const candidate = assignments.map((a, i) => (i === index ? { ...a, recipeId: alt.id } : a));
+        const next: MenuAssignment = {
+          ...current,
+          recipeId: alt.id,
+          altRecipeId: null,
+          altAttendeeIds: [],
+          sideRecipeId: null,
+        };
+        delete next.reason; // el aviso del plato anterior ya no aplica
+        const candidate = assignments.map((a, i) => (i === index ? next : a));
+        if (alt.tags?.includes('pide_guarnicion')) {
+          if (side === undefined) {
+            side = current.sideRecipeId ?? sideFor(alt, index, { ...context, assignments: candidate });
+          }
+          next.sideRecipeId = side;
+        }
         const t = totalOf(candidate);
         if (best === null || t < best.total - 1e-9) {
-          best = { index, recipeId: alt.id, total: t };
+          best = { assignments: candidate, total: t };
         }
       }
     }
     if (best === null || best.total >= total - 1e-9) break;
-
-    const chosen = best;
-    assignments = assignments.map((a, i) => {
-      if (i !== chosen.index) return a;
-      const newRecipe = recipes.find((r) => r.id === chosen.recipeId);
-      const next: MenuAssignment = {
-        ...a,
-        recipeId: chosen.recipeId,
-        altRecipeId: null,
-        altAttendeeIds: [],
-        sideRecipeId: newRecipe?.tags?.includes('pide_guarnicion') ? (a.sideRecipeId ?? null) : null,
-      };
-      delete next.reason; // el aviso del plato anterior ya no aplica
-      return next;
-    });
-    total = chosen.total;
+    assignments = best.assignments;
+    total = best.total;
   }
 
   return { assignments, total, withinBudget: total <= budget + EPS };

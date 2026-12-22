@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { fitBudget, type FitBudgetInput } from './budget';
+import { generateWeekMenu } from './menu';
+import { buildShoppingList } from './shopping';
 import { ing, person, prod, recipe, week } from './fixtures';
 import type { MenuAssignment } from './types';
 
@@ -89,6 +91,35 @@ describe('fitBudget', () => {
       expect(a.altRecipeId ?? null).toBeNull();
       expect(a.altAttendeeIds ?? []).toEqual([]);
       expect(a.sideRecipeId ?? null).toBeNull();
+    }
+  });
+
+  it('un plato barato que pide guarnición llega con ella puesta', () => {
+    const wanting = cheap.map((r) => ({ ...r, tags: ['pide_guarnicion'] }));
+    const side = recipe('patatas', 'guarnicion', [['patata', 100]]);
+    const r = fitBudget(base(1, { recipes: [...dear, ...wanting, side] }));
+    const swapped = r.assignments.filter((a) => a.recipeId?.startsWith('barata'));
+    expect(swapped.length).toBeGreaterThan(0);
+    swapped.forEach((a) => expect(a.sideRecipeId).toBe('patatas'));
+  });
+
+  it('el total coincide con la lista de lo devuelto, con alternativas y guarniciones', () => {
+    const recipes = [
+      ...dear.map((r, i) => (i % 2 ? { ...r, tags: ['pide_guarnicion'] } : r)),
+      ...cheap.map((r, i) => (i % 2 ? r : { ...r, tags: ['pide_guarnicion'] })),
+      recipe('trampa', 't1', [['alergeno', 500]]),
+      recipe('patatas', 'guarnicion', [['patata', 300]]),
+      recipe('tacos', 'guarnicion', [['solomillo', 100]]),
+    ];
+    const ppl = [person('p1', { allergens: ['gluten'] }), person('p2'), person('p3')];
+    for (let seed = 1; seed <= 15; seed++) {
+      const slots = week(['p1', 'p2', 'p3'], 3);
+      const input = { recipes, ingredients, people: ppl, pantry: [], products };
+      const assignments = generateWeekMenu({ ...input, slots, recentRecipeIds: [], seed });
+      for (const budget of [1, 60]) {
+        const r = fitBudget({ ...input, seed, assignments, budget });
+        expect(r.total).toBe(buildShoppingList({ ...input, assignments: r.assignments }).total);
+      }
     }
   });
 });

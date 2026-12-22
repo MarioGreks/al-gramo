@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ing, person, prod, recipe } from './fixtures';
-import { applyCooking, applyPurchase, markAsLeftovers } from './pantry';
+import { applyCooking, applyPurchase } from './pantry';
 import type { PantryItem } from './types';
 
 const arroz = ing('arroz');
@@ -59,16 +59,5 @@ describe('applyCooking', () => {
     const { pantry: next, changes } = applyCooking([], r, ['a'], people);
     expect(next).toEqual([]);
     expect(changes).toEqual([]);
-  });
-});
-
-describe('markAsLeftovers', () => {
-  it('marca como sobra lo que queda', () => {
-    const next = markAsLeftovers([
-      { ingredientId: 'x', amount: 5 },
-      { ingredientId: 'y', amount: 0 },
-    ]);
-    expect(next[0].isLeftover).toBe(true);
-    expect(next[1].isLeftover).toBeUndefined();
   });
 });

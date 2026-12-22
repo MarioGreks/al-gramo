@@ -5,7 +5,6 @@ import { buildShoppingList } from '@/lib/planner';
 import { ing, prod } from '@/lib/planner/fixtures';
 
 import {
-  aisleLabel,
   detailLine,
   formatAmount,
   formatPrice,
@@ -63,7 +62,6 @@ describe('formatos', () => {
     expect(normalizeAisle('carne')).toBe('carne');
     expect(normalizeAisle('inventado')).toBe('otros');
     expect(normalizeAisle(null)).toBe('otros');
-    expect(aisleLabel('lacteos_huevos')).toBe('Lácteos y huevos');
   });
 });
 

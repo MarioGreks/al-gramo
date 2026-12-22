@@ -2,6 +2,15 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
+## 2026-12-22: arreglos del audit
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Recetas con ingredientes a mano | No se asignan solas a quien tiene alergias; a mano, con confirmación | No se sabe qué alérgenos llevan. |
+| Ingredientes opcionales | Cuentan para las alergias | Un alérgeno opcional sigue siendo un alérgeno. |
+| Límite de IA | 20 usos por persona y día, 1000 en total | Proteger la cuota gratuita de Gemini. |
+| Lectura parcial de Mercadona | Se sube lo leído, no se desactiva nada y la tarea falla | Mejor un aviso que perder productos buenos. |
+
 ## 2026-12-05: recuperar el hogar sin Google (P2)
 
 | Decisión | Elegida | Motivo |

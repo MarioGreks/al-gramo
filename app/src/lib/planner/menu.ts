@@ -1,7 +1,7 @@
 import { applyCooking } from './pantry';
 import { mealParts, recipeAllergens } from './parts';
 import { totalPortions } from './shopping';
-import { resolveProductIngredient } from './substitutes';
+import { productsByIngredient, resolveProductIngredient } from './substitutes';
 import { isSide } from './types';
 import type {
   Ingredient,
@@ -18,7 +18,7 @@ import { convertAmount } from './units';
 /**
  * Puntuación de una receta para un hueco (mayor = mejor):
  *
- *   score = W_PANTRY × pantryScore          (0..2 aprox.; sobras pesan el doble)
+ *   score = W_PANTRY × pantryScore          (0..1)
  *         + W_COST   × (1 − costNorm)       (0 = la más cara, 1 = la más barata)
  *         − P_CONSECUTIVE si hay otra receta de la misma categoría el mismo día o ±1 día
  *         − P_RECENT      si estaba en recentRecipeIds (semanas anteriores)
@@ -149,8 +149,7 @@ function costPerServingMap(ctx: MenuContext): Map<string, number> {
     if (ing && target) {
       // € por 1 unidad del ingrediente original = (1 ud original → unidad del sustituto) × coste del sustituto
       const toTarget = convertAmount(1, ing.unit, target.unit, ing.gramsPerUnit ?? target.gramsPerUnit);
-      for (const p of ctx.products) {
-        if (p.ingredientId !== target.id) continue;
+      for (const p of productsByIngredient(ctx.products).get(target.id) ?? []) {
         const toProduct = convertAmount(1, target.unit, p.packageUnit, target.gramsPerUnit);
         if (!toProduct || !toTarget) continue;
         // unitPrice es €/kg, €/l o €/ud
@@ -211,7 +210,7 @@ function pantryScore(recipe: Recipe, portions: number, pantry: PantryItem[]): nu
     const have = pantry.find((p) => p.ingredientId === ri.ingredientId);
     if (!have || have.amount <= 0) continue;
     const need = ri.amountPerServing * Math.max(portions, 1);
-    sum += Math.min(1, have.amount / need) * (have.isLeftover ? 2 : 1);
+    sum += Math.min(1, have.amount / need);
   }
   return sum / lines.length;
 }
@@ -394,6 +393,21 @@ function makeHelpers(ctx: MenuContext) {
 }
 
 // ---------------------------------------------------------------- API
+
+/** Huecos y recetas que quedan por generar: lo ya cocinado no se vuelve a llenar ni a repetir. */
+export function withoutCooked(
+  slots: MealSlotPlan[],
+  recipes: Recipe[],
+  meals: { date: string; slot: string; recipeId: string; cookedAt: string | null }[],
+): { slots: MealSlotPlan[]; recipes: Recipe[] } {
+  const cooked = meals.filter((m) => m.cookedAt);
+  const taken = new Set(cooked.map((m) => `${m.date}|${m.slot}`));
+  const used = new Set(cooked.map((m) => m.recipeId));
+  return {
+    slots: slots.filter((s) => !taken.has(`${s.date}|${s.slot}`)),
+    recipes: recipes.filter((r) => !used.has(r.id)),
+  };
+}
 
 /**
  * Genera el menú de la semana de forma voraz: los huecos con menos recetas válidas primero,

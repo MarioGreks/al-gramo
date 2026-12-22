@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { NO_PREFS, parseBudgetText, parseMenuPrefs, prefsChipLabels, samePrefs } from './menuPrefs';
+import { NO_PREFS, parseBudgetText, parseMenuPrefs, prefsChipLabels } from './menuPrefs';
 
 describe('parseMenuPrefs', () => {
   it('lo que falta o es inválido queda sin límite', () => {
@@ -12,8 +12,6 @@ describe('parseMenuPrefs', () => {
   it('lee números válidos', () => {
     const p = parseMenuPrefs({ maxPrepWeekday: 40, maxPrepWeekend: null, weeklyBudget: 60.5 });
     expect(p).toEqual({ maxPrepWeekday: 40, maxPrepWeekend: null, weeklyBudget: 60.5 });
-    expect(samePrefs(p, { ...p })).toBe(true);
-    expect(samePrefs(p, NO_PREFS)).toBe(false);
   });
 });
 

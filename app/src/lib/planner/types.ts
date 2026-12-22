@@ -77,8 +77,6 @@ export type PantryItem = {
   ingredientId: string;
   /** En la unidad del ingrediente. */
   amount: number;
-  /** Marca lo que sobró de una compra anterior: el menú lo prioriza. */
-  isLeftover?: boolean;
 };
 
 /** Un hueco del menú (día + comida/cena) con quién come. */

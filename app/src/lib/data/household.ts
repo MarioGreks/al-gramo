@@ -33,14 +33,20 @@ export async function supermarketIdBySlug(slug: string): Promise<string | null> 
 }
 
 const ID_CHUNK = 150;
+const PRODUCTS_TTL_MS = 3 * 60 * 60 * 1000;
+const productsCache = new Map<string, { at: number; products: Product[] }>();
 
 /**
  * Productos activos del supermercado asociados a alguno de los ingredientes.
  * Devuelve [] si no hay (la tabla puede estar vacía).
+ * Se guarda 3 horas en memoria y devuelve el mismo array: no modificarlo.
  */
 export async function loadProducts(supermarketId: string, ingredientIds: string[]): Promise<Product[]> {
-  const unique = [...new Set(ingredientIds)];
+  const unique = [...new Set(ingredientIds)].sort();
   if (unique.length === 0) return [];
+  const key = `${supermarketId}:${unique.join(',')}`;
+  const cached = productsCache.get(key);
+  if (cached && Date.now() - cached.at < PRODUCTS_TTL_MS) return cached.products;
   // Se trocea la lista de ids para no desbordar la longitud de la URL.
   const chunks: string[][] = [];
   for (let i = 0; i < unique.length; i += ID_CHUNK) chunks.push(unique.slice(i, i + ID_CHUNK));
@@ -49,7 +55,7 @@ export async function loadProducts(supermarketId: string, ingredientIds: string[
       fetchAll((from, to) =>
         supabase
           .from('products')
-          .select('*')
+          .select('id, ingredient_id, name, package_amount, package_unit, price, unit_price')
           .eq('supermarket_id', supermarketId)
           .eq('is_active', true)
           .not('ingredient_id', 'is', null)
@@ -59,5 +65,7 @@ export async function loadProducts(supermarketId: string, ingredientIds: string[
       ),
     ),
   );
-  return mapProducts(results.flat());
+  const products = mapProducts(results.flat());
+  if (products.length > 0) productsCache.set(key, { at: Date.now(), products });
+  return products;
 }

@@ -20,6 +20,7 @@ import {
   generateWeekMenu,
   sideFor,
   suggestAlternatives,
+  withoutCooked,
   type MealSlot,
   type MealSlotPlan,
   type MenuAssignment,
@@ -91,9 +92,9 @@ export function useWeekMenu(householdId: string, week: string, filters?: PrepFil
     async (prefs: MenuPrefs): Promise<GenerateOutcome | null> => {
       if (!current) return null;
       const count = await bumpRegenCount(householdId, week);
-      const slots = weekSlots(week, current.ctx.people);
+      const { slots, recipes } = withoutCooked(weekSlots(week, current.ctx.people), current.ctx.recipes, current.meals);
       const seed = `${householdId}:${week}:${count}`;
-      const ctx = { ...current.ctx, filters: prepFilters(prefs) };
+      const ctx = { ...current.ctx, recipes, filters: prepFilters(prefs) };
       let assignments = generateWeekMenu({ ...ctx, slots, seed });
       let total = buildShoppingList({ ...ctx, assignments }).total;
       let withinBudget = true;

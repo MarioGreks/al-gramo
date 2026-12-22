@@ -75,11 +75,17 @@ export function mapPantryItem(row: PantryRow): PantryItem {
   return { ingredientId: row.ingredient_id, amount: num(row.amount, 0) };
 }
 
+/** Columnas de `products` que usa mapProduct (las mismas que pide loadProducts). */
+type ProductColumns = Pick<
+  ProductRow,
+  'id' | 'ingredient_id' | 'name' | 'package_amount' | 'package_unit' | 'price' | 'unit_price'
+>;
+
 /**
  * Producto del planificador. Devuelve null si la fila no es utilizable
  * (sin ingrediente asociado, sin formato de envase o sin precio).
  */
-export function mapProduct(row: ProductRow): Product | null {
+export function mapProduct(row: ProductColumns): Product | null {
   if (!row.ingredient_id || !row.package_unit) return null;
   const packageAmount = num(row.package_amount, 0);
   if (packageAmount <= 0 || row.price === null || row.price === undefined) return null;
@@ -104,6 +110,6 @@ export function unitPriceFromPackage(price: number, packageAmount: number, unit:
   return unit === 'ud' ? price / packageAmount : (price / packageAmount) * 1000;
 }
 
-export function mapProducts(rows: ProductRow[]): Product[] {
+export function mapProducts(rows: ProductColumns[]): Product[] {
   return rows.map(mapProduct).filter((p): p is Product => p !== null);
 }

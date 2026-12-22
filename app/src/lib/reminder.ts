@@ -42,11 +42,6 @@ async function writeStored(value: 'on' | 'off'): Promise<void> {
   }
 }
 
-/** Si el usuario ya decidió (true) o es la primera vez (false). */
-export async function hasReminderChoice(): Promise<boolean> {
-  return (await readStored()) !== null;
-}
-
 /** Estado guardado del interruptor (desactivado si nunca se activó). */
 export async function isReminderEnabled(): Promise<boolean> {
   return (await readStored()) === 'on';

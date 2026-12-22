@@ -53,7 +53,6 @@ export {
 export {
   AISLES,
   OTHER_AISLE,
-  aisleLabel,
   aisleRank,
   normalizeAisle,
   formatAmount,

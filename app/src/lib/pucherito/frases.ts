@@ -12,9 +12,6 @@ export const vacioLista =
 export const vacioNevera =
   'Tu nevera está vacía por ahora. Se llena sola cuando tachas la lista de la compra, o puedes añadir algo a mano.';
 
-export const sinPersonas =
-  '¿Quién se sienta a la mesa? Cuéntame quién come en casa y ajusto las raciones.';
-
 export const errorConexion =
   'Vaya, no consigo conectar. Mira si tienes internet y lo intentamos otra vez.';
 
