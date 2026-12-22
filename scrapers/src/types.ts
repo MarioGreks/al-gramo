@@ -31,6 +31,8 @@ export interface FetchStats {
   /** Productos distintos leídos del súper. */
   read: number;
   discarded: DiscardedProduct[];
+  /** Rutas de las subcategorías que no se pudieron leer. */
+  failedCategories: string[];
 }
 
 /** Producto tal como lo devuelve el súper, con su ruta de categorías (para reprocesar sin red). */

@@ -119,7 +119,7 @@ export function createMercadonaConnector(
     normalizeRaw: (item: RawItem) =>
       normalizeMercadonaProduct(item.product as MercadonaProduct, item.categoryPath),
     async *fetchProducts(opts: FetchOptions = {}): AsyncGenerator<NormalizedProduct> {
-      const stats: FetchStats = opts.stats ?? { read: 0, discarded: [] };
+      const stats: FetchStats = opts.stats ?? { read: 0, discarded: [], failedCategories: [] };
       const log = opts.log ?? (() => {});
       const seen = new Set<string>();
 
@@ -140,6 +140,7 @@ export function createMercadonaConnector(
           detail = await client.getJson<MercadonaCategory>(`${BASE_URL}/categories/${sub.id}/?${query}`);
         } catch (err) {
           log(`  aviso: subcategoría ${sub.id} (${sub.path.join(' > ')}) omitida: ${(err as Error).message}`);
+          stats.failedCategories.push(sub.path.join(' > '));
           continue;
         }
         for (const { path, product } of walkProducts(detail)) {

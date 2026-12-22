@@ -64,7 +64,7 @@ async function main(): Promise<void> {
   // En producción exigimos las credenciales antes de descargar nada.
   if (!dryRun) requireSupabaseEnv();
 
-  const stats: FetchStats = { read: 0, discarded: [] };
+  const stats: FetchStats = { read: 0, discarded: [], failedCategories: [] };
   const rawItems: RawItem[] = [];
   const products: MappedProduct[] = [];
 
@@ -117,7 +117,8 @@ async function main(): Promise<void> {
     log('Modo prueba: no se ha tocado Supabase.\n');
   } else {
     log('Subiendo a Supabase...');
-    const result = await syncProducts(args.supermarket, products, undefined, log);
+    const incomplete = stats.failedCategories.length > 0 || args.limitCategories !== undefined;
+    const result = await syncProducts(args.supermarket, products, undefined, log, incomplete);
     log(`Subidos ${result.upserted} productos; desactivados ${result.deactivated}.`);
     if (result.deactivationSkipped) log(`AVISO: ${result.deactivationSkipped}`);
     if (result.unknownSlugs.length > 0) {
@@ -126,6 +127,12 @@ async function main(): Promise<void> {
     log('');
   }
   log(report);
+
+  if (stats.failedCategories.length > 0) {
+    log(`\nERROR: subcategorías sin leer (${stats.failedCategories.length}):`);
+    for (const path of stats.failedCategories) log(`  - ${path}`);
+    process.exitCode = 1;
+  }
 }
 
 main().catch((err: unknown) => {

@@ -25,15 +25,17 @@ connectors/<súper>.ts  →  normalize/units.ts  →  mapping/  →  sync.ts  �
    ingrediente o `null`. Primero mira `overrides.json` (correcciones a mano,
    `externalId → slug`) y después `rules.ts` (reglas ordenadas de la más
    específica a la más general; ver el comentario de cabecera del archivo).
-   Los slugs válidos se leen de `supabase/seed/01_ingredientes.sql`, y un test
+   Los slugs válidos se leen de los `.sql` de `supabase/seed/`, y un test
    falla si una regla o un override usa un slug que no existe.
 4. **Subida** (`src/sync.ts`): upsert en `products` (clave `supermarket_id, external_id`)
    en lotes de 500 con la clave de servicio, y marca `is_active = false` en los
    productos del súper que no se han visto en esta ejecución. Por seguridad no
-   desactiva nada si faltaría más de la mitad del catálogo (lectura incompleta).
+   desactiva nada si faltaría más de la mitad del catálogo ni si la lectura es
+   incompleta (falló alguna subcategoría o se usó `--limit-categories`). Si falló
+   alguna, sube lo leído, lista cuáles y termina con error.
 5. **Informe** (`src/report.ts`): productos leídos, normalizados, descartados (con
    motivo), % con ingrediente y **cobertura de recetas**: qué ingredientes que usan
-   las recetas de `supabase/seed/02_recetas.sql` no tienen ningún producto.
+   las recetas de `supabase/seed/` no tienen ningún producto.
 
 ## Instalación y pruebas
 
@@ -109,7 +111,7 @@ Mientras falten los secretos, el trabajo termina con un aviso y sin fallar.
 1. Comprueba que su fila existe en la tabla `supermarkets` (el `slug` debe coincidir).
 2. Crea `src/connectors/<super>.ts` con una función que devuelva un `Connector`
    (ver `src/types.ts`): `slug`, `fetchProducts(opts)` (iterador asíncrono de
-   `NormalizedProduct`; cuenta lo leído y lo descartado en `opts.stats`, y entrega
+   `NormalizedProduct`; cuenta lo leído y lo descartado en `opts.stats`, apunta en `failedCategories` lo que no pueda leer y entrega
    cada producto en bruto a `opts.rawSink`) y `normalizeRaw(item)` (misma
    normalización sobre un producto en bruto, para `--from-file`).
    Usa `PoliteClient` (`src/http.ts`) para las peticiones y las funciones de

@@ -8,7 +8,7 @@ export interface ReportInput {
   read: number;
   products: MappedProduct[];
   discarded: DiscardedProduct[];
-  /** slug de ingrediente -> nº de recetas que lo usan (de 02_recetas.sql). */
+  /** slug de ingrediente -> nº de recetas que lo usan (de supabase/seed/). */
   recipeUsage: Map<string, number>;
 }
 
@@ -53,7 +53,7 @@ export function buildReport(input: ReportInput): string {
   lines.push(`Con ingrediente asociado: ${mapped} de ${products.length} (${pct(mapped, products.length)} %)`);
 
   if (recipeUsage.size === 0) {
-    lines.push('Cobertura de recetas: no disponible (no se encontró supabase/seed/02_recetas.sql).');
+    lines.push('Cobertura de recetas: no disponible (no se encontraron recetas en supabase/seed/).');
   } else {
     const cov = computeCoverage(products, recipeUsage);
     lines.push(

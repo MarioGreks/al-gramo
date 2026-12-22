@@ -121,7 +121,7 @@ describe('conector con cliente simulado', () => {
 
   async function collect(limit?: number) {
     calls.length = 0;
-    const stats: FetchStats = { read: 0, discarded: [] };
+    const stats: FetchStats = { read: 0, discarded: [], failedCategories: [] };
     const out: NormalizedProduct[] = [];
     const connector = createMercadonaConnector({ warehouse: 'tst1', client: fake });
     for await (const p of connector.fetchProducts({ limitCategories: limit, stats })) out.push(p);
@@ -139,6 +139,20 @@ describe('conector con cliente simulado', () => {
   it('respeta limitCategories', async () => {
     await collect(1);
     expect(calls).toHaveLength(2); // árbol + 1 subcategoría
+  });
+
+  it('apunta la subcategoría que falla y sigue con las demás', async () => {
+    const flaky = {
+      getJson: (url: string) =>
+        url.includes('/categories/112/') ? Promise.reject(new Error('HTTP 500')) : fake.getJson(url),
+    } as unknown as PoliteClient;
+    const stats: FetchStats = { read: 0, discarded: [], failedCategories: [] };
+    const out: NormalizedProduct[] = [];
+    for await (const p of createMercadonaConnector({ client: flaky }).fetchProducts({ stats })) out.push(p);
+    const { out: all } = await collect();
+    expect(stats.failedCategories).toHaveLength(1);
+    expect(out.length).toBeGreaterThan(0);
+    expect(out.length).toBeLessThan(all.length);
   });
 
   it('no repite productos con el mismo id', async () => {

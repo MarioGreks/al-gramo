@@ -33,6 +33,10 @@ describe('slugs válidos', () => {
     expect(usage.size).toBeGreaterThan(50);
     expect([...usage.keys()].filter((s) => !validSlugs.has(s))).toEqual([]);
   });
+
+  it('el uso de recetas cuenta todas las semillas, también 04_recetas_1_4.sql', () => {
+    expect(loadRecipeIngredientUsage().get('cebolleta')).toBe(7);
+  });
 });
 
 describe('texto', () => {
