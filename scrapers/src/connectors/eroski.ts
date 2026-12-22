@@ -118,6 +118,8 @@ export function normalizeEroskiProduct(p: EroskiProduct, categoryPath: string): 
   if (!Number.isFinite(p.price) || p.price <= 0) return { ok: false, reason: 'precio no válido' };
   const size = resolveAmount(p);
   if (!size) return { ok: false, reason: 'no se pudo determinar el tamaño del paquete' };
+  // Errata de la web ("paquete 900 kg"): con un precio por kilo de 0 saldría siempre como el más barato.
+  if (size.amount > 50_000) return { ok: false, reason: 'tamaño del paquete no creíble' };
   const unitPrice = computeUnitPrice(p.price, size.amount, size.unit);
   if (!Number.isFinite(unitPrice)) return { ok: false, reason: 'precio por unidad no calculable' };
   return {

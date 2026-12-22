@@ -86,7 +86,7 @@ export const MAPPING_RULES: MappingRule[] = [
   rule('sandia', ['sandia'], ['zumo'], FRESCO),
   rule('perejil', ['perejil'], ['deshidratad*', 'seco*', 'molid*', 'salsa']),
   rule('albahaca', ['albahaca'], ['deshidratad*', 'seco*', 'pesto', 'salsa']),
-  rule('cebollino', ['cebollino'], ['deshidratad*', 'seco*']),
+  rule('cebollino', ['cebollino'], ['roule', 'deshidratad*', 'seco*']),
 
   // ---------------------------------------------------------------------- carne
   rule('pavo_pechuga', ['pechuga', 'pavo'], ['fiambre', 'loncheado*', 'lonchas', 'cocid*', 'jamon', 'ahumad*', 'empanad*', 'relleno*', 'salchicha*', 'burger', 'hamburguesa*'], ['carne']),
@@ -201,7 +201,7 @@ export const MAPPING_RULES: MappingRule[] = [
   rule('almendras', ['almendra'], ['leche', 'bebida*', 'crema', 'turron', 'harina', 'garrapinad*', 'chocolate', 'torta', 'pastel*', 'bombon*', 'polvoron*', 'mazapan', 'helado', 'yogur', 'cereal*', 'barrita*', 'snack', 'horchata', 'mantequilla', 'salsa', 'granola', 'bizcocho*', 'caramelizad*', 'miel', 'mezcla', 'mix'], ['frutos secos']),
   rule('nueces', ['nuez|nueces'], ['moscada', 'pecana*', 'pacana*', 'macadamia', 'garrapinad*', 'caramelizad*', 'chocolate', 'crema', 'barrita*', 'mezcla', 'mix', 'cereal*', 'pan'], ['frutos secos']),
   rule('nuez_moscada', ['nuez', 'moscada*']),
-  rule('pinones', ['pinon|pinones'], ['crema', 'pesto', 'salsa', 'pastel*', 'turron']),
+  rule('pinones', ['pinon|pinones'], ['pasta', 'vacuno', 'crema', 'pesto', 'salsa', 'pastel*', 'turron']),
   rule('cacahuetes', ['cacahuete'], ['mantequilla', 'crema', 'chocolate', 'salsa', 'garrapinad*', 'japones*', 'horchata', 'barrita*', 'mezcla', 'mix', 'cereal*', 'aceite'], ['frutos secos']),
   rule('pasas', ['pasa*'], ['chocolate', 'yogur', 'cereal*', 'mix', 'muesli', 'galleta', 'pan', 'bizcocho*', 'mezcla', 'turron'], ['frutos secos']),
   rule('salsa_soja', ['salsa', 'soja'], ['ketchup', 'sweet', 'teriyaki', 'tofu', 'yogur', 'postre']),
@@ -209,7 +209,7 @@ export const MAPPING_RULES: MappingRule[] = [
   rule('mayonesa', ['mayonesa*'], ['ensaladilla', 'sandwich', 'patatas', 'snack', 'burger', 'alioli', 'sabor*']),
   rule('mostaza', ['mostaza*'], ['semilla*', 'grano*', 'pollo', 'miel y mostaza', 'ensalada', 'snack', 'patatas'], ['aceite, especias y salsas']),
   rule('tahini', ['tahini|tahina|crema de sesamo']),
-  rule('sesamo', ['sesamo*'], ['tahini', 'pan', 'aceite', 'barrita*', 'crackers', 'galleta', 'palitos', 'bagel', 'snack', 'tostad*', 'salsa', 'pollo', 'turron', 'crema']),
+  rule('sesamo', ['sesamo*'], ['picos', 'crisp', 'tahini', 'pan', 'aceite', 'barrita*', 'crackers', 'galleta', 'palitos', 'bagel', 'snack', 'tostad*', 'salsa', 'pollo', 'turron', 'crema']),
   rule('tofu', ['tofu'], ['salsa', 'burger', 'hamburguesa*', 'pate', 'nugget*', 'salchicha*', 'ahumad*', 'relleno*']),
 
   // ------------------------------------------------------------------ conservas
