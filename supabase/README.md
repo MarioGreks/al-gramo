@@ -13,6 +13,7 @@ a un hogar, y semillas de ingredientes y recetas base.
 | `migrations/20261202000001_rehacer_lista.sql` | Función `replace_shopping_items(p_household, p_menu, p_rows)`: rehace la lista de la compra en una transacción con candado por menú (sin duplicados), conservando las líneas tachadas y las sueltas. |
 | `migrations/20261204000001_rehacer_menu.sql` | Función `replace_menu_meals(p_menu, p_meals)`: rehace las comidas no cocinadas del menú y su asistencia en una transacción con candado por menú, conservando las ya cocinadas. |
 | `migrations/20261205000001_reescalado_recetas.sql` | Reescalado 1.4.1 de las recetas base: lo principal (lo que llena) como en la 1.3 y el sabor (sofrito, especias, aceite) x0,8; guarniciones x0,8. Se aplica una sola vez (`app_ajustes`). |
+| `migrations/20261222000003_tickets.sql` | Tabla `receipts` (gasto por ticket) y función `save_receipt(...)`: guarda el ticket, suma a la despensa y marca la lista en una transacción. |
 | `seed/01_ingredientes.sql` | Catálogo de ingredientes (con pasillo, unidad y alérgenos UE). |
 | `seed/02_recetas.sql` | Recetas base con sus ingredientes por ración. Necesita `01` ya cargado. |
 | `scripts/check-sql.mjs` | Comprobación local en PGlite (Postgres en memoria). |

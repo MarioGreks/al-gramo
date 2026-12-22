@@ -27,7 +27,7 @@ export type { MenuMealInfo } from './menus';
 export { toAssignment } from './cooking';
 export { loadRatings, rateRecipe, clearRating, summarize as summarizeRatings } from './ratings';
 export type { RatingSummary } from './ratings';
-export { weekStart, weekDays, formatWeekRangeShort, addDays, toDateString, parseDateString } from './dates';
+export { weekStart, weekDays, formatDayShort, formatWeekRangeShort, addDays, toDateString, parseDateString } from './dates';
 export { fetchAll, PAGE_SIZE } from './fetchAll';
 export {
   mapIngredient,
@@ -67,7 +67,8 @@ export {
   purchasedAmount,
 } from './shoppingRows';
 export type { ShoppingEntry, ShoppingSummary, SupermarketTotal } from './shoppingRows';
-export { ticketQuantity } from './ticketMatch';
+export { alreadyStored, canStore, purchaseDate, ticketQuantity, ticketTotal } from './ticketMatch';
+export { saveReceipt } from './receipts';
 export {
   STALE_DAYS,
   formatPantryAmount,

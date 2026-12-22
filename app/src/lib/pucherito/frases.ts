@@ -1,4 +1,5 @@
 /** Frases de Pucherito: cocinero cariñoso, de tú y en corto. Lógica pura (sin React). */
+import { formatPrice } from '@/lib/data/shoppingRows';
 
 export const bienvenida =
   '¡Hola! Soy Pucherito. Te ayudo a preparar la comida de la semana sin tirar nada.';
@@ -145,4 +146,9 @@ export function fotoAnadida(n: number): string {
 export function vozAnadida(n: number): string {
   if (n <= 1) return '¡Te he oído! He apuntado 1 cosa en la nevera.';
   return `¡Te he oído! He apuntado ${n} cosas en la nevera.`;
+}
+
+/** Aviso tras guardar un ticket de compra. */
+export function ticketGuardado(total: number): string {
+  return `¡Apuntado! ${formatPrice(total)} en la compra de la semana.`;
 }

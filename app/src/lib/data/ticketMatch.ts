@@ -6,7 +6,9 @@
 import { round2, toIngredientUnit } from '@/lib/planner';
 import type { AmountUnit, Ingredient } from '@/lib/planner';
 
-import { formatPrice } from './shoppingRows';
+import { parseDateString, toDateString } from './dates';
+import type { PantryDelta } from './pantry';
+import { formatPrice, type ShoppingEntry } from './shoppingRows';
 
 /** Línea tal como la devuelve la función `identificar-nevera` con `ticket: true`. */
 export type RawTicketLine = {
@@ -129,6 +131,36 @@ export function matchTicket(lines: RawTicketLine[], products: TicketProduct[], i
     const amount = purchased(line, similar ?? null, hint);
     return { ...line, product: null, ingredient: hint, amount, toPantry: amount > 0 };
   });
+}
+
+/** Se puede guardar en la nevera: es un ingrediente y se sabe la cantidad. */
+export function canStore(line: TicketLine): boolean {
+  return line.ingredient !== null && line.amount > 0;
+}
+
+/** Al marcar su producto en la lista, lo comprado ya entró en la nevera (los recordatorios sin producto no suman). */
+export function alreadyStored(line: TicketLine, entries: ShoppingEntry[]): boolean {
+  return entries.some((e) => e.kind === 'product' && e.checked && e.ingredientId === line.ingredient?.id);
+}
+
+/** Lo que se guarda del ticket: cambios en la nevera y líneas de la lista que quedan compradas. */
+export function receiptPlan(stored: TicketLine[], entries: ShoppingEntry[]): { deltas: PantryDelta[]; itemIds: string[] } {
+  const deltas = stored.flatMap((l) =>
+    l.ingredient && canStore(l) ? [{ ingredientId: l.ingredient.id, delta: l.amount, unit: l.ingredient.unit }] : [],
+  );
+  const bought = new Set<string | null>(deltas.map((d) => d.ingredientId));
+  const itemIds = entries.filter((e) => e.kind !== 'custom' && !e.checked && bought.has(e.ingredientId)).map((e) => e.id);
+  return { deltas, itemIds };
+}
+
+/** Total impreso o, si no se lee, la suma de las líneas. */
+export function ticketTotal(ticket: { total: number; lines: { price: number }[] }): number {
+  return ticket.total || round2(ticket.lines.reduce((sum, l) => sum + l.price, 0));
+}
+
+/** Fecha de compra leída, u hoy si no se lee, no existe o es futura. */
+export function purchaseDate(date: string | null, today: string): string {
+  return date && date <= today && toDateString(parseDateString(date)) === date ? date : today;
 }
 
 /** Súper del ticket: aquel cuyo nombre aparece en el texto de la tienda, o null. */

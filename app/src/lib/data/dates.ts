@@ -37,11 +37,17 @@ export function weekDays(start: string): string[] {
 
 const SHORT_MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
+/** "22 dic". */
+export function formatDayShort(date: string): string {
+  const d = parseDateString(date);
+  return `${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}`;
+}
+
 /** "23 – 29 nov"; si la semana cruza de mes o de año, "29 dic – 4 ene". */
 export function formatWeekRangeShort(start: string): string {
   const first = parseDateString(start);
-  const last = parseDateString(addDays(start, 6));
-  const lastText = `${last.getDate()} ${SHORT_MONTHS[last.getMonth()]}`;
-  if (first.getMonth() === last.getMonth()) return `${first.getDate()} – ${lastText}`;
-  return `${first.getDate()} ${SHORT_MONTHS[first.getMonth()]} – ${lastText}`;
+  const end = addDays(start, 6);
+  const lastText = formatDayShort(end);
+  if (first.getMonth() === parseDateString(end).getMonth()) return `${first.getDate()} – ${lastText}`;
+  return `${formatDayShort(start)} – ${lastText}`;
 }

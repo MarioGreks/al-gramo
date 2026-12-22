@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { ing } from '@/lib/planner/fixtures';
 
-import { findSupermarket, matchTicket, ticketQuantity, type RawTicketLine, type TicketProduct } from './ticketMatch';
+import type { ShoppingEntry } from './shoppingRows';
+import { alreadyStored, findSupermarket, matchTicket, purchaseDate, receiptPlan, ticketQuantity, ticketTotal, type RawTicketLine, type TicketProduct } from './ticketMatch';
 
 const leche = ing('leche', { unit: 'ml' });
 const patata = ing('patata');
@@ -72,6 +73,46 @@ describe('emparejar líneas del ticket', () => {
 
   it('sin saber la cantidad no va a la nevera', () => {
     expect(match(line('BARRA RUSTICA', { slug: 'pan' }))).toMatchObject({ ingredient: pan, amount: 0, toPantry: false });
+  });
+});
+
+describe('guardar el ticket', () => {
+  const entry = (id: string, ingredientId: string | null, over: Partial<ShoppingEntry> = {}) =>
+    ({ id, ingredientId, kind: 'product', checked: false, ...over }) as ShoppingEntry;
+  const milk = match(line('LECHE SEMI', { unitPrice: 4.98, price: 4.98 }));
+
+  it('suma a la nevera y marca solo lo que coincide y está sin marcar', () => {
+    const entries = [
+      entry('1', leche.id),
+      entry('2', leche.id, { checked: true }),
+      entry('3', leche.id, { kind: 'missing' }),
+      entry('4', arroz.id),
+      entry('5', null, { kind: 'custom' }),
+    ];
+    expect(receiptPlan([milk], entries)).toEqual({
+      deltas: [{ ingredientId: leche.id, delta: 6000, unit: 'ml' }],
+      itemIds: ['1', '3'],
+    });
+  });
+
+  it('una línea sin cantidad no suma ni marca', () => {
+    expect(receiptPlan([match(line('BARRA RUSTICA', { slug: 'pan' }))], [entry('1', pan.id)])).toEqual({ deltas: [], itemIds: [] });
+  });
+
+  it('lo ya marcado en la lista no se cuenta otra vez, salvo un recordatorio, que nunca sumó', () => {
+    expect(alreadyStored(milk, [entry('1', leche.id, { checked: true })])).toBe(true);
+    expect(alreadyStored(milk, [entry('1', leche.id), entry('2', arroz.id, { checked: true })])).toBe(false);
+    expect(alreadyStored(milk, [entry('1', leche.id, { checked: true, kind: 'missing' })])).toBe(false);
+  });
+
+  it('total impreso o suma de las líneas', () => {
+    expect(ticketTotal({ total: 9.5, lines: [{ price: 1 }] })).toBe(9.5);
+    expect(ticketTotal({ total: 0, lines: [{ price: 0.1 }, { price: 0.2 }] })).toBe(0.3);
+  });
+
+  it('una fecha ilegible, imposible o futura pasa a ser hoy', () => {
+    expect(purchaseDate('2026-12-20', '2026-12-22')).toBe('2026-12-20');
+    for (const d of [null, '2026-02-31', '2062-12-20']) expect(purchaseDate(d, '2026-12-22')).toBe('2026-12-22');
   });
 });
 
