@@ -140,6 +140,7 @@ export function createEroskiConnector(options: { client?: Pick<PoliteClient, 'ge
   const client = options.client ?? new PoliteClient();
   return {
     slug: 'eroski',
+    name: 'Eroski',
     normalizeRaw: (item: RawItem) => normalizeEroskiProduct(item.product as EroskiProduct, item.categoryPath),
     async *fetchProducts(opts: FetchOptions = {}): AsyncGenerator<NormalizedProduct> {
       const stats: FetchStats = opts.stats ?? { read: 0, discarded: [], failedCategories: [] };

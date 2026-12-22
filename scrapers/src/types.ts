@@ -60,6 +60,8 @@ export interface FetchOptions {
 export interface Connector {
   /** Slug del súper; debe coincidir con supermarkets.slug en la base de datos. */
   slug: string;
+  /** Nombre que ve el usuario; la subida da de alta el súper si no existe. */
+  name: string;
   fetchProducts(opts?: FetchOptions): AsyncIterable<NormalizedProduct>;
   /** Normaliza un producto en bruto ya descargado (modo --from-file, sin red). */
   normalizeRaw(item: RawItem): NormalizeResult;

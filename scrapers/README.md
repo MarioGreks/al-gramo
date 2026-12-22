@@ -2,8 +2,8 @@
 
 Descargan el catálogo público de cada supermercado, normalizan cada producto
 (gramos, mililitros o unidades por paquete, precio y precio por kg/l), lo asocian
-a un ingrediente del catálogo propio y lo suben a Supabase. Hoy solo existe
-Mercadona; cada súper nuevo es un módulo independiente.
+a un ingrediente del catálogo propio y lo suben a Supabase. Hoy existen
+Mercadona y Eroski; cada súper nuevo es un módulo independiente.
 
 ## Cómo funciona
 
@@ -13,11 +13,14 @@ connectors/<súper>.ts  →  normalize/units.ts  →  mapping/  →  sync.ts  �
                                                  ingrediente)     lotes de 500)
 ```
 
-1. **Conector** (`src/connectors/mercadona.ts`): recorre categorías → subcategorías →
+1. **Conector**. Mercadona (`src/connectors/mercadona.ts`): recorre categorías → subcategorías →
    productos de la API pública de la tienda web (`/api/categories/`). Una petición
    cada ~1 s, secuencial, con reintento y espera creciente ante 429/5xx y un
    User-Agent genérico. Se salta las categorías no alimentarias (limpieza,
    cuidado personal, mascotas, maquillaje, fitoterapia).
+   Eroski (`src/connectors/eroski.ts`): lee las páginas públicas de listado de las secciones de
+   `SECTIONS` (solo las que tienen ingredientes de cocina, unas 440 páginas en 15 minutos). Si una
+   sección cambia de dirección o deja de traer productos, sale como fallida.
 2. **Normalización** (`src/normalize/units.ts`, funciones puras): `kg→g`, `l→ml`,
    `cl/dl→ml`, unidades y packs `N×M` a `g` / `ml` / `ud`. El precio por unidad se
    da en €/kg, €/l o €/ud según la unidad del paquete.
@@ -27,7 +30,7 @@ connectors/<súper>.ts  →  normalize/units.ts  →  mapping/  →  sync.ts  �
    específica a la más general; ver el comentario de cabecera del archivo).
    Los slugs válidos se leen de los `.sql` de `supabase/seed/`, y un test
    falla si una regla o un override usa un slug que no existe.
-4. **Subida** (`src/sync.ts`): upsert en `products` (clave `supermarket_id, external_id`)
+4. **Subida** (`src/sync.ts`): da de alta el súper si no existe y hace upsert en `products` (clave `supermarket_id, external_id`)
    en lotes de 500 con la clave de servicio, y marca `is_active = false` en los
    productos del súper que no se han visto en esta ejecución. Por seguridad no
    desactiva nada si faltaría más de la mitad del catálogo ni si la lectura es
@@ -108,9 +111,10 @@ Mientras falten los secretos, el trabajo termina con un aviso y sin fallar.
 
 ## Añadir un supermercado nuevo
 
-1. Comprueba que su fila existe en la tabla `supermarkets` (el `slug` debe coincidir).
+1. Comprueba que su web admite un cliente que se identifica (`robots.txt` y respuesta). Carrefour, Dia y
+   Alcampo bloquean cualquier cliente automático (diciembre de 2026); no se saltan esas protecciones.
 2. Crea `src/connectors/<super>.ts` con una función que devuelva un `Connector`
-   (ver `src/types.ts`): `slug`, `fetchProducts(opts)` (iterador asíncrono de
+   (ver `src/types.ts`): `slug`, `name`, `fetchProducts(opts)` (iterador asíncrono de
    `NormalizedProduct`; cuenta lo leído y lo descartado en `opts.stats`, apunta en `failedCategories` lo que no pueda leer y entrega
    cada producto en bruto a `opts.rawSink`) y `normalizeRaw(item)` (misma
    normalización sobre un producto en bruto, para `--from-file`).
@@ -119,7 +123,7 @@ Mientras falten los secretos, el trabajo termina con un aviso y sin fallar.
 3. Regístralo en `src/connectors/index.ts`.
 4. Añade fixtures reales recortados en `test/fixtures/` y pruebas como las de
    `test/mercadona.test.ts`.
-5. Añade un trabajo en `catalogos.yml` (otro `--super <super>`). Si el súper bloquea las
+5. Añade el slug a la matriz de `catalogos.yml`. Si el súper bloquea las
    IPs de GitHub, ejecuta ese conector desde un PC propio (siguiente apartado).
 
 Las reglas de mapeo son comunes a todos los súperes; añade palabras específicas

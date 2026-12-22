@@ -3,7 +3,7 @@
  * de los productos del súper que ya no aparecen en el catálogo (solo con lecturas completas).
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { MappedProduct } from './types.js';
+import type { Connector, MappedProduct } from './types.js';
 
 export const BATCH_SIZE = 500;
 
@@ -56,7 +56,7 @@ async function fetchAll<T>(
 }
 
 export async function syncProducts(
-  supermarketSlug: string,
+  supermarket: Pick<Connector, 'slug' | 'name'>,
   products: MappedProduct[],
   client?: SupabaseClient,
   log: (message: string) => void = () => {},
@@ -69,11 +69,10 @@ export async function syncProducts(
 
   const { data: sm, error: smError } = await supabase
     .from('supermarkets')
+    .upsert({ slug: supermarket.slug, name: supermarket.name }, { onConflict: 'slug' })
     .select('id')
-    .eq('slug', supermarketSlug)
-    .maybeSingle();
+    .single();
   fail('supermercado', smError);
-  if (!sm) throw new Error(`El supermercado "${supermarketSlug}" no existe en la tabla supermarkets.`);
   const supermarketId = (sm as { id: string }).id;
 
   const ingredients = await fetchAll<{ id: string; slug: string }>(

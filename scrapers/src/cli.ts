@@ -118,7 +118,7 @@ async function main(): Promise<void> {
   } else {
     log('Subiendo a Supabase...');
     const incomplete = stats.failedCategories.length > 0 || args.limitCategories !== undefined;
-    const result = await syncProducts(args.supermarket, products, undefined, log, incomplete);
+    const result = await syncProducts(connector, products, undefined, log, incomplete);
     log(`Subidos ${result.upserted} productos; desactivados ${result.deactivated}.`);
     if (result.deactivationSkipped) log(`AVISO: ${result.deactivationSkipped}`);
     if (result.unknownSlugs.length > 0) {
