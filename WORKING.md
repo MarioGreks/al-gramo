@@ -5,7 +5,7 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-22
 
 ## Ahora mismo
-- `Q4` (rama `feat/Q4-algoritmo-ticket`): la compra del ticket la saca un algoritmo propio; la IA solo pasa la foto a texto. Antes de la OTA hay que volver a desplegar `identificar-nevera`.
+- Nada
 
 ## Siguiente
 - `Q7` Desayunos opcionales en fin de semana
@@ -18,4 +18,5 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 ## Notas de traspaso
 - La versión de la app es la de `app/app.json`; no hay `VERSION.txt`.
 - 1.7.0 publicada el 2026-12-22 (OTA y release `v1.7.0`). La OTA necesita `--environment preview`.
-- La ficha del Archivo sigue en una versión anterior a la 1.5.1: actualizarla con el OK del usuario.
+- El algoritmo del ticket (`parseTicket`) salió por OTA el 2026-12-22 dentro de la 1.7.0, con la función ya desplegada. La APK del release es anterior: se pone al día sola.
+- La ficha del Archivo está en la 1.7.0; su guía en PDF aún no explica los tickets ni el gasto.
