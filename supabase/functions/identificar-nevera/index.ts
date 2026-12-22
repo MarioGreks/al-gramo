@@ -139,6 +139,14 @@ Deno.serve(async (req) => {
   if (!ingredients) return json({ error: 'La lista de ingredientes no es válida.' }, 400);
   const bySlug = new Map(ingredients.map((i) => [i.slug, i]));
 
+  // Límite diario de uso (solo cuentan las peticiones válidas).
+  const { data: allowed, error: quotaError } = await supabase.rpc('use_ai_quota');
+  if (quotaError) {
+    console.error('use_ai_quota falló:', quotaError.message);
+    return json({ error: 'No se pudo comprobar el límite de uso. ¿Falta la migración 20261222000002?' }, 500);
+  }
+  if (!allowed) return json({ error: 'Has llegado al límite de hoy. Prueba mañana.' }, 429);
+
   // Llamada a Gemini (sin registrar la imagen ni el audio).
   const media = audio ? { mime_type: audioMime, data: audio } : { mime_type: 'image/jpeg', data: image };
   const prompt = audio ? buildAudioPrompt(ingredients) : buildPrompt(ingredients);

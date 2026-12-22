@@ -51,6 +51,7 @@ misma pantalla de revisión que la foto, y no añade nada hasta que pulses **Añ
 - **Privacidad:** en el plan gratuito Google puede usar las fotos para mejorar sus productos. Evita
   fotografiar documentos o personas.
 - **Límites:** el plan gratuito tiene un tope diario. Si se agota, la app lo dice; vuelve a probar más tarde.
+  Además, la app permite 20 fotos o audios por persona y día (1000 entre todos).
 - **Si aparece "La foto aún no está activada":** la función no está creada o el nombre no es exacto.
 - **Si falla con otro error:** revisa en **Edge Functions → Logs** y comprueba que el secreto
   `GEMINI_API_KEY` está guardado.
