@@ -14,6 +14,9 @@ vive como secreto en Supabase y nunca llega a la app.
   `audio/m4a`, `audio/x-m4a`, `audio/aac`, `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/webm`).
   Con audio, el prompt pide interpretar lo dicho contra el catálogo y convertir cantidades a la unidad
   del ingrediente ("medio kilo" → 500 g). Máximo ~1,5 MB de audio en base64 (≈ 60 s de voz en AAC).
+- Con `ticket: true` (solo con `image`) la foto es un ticket de compra y devuelve
+  `{ store, date, total, lines: [{ text, slug, quantity, kg, unitPrice, price }] }`. `slug` es solo una
+  pista: la app empareja cada línea con el catálogo de productos.
 - Las llamadas de foto de versiones anteriores de la app siguen funcionando igual.
 - Al actualizar el código hay que volver a pegarlo en el Dashboard (o desplegar con la CLI).
 - Límite diario: 20 usos por usuario y 1000 en total (el día cambia a medianoche UTC). Cuenta cada

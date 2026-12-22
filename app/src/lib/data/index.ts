@@ -67,6 +67,7 @@ export {
   purchasedAmount,
 } from './shoppingRows';
 export type { ShoppingEntry, ShoppingSummary, SupermarketTotal } from './shoppingRows';
+export { ticketQuantity } from './ticketMatch';
 export {
   STALE_DAYS,
   formatPantryAmount,

@@ -12,6 +12,7 @@ import { PriceModal } from '@/components/lista/PriceModal';
 import { StickySummary } from '@/components/lista/StickySummary';
 import { ShoppingSections } from '@/components/lista/ShoppingSections';
 import { SupermarketTotals } from '@/components/lista/SupermarketTotals';
+import { TicketModal } from '@/components/lista/TicketModal';
 import { WeekHeader } from '@/components/menu/WeekHeader';
 import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
 import { usePucherito } from '@/components/pucherito/PucheritoProvider';
@@ -21,7 +22,9 @@ import { Compact, FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { addDays, formatWeekRangeShort, summarize, weekStart, type ShoppingEntry } from '@/lib/data';
 import { compraTerminada, errorConexion, listaHecha, vacioLista } from '@/lib/pucherito/frases';
+import { readTicket } from '@/lib/data/ticket';
 import { useSession } from '@/lib/session';
+import { usePhotoReader } from '@/lib/useFridgePhoto';
 import { useShoppingList } from '@/lib/useShoppingList';
 
 function ListaContent({ householdId }: { householdId: string }) {
@@ -29,6 +32,7 @@ function ListaContent({ householdId }: { householdId: string }) {
   const { say } = usePucherito();
   const [week, setWeek] = useState(() => weekStart());
   const { data, error, load, toggle, generate, addCustom, setPrice, remove, clear } = useShoppingList(householdId, week);
+  const ticket = usePhotoReader('ticket', readTicket);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pricing, setPricing] = useState<ShoppingEntry | null>(null);
@@ -181,9 +185,18 @@ function ListaContent({ householdId }: { householdId: string }) {
             </>
           )}
           {data.hasMenu && !hasList ? <AddItemBar onAdd={addCustom} /> : null}
+          <Button title="🧾 Leer un ticket" variant="secondary" onPress={() => void ticket.start('camera')} />
         </KeyboardAwareScrollView>
         {hasList ? <StickySummary summary={summary} done={done} scrollY={scrollY} threshold={summaryEnd} /> : null}
       </View>
+      <TicketModal
+        phase={ticket.phase}
+        ticket={ticket.result}
+        error={ticket.error}
+        onRetry={() => void ticket.start('camera')}
+        onLibrary={() => void ticket.start('library')}
+        onClose={ticket.reset}
+      />
       <PriceModal
         entry={pricing}
         onSave={(entry, price) =>
