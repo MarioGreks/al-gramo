@@ -1,6 +1,6 @@
 /**
  * Subida a Supabase (con la clave de servicio): upsert por lotes y desactivación
- * de los productos del súper que ya no aparecen en el catálogo.
+ * de los productos del súper que ya no aparecen en el catálogo (solo con lecturas completas).
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { MappedProduct } from './types.js';
@@ -60,6 +60,7 @@ export async function syncProducts(
   products: MappedProduct[],
   client?: SupabaseClient,
   log: (message: string) => void = () => {},
+  incomplete = false,
 ): Promise<SyncResult> {
   const supabase = client ?? (() => {
     const { url, key } = requireSupabaseEnv();
@@ -112,6 +113,14 @@ export async function syncProducts(
     fail('upsert de productos', error);
     upserted += batch.length;
     log(`  subidos ${upserted}/${rows.length}`);
+  }
+
+  // Con una lectura parcial, lo que falta puede seguir a la venta: no se desactiva nada.
+  if (incomplete) {
+    const deactivationSkipped =
+      'Se omitió la desactivación: la lectura del catálogo está incompleta ' +
+      '(categorías fallidas o --limit-categories).';
+    return { upserted, deactivated: 0, unknownSlugs: [...unknownSlugs], deactivationSkipped };
   }
 
   // Desactiva lo que ya no está en el catálogo, salvo que la lectura parezca incompleta.
