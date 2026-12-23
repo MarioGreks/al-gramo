@@ -2,8 +2,8 @@
 
 Descargan el catálogo público de cada supermercado, normalizan cada producto
 (gramos, mililitros o unidades por paquete, precio y precio por kg/l), lo asocian
-a un ingrediente del catálogo propio y lo suben a Supabase. Hoy existen
-Mercadona y Eroski; cada súper nuevo es un módulo independiente.
+a un ingrediente del catálogo propio y lo suben a Supabase. Hoy existe
+Mercadona; cada súper nuevo es un módulo independiente.
 
 ## Cómo funciona
 
@@ -18,9 +18,6 @@ connectors/<súper>.ts  →  normalize/units.ts  →  mapping/  →  sync.ts  �
    cada ~1 s, secuencial, con reintento y espera creciente ante 429/5xx y un
    User-Agent genérico. Se salta las categorías no alimentarias (limpieza,
    cuidado personal, mascotas, maquillaje, fitoterapia).
-   Eroski (`src/connectors/eroski.ts`): lee las páginas públicas de listado de las secciones de
-   `SECTIONS` (solo las que tienen ingredientes de cocina, unas 440 páginas en 15 minutos). Si una
-   sección cambia de dirección o deja de traer productos, sale como fallida.
 2. **Normalización** (`src/normalize/units.ts`, funciones puras): `kg→g`, `l→ml`,
    `cl/dl→ml`, unidades y packs `N×M` a `g` / `ml` / `ud`. El precio por unidad se
    da en €/kg, €/l o €/ud según la unidad del paquete.
@@ -111,8 +108,9 @@ Mientras falten los secretos, el trabajo termina con un aviso y sin fallar.
 
 ## Añadir un supermercado nuevo
 
-1. Comprueba que su web admite un cliente que se identifica (`robots.txt` y respuesta). Carrefour, Dia y
-   Alcampo bloquean cualquier cliente automático (diciembre de 2026); no se saltan esas protecciones.
+1. Antes de programar nada, lee sus condiciones de uso y comprueba que su web admite un cliente que se
+   identifica (`robots.txt` y respuesta). Descartados en diciembre de 2026: Eroski por sus condiciones de
+   uso; Carrefour, Dia y Alcampo porque bloquean cualquier cliente automático (no se saltan esas protecciones).
 2. Crea `src/connectors/<super>.ts` con una función que devuelva un `Connector`
    (ver `src/types.ts`): `slug`, `name`, `fetchProducts(opts)` (iterador asíncrono de
    `NormalizedProduct`; cuenta lo leído y lo descartado en `opts.stats`, apunta en `failedCategories` lo que no pueda leer y entrega
@@ -129,10 +127,9 @@ Mientras falten los secretos, el trabajo termina con un aviso y sin fallar.
 Las reglas de mapeo son comunes a todos los súperes; añade palabras específicas
 solo si hacen falta.
 
-## Eroski (y plan B): ejecutarlo desde un PC propio (Programador de tareas de Windows)
+## Plan B: ejecutarlo desde un PC propio (Programador de tareas de Windows)
 
-Eroski responde 403 a las IPs de GitHub Actions, así que su conector no está en `catalogos.yml`:
-se ejecuta desde un PC propio. Lo mismo sirve para Mercadona si algún día bloquea GitHub.
+Por si algún súper bloquea las IPs de GitHub Actions.
 
 1. Instala Node 20 o superior y clona el repositorio en `<ruta-del-proyecto>`.
 2. Crea `<ruta-del-proyecto>\.env` con `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y
@@ -144,7 +141,7 @@ se ejecuta desde un PC propio. Lo mismo sirve para Mercadona si algún día bloq
    @echo off
    cd /d "<ruta-del-proyecto>\scrapers"
    if not exist out mkdir out
-   call npm run sync -- --super eroski >> out\sincronizar.log 2>&1
+   call npm run sync -- --super mercadona >> out\sincronizar.log 2>&1
    ```
 
 5. En el **Programador de tareas**: *Crear tarea básica* → desencadenador *Diariamente*

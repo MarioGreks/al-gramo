@@ -4,6 +4,7 @@
 - Cada tarea tiene un **ID estable**: `O` optimización, `P` producción, `Q` calidad de vida, `A` estética. El número delante es solo la posición.
 - Lo hecho va ~~tachado~~ en su sitio.
 - Cada tarea que toca la app o sus datos lleva `Llega por:`. **OTA**: la app se actualiza sola. **Reinstalación**: hay que compilar una APK nueva e instalarla; estas tareas van siempre en su propia etapa, la última.
+- La etapa 2 (`P3` segundo súper y `Q1` comparador) se descartó ([decisión](decisiones.md)); las demás conservan su número.
 - Verlo desde cualquier rama: `scripts\ver_roadmap.ps1` (lee `main`). El visor depende del formato de las tareas.
 
 ---
@@ -19,22 +20,6 @@ _Evitar romper lo que ya funciona y no perder el hogar._
 
 2. `P2` ~~**Entrar con Google.** Recuperar el hogar al cambiar de móvil.~~
     - Resuelta sin código: se recupera con el código de invitación ([decisión](decisiones.md)).
-
-## Etapa 2 — Más supermercados
-_Hoy solo está Mercadona._
-
-3. `P3` **Conector de un segundo súper.** Eroski (Carrefour y Dia bloquean la lectura automática).
-    - [x] Conector que lee sus productos y los asocia a ingredientes
-    - [ ] Sus productos subidos a la base a diario desde un PC propio
-    - Hecho cuando: la tarea diaria sincroniza sus productos con ingredientes asociados.
-    - Llega por: OTA.
-
-4. `Q1` **Comparador del coste de la lista entre súpers.** Misma lista, precio en cada uno.
-    - [x] Tarjeta con el total por súper en la lista
-    - [ ] Verla con productos de Eroski en la base
-    - Hecho cuando: la lista muestra el total por súper.
-    - Depende de: P3.
-    - Llega por: OTA.
 
 ## Etapa 3 — Tickets y gasto
 _Foto del ticket: la compra, la nevera y el gasto se apuntan solos._
