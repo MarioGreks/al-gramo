@@ -89,7 +89,13 @@ export type Recipe = {
   category: string | null;
   tags: string[];
   photo_url: string | null;
+  /** Autor de la foto. */
   photo_credit: string | null;
+  /** Título de la obra: solo en licencias CC anteriores a la 4.0, que obligan a citarlo. */
+  photo_title: string | null;
+  photo_license: string | null;
+  photo_license_url: string | null;
+  photo_source_url: string | null;
   source: 'base' | 'ia' | 'hogar';
   household_id: string | null;
   /** Ingredientes escritos a mano (solo se muestran). */

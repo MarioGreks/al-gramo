@@ -19,6 +19,7 @@ import {
   mapProducts,
   mapRecipe,
   mapRecipes,
+  toRecipePhoto,
 } from './mappers';
 
 const recipeRow: RecipeRow = {
@@ -34,6 +35,10 @@ const recipeRow: RecipeRow = {
   tags: [],
   photo_url: null,
   photo_credit: null,
+  photo_title: null,
+  photo_license: null,
+  photo_license_url: null,
+  photo_source_url: null,
   source: 'base',
   extra_ingredients: [],
   household_id: null,
@@ -205,5 +210,19 @@ describe('mapProduct', () => {
     expect(mapProduct({ ...productRow, price: null })).toBeNull();
     expect(mapProducts([productRow, { ...productRow, id: 'p2', price: null }])).toHaveLength(1);
     expect(mapProducts([])).toEqual([]);
+  });
+});
+
+describe('toRecipePhoto', () => {
+  const full = {
+    photo_url: 'https://x/f.jpg',
+    photo_credit: 'Ana',
+    photo_license: 'CC BY 4.0',
+    photo_source_url: 'https://x/pagina',
+  };
+  it('exige URL, autor, licencia y fuente', () => {
+    expect(toRecipePhoto(full)?.author).toBe('Ana');
+    expect(toRecipePhoto({ ...full, photo_credit: null })).toBeNull();
+    expect(toRecipePhoto({})).toBeNull();
   });
 });

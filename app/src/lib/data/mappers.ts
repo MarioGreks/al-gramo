@@ -113,3 +113,20 @@ export function unitPriceFromPackage(price: number, packageAmount: number, unit:
 export function mapProducts(rows: ProductColumns[]): Product[] {
   return rows.map(mapProduct).filter((p): p is Product => p !== null);
 }
+
+/** Foto de una receta con lo que exige su licencia. */
+export type RecipePhoto = {
+  url: string;
+  author: string;
+  title: string | null;
+  license: string;
+  licenseUrl: string | null;
+  sourceUrl: string;
+};
+
+/** Sin crédito completo no hay foto: mostrarla incumpliría la licencia. */
+export function toRecipePhoto(r: Partial<RecipeRow>): RecipePhoto | null {
+  const { photo_url: url, photo_credit: author, photo_license: license, photo_source_url: sourceUrl } = r;
+  if (!url || !author || !license || !sourceUrl) return null;
+  return { url, author, title: r.photo_title ?? null, license, sourceUrl, licenseUrl: r.photo_license_url ?? null };
+}

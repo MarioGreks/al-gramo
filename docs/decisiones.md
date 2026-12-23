@@ -83,6 +83,19 @@ Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones d
 | Modelos | Sonnet para trabajar; Opus para diseñar, revisar o redactar | Coste. |
 | Audit | `/ponytail audit` antes de cada push, sin bloquear | Pillar fallos con la rama en contexto. |
 
+## 2026-12-23: fotos en las recetas (A1)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Fuente de las fotos | Wikimedia Commons, no Pexels ni Unsplash | Sus API piden una clave que no tenemos. Commons tiene API abierta y licencias reutilizables (CC0, dominio público, CC BY, CC BY-SA). |
+| Alojamiento | Enlace directo a la miniatura de Wikimedia (960 px) | Commons permite enlazar; no hay que alojar nada. La app se identifica con `User-Agent`. |
+| Dónde va la foto | Solo en la pantalla de la receta, bajo el título y los avisos; 3:2, máx. 200 dp | Consejo de 3 Opus. En 54 px un guiso no se reconoce, y el selector monta ~170 filas sin virtualizar. |
+| Crédito | Bajo la foto, dos enlaces separados: «Foto: autor (recortada)» y la licencia | Las licencias lo exigen; dos enlaces en un mismo texto van mal con TalkBack. |
+| Sin foto o sin conexión | No se muestra nada | Un hueco vacío no informa. |
+| Qué foto vale | La que corresponde al plato del título; si falta un ingrediente del nombre o sobra algo llamativo, sin foto | Mejor ninguna que una equivocada. |
+
+Desacuerdos del consejo: «uso diario» pedía 16:9 y «accesibilidad» un máximo de 240 dp y dejar el hueco si fallaba la carga; se quedó en 3:2 con 200 dp y ocultar.
+
 ## Anteriores
 
 | Decisión | Elegida | Motivo |

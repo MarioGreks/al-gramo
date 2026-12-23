@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 
 import { onCatalogInvalidated } from './catalog';
 import { fetchAll } from './fetchAll';
+import { toRecipePhoto, type RecipePhoto } from './mappers';
 import { syncShoppingList } from './shoppingSync';
 
 /** Datos de una receta que el catálogo del planificador no incluye. */
@@ -10,7 +11,7 @@ export type RecipeDetail = {
   description: string | null;
   steps: string[];
   prepMinutes: number | null;
-  photoUrl: string | null;
+  photo: RecipePhoto | null;
   extraIngredients: string[];
 };
 
@@ -25,7 +26,8 @@ export async function loadRecipeDetails(): Promise<Map<string, RecipeDetail>> {
   const rows = await fetchAll((from, to) =>
     supabase
       .from('recipes')
-      .select('id, description, steps, prep_minutes, photo_url, extra_ingredients')
+      // Todas las columnas: así no falla si la base aún no tiene las del crédito de la foto.
+      .select('*')
       .order('id')
       .range(from, to),
   );
@@ -36,7 +38,7 @@ export async function loadRecipeDetails(): Promise<Map<string, RecipeDetail>> {
         description: r.description ?? null,
         steps: r.steps ?? [],
         prepMinutes: r.prep_minutes ?? null,
-        photoUrl: r.photo_url ?? null,
+        photo: toRecipePhoto(r),
         extraIngredients: r.extra_ingredients ?? [],
       },
     ]),

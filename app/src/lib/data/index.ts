@@ -41,6 +41,7 @@ export {
 } from './mappers';
 export { loadRecipeDetails, invalidateRecipeDetails, menuIdOfMeal, loadPersonBadges, addMeal, type PersonBadge } from './recipeView';
 export type { RecipeDetail } from './recipeView';
+export type { RecipePhoto } from './mappers';
 export {
   loadShoppingList,
   generateShoppingList,
