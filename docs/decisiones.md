@@ -2,6 +2,14 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
+## 2026-12-23: sobras (Q8)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Cómo se guarda | Una receta base sin ingredientes ni franja, con categoría `sobras` | El menú, la lista y la nevera funcionan sin cambios, y ningún planificador (tampoco el de versiones anteriores) la elige sola. |
+| Al volver a generar | Se sustituye como cualquier otro plato puesto a mano | Es lo que ya hace la app con lo que no está cocinado. |
+| Alergias | No avisa | La app no sabe de qué plato son las sobras. |
+
 ## 2026-12-23: Eroski, descartado (P3 y Q1)
 
 | Decisión | Elegida | Motivo |

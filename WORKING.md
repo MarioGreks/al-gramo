@@ -5,7 +5,7 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-23
 
 ## Ahora mismo
-- Nada
+- `Q8` «Sobras» como plato sin ingredientes (`feat/Q8-sobras`): PR listo, a la espera del OK. **Antes de la OTA** hay que ejecutar en Supabase `20261223000002_sobras.sql`.
 
 ## Siguiente
 - `Q7` Desayunos opcionales en fin de semana
