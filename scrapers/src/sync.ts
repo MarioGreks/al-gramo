@@ -42,7 +42,7 @@ function fail(context: string, error: { message: string } | null): void {
 }
 
 /** Lee todas las filas de una consulta paginando de 1000 en 1000. */
-async function fetchAll<T>(
+export async function fetchAll<T>(
   build: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
   context: string,
 ): Promise<T[]> {
@@ -55,6 +55,11 @@ async function fetchAll<T>(
   }
 }
 
+export function createServiceClient(): SupabaseClient {
+  const { url, key } = requireSupabaseEnv();
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
 export async function syncProducts(
   supermarket: Pick<Connector, 'slug' | 'name'>,
   products: MappedProduct[],
@@ -62,10 +67,7 @@ export async function syncProducts(
   log: (message: string) => void = () => {},
   incomplete = false,
 ): Promise<SyncResult> {
-  const supabase = client ?? (() => {
-    const { url, key } = requireSupabaseEnv();
-    return createClient(url, key, { auth: { persistSession: false } });
-  })();
+  const supabase = client ?? createServiceClient();
 
   const { data: sm, error: smError } = await supabase
     .from('supermarkets')

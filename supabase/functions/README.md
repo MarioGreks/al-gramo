@@ -20,6 +20,19 @@ supabase functions deploy generar-receta --project-ref <ref-del-proyecto>
 
 Con el editor del Dashboard hay que crear los dos archivos dentro de la función.
 
+## `clasificar-productos`
+
+La llama la tarea diaria de catálogos con los productos que las reglas no asocian a ningún ingrediente
+(hasta 50 por petición) y devuelve lo que dice Gemini, `{ items: [{ n, slug, confidence }] }`. La
+validación y el guardado están en `scrapers/src/classify.ts`. Usa los mismos secretos que
+`identificar-nevera` y no gasta el límite diario de la app, pero sí la cuota de Gemini (unas 20
+peticiones al día).
+
+- Solo admite la clave de servicio: comprueba que quien llama puede leer `product_classifications`.
+- Necesita la migración `20261223000004_clasificacion_productos.sql`.
+- `verify_jwt` activado vale si la clave de servicio es la `service_role` (un JWT). Si el secreto de
+  GitHub es una clave nueva `sb_secret_…`, desactiva **Verify JWT** en esta función.
+
 ## `identificar-nevera`
 
 Recibe una foto (JPEG en base64) **o** un audio corto (base64) y la lista de ingredientes del catálogo,

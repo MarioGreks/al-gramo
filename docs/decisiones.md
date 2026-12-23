@@ -15,6 +15,16 @@ Consejo de 3 Opus (uso diario, accesibilidad, coherencia y coste), dos rondas. D
 - **Error:** accesibilidad cedió al aviso emergente y los otros dos aceptaron texto fijo. Queda texto fijo.
 - **«Sin guardar»:** hubo propuestas de ponerlo también junto a Guardar. Queda una sola vez, en el bloque.
 
+## 2026-12-23: clasificar productos con Gemini (Q3)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Quién manda | Las reglas y `overrides.json`; Gemini solo ve lo que dejan sin asociar | Son predecibles y se prueban. |
+| Desde dónde se llama | Edge Function `clasificar-productos`, solo con la clave de servicio | La clave de Gemini ya está en Supabase; GitHub no necesita otra. |
+| Cuándo se acepta | Slug existente, confianza ≥ 0,9 y unidades que la app sepa convertir | Un falso positivo mete un producto equivocado en la compra. |
+| Qué se guarda | Cada respuesta, también «ninguno», con el nombre preguntado | No repetir preguntas; si el súper renombra el producto, se pregunta otra vez. |
+| Tope | 10 peticiones de 50 productos por súper y día | Deja la cuota gratuita para la app. |
+
 ## 2026-12-23: orden de la pestaña Casa (A2)
 
 Consejo de 3 Opus en dos rondas: uso diario (U), accesibilidad (A) y coherencia visual y coste (V).
