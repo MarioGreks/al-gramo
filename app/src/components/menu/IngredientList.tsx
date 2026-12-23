@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     paddingVertical: Compact.rowV,
   },
   check: { width: 48, alignItems: 'center' },
-  missing: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, opacity: 0.8 },
+  missing: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1 },
   missingText: { fontSize: fs(13), fontWeight: FontWeight.semibold },
   nameBox: { flex: 1, flexShrink: 1 },
   name: { fontSize: FontSize.body + 1 },

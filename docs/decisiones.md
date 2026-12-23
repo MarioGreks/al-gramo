@@ -2,6 +2,23 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
+## 2026-12-23: paleta de color (A3)
+
+Consejo de 3 Opus en dos rondas: uso diario (U), accesibilidad (A) y coherencia visual y coste (V). Valores y contrastes en [PALETA-COLOR.md](PALETA-COLOR.md).
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Color base | Verde `#24704F` | Su acento áureo cae en la terracota de Pucherito y del vapor del icono; el verde anterior daba ciruela. Unánime. |
+| Acento | Brillo del 60 % en claro; en oscuro, el de antes | El de la fórmula es casi marrón. En oscuro U prefería uno más claro; A y V, el actual, que se separa más del verde con daltonismo. |
+| Botones principales | Siguen en verde, aunque la fórmula propone el acento | El acento ya significa aviso y peligro. Unánime. |
+| Rojo propio para peligro | No | U lo pedía y cedió: con daltonismo rojo-verde casi no se distingue del acento. Error y peligro llevan siempre icono o palabra. |
+| Fondos | Los cremas y oscuros cálidos de antes | Encajan con la pantalla de carga. U proponía oscuros verdosos y cedió. |
+| `borderStrong` | Token nuevo para campos, opciones sin marcar e interruptor apagado | `border` no llega a 3:1 y queda de adorno. Unánime. |
+| Texto secundario claro | El de U, `#575A50` | Algo más de contraste en la letra pequeña que el de A y V. |
+| Colores de categoría | Uno por categoría, solo en el icono; el texto del sello usa `text` | A quería un par claro/oscuro y cedió al comprobar que uno solo llega a 3:1. Contrapartida: varios ocres se parecen. |
+| Lo comprado y «falta» | Sin transparencia | Bajaba el texto hasta 1,5:1. Lo comprado se nota por la casilla, el tachado y el fondo. |
+| Icono, carga y notificación | No cambian hasta `A4` | Obligan a reinstalar. Hasta entonces conviven dos verdes parecidos. |
+
 ## 2026-12-23: recetas con Gemini (Q2)
 
 | Decisión | Elegida | Motivo |

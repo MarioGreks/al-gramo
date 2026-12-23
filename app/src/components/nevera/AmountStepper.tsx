@@ -55,7 +55,7 @@ export function AmountStepper({ unit, value, onChange }: Props) {
           keyboardType="decimal-pad"
           selectTextOnFocus
           maxLength={8}
-          style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
+          style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.borderStrong, color: theme.text }]}
         />
         <StepButton label={`Añadir ${formatPantryAmount(step, unit)}`} symbol="+" onPress={() => change((value ?? 0) + step)} />
       </View>

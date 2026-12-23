@@ -7,7 +7,7 @@ import { Chip } from '@/components/Chip';
 import { Pucherito } from '@/components/pucherito/Pucherito';
 import { PucheritoThinking } from '@/components/pucherito/PucheritoThinking';
 import { TextField } from '@/components/TextField';
-import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
+import { Backdrop, FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
   alreadyStored,
@@ -163,7 +163,7 @@ export function TicketModal(props: Props) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: Backdrop },
   sheet: {
     maxHeight: '90%',
     borderTopLeftRadius: Radius.lg,

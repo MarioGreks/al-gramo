@@ -49,7 +49,7 @@ export function FontScalePicker() {
                 styles.option,
                 {
                   backgroundColor: selected ? theme.primary : theme.surface,
-                  borderColor: selected ? theme.primary : theme.border,
+                  borderColor: selected ? theme.primary : theme.borderStrong,
                 },
               ]}>
               <Text

@@ -14,7 +14,7 @@ type Props = {
   onPrice: () => void;
 };
 
-/** Fila compacta de la lista: casilla redonda, producto, detalle y precio. Tocar tacha (solo el nombre; el resto se atenúa). */
+/** Fila compacta de la lista: casilla redonda, producto, detalle y precio. Tocar tacha. */
 export function ShoppingRow({ entry, onToggle, onLongPress, onPrice }: Props) {
   const theme = useTheme();
   const detail = detailLine(entry);
@@ -43,18 +43,18 @@ export function ShoppingRow({ entry, onToggle, onLongPress, onPrice }: Props) {
         ]}>
         {done ? <Ionicons name="checkmark" size={fsm(18)} color={theme.onPrimary} /> : null}
       </View>
-      <View style={[styles.texts, done && styles.dim]}>
+      <View style={styles.texts}>
         <Text
-          style={[styles.name, { color: theme.text }, done && styles.struck]}
+          style={[styles.name, { color: done ? theme.textSecondary : theme.text }, done && styles.struck]}
           numberOfLines={2}>
           {entry.name}
         </Text>
         {detail ? (
-          <Text style={[styles.detail, { color: theme.textSecondary }, done && styles.dim]} numberOfLines={1}>{detail}</Text>
+          <Text style={[styles.detail, { color: theme.textSecondary }]} numberOfLines={1}>{detail}</Text>
         ) : null}
       </View>
       {entry.kind === 'product' ? (
-        <Text style={[styles.price, { color: theme.text }, done && styles.dim]}>
+        <Text style={[styles.price, { color: done ? theme.textSecondary : theme.text }]}>
           {formatPrice(entry.price)}
         </Text>
       ) : null}
@@ -69,7 +69,7 @@ export function ShoppingRow({ entry, onToggle, onLongPress, onPrice }: Props) {
           onPress={onPrice}
           style={({ pressed }) => [styles.priceButton, pressed && styles.pressed]}>
           <Text
-            style={[styles.price, { color: entry.price ? theme.text : theme.primary }, done && styles.dim]}>
+            style={[styles.price, { color: !entry.price ? theme.primary : done ? theme.textSecondary : theme.text }]}>
             {entry.price ? formatPrice(entry.price) : 'Poner precio'}
           </Text>
         </Pressable>
@@ -108,5 +108,4 @@ const styles = StyleSheet.create({
   detail: { fontSize: FontSize.label - 1 },
   price: { fontSize: FontSize.body, fontWeight: FontWeight.bold },
   struck: { textDecorationLine: 'line-through' },
-  dim: { opacity: 0.55 },
 });

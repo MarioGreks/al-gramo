@@ -409,7 +409,7 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
         ) : null}
         <View style={[styles.badge, { backgroundColor: softColor(shownCat.color) }]}>
           <Ionicons name={shownCat.icon} size={24} color={shownCat.color} />
-          <Text style={[styles.badgeText, { color: shownCat.color }]}>
+          <Text style={[styles.badgeText, { color: theme.text }]}>
             {shownCat.label}
             {shownDetail?.prepMinutes ? ` · ${shownDetail.prepMinutes} min` : ''}
           </Text>

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { PucheritoThinking } from '@/components/pucherito/PucheritoThinking';
 import { Pucherito } from '@/components/pucherito/Pucherito';
-import { FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Backdrop, FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { amountStep, formatPantryAmount } from '@/lib/data';
 import type { PhotoMatch } from '@/lib/data/photo';
@@ -89,11 +89,11 @@ function ReviewList({ matches, onAdd, onClose, transcript }: Pick<Props, 'matche
                 onPress={() => patch(i, { checked: !row.checked })}
                 style={styles.rowTop}>
                 <View style={[styles.box, { borderColor: theme.primary, backgroundColor: row.checked ? theme.primary : 'transparent' }]}>
-                  {row.checked ? <Text style={styles.tick}>✓</Text> : null}
+                  {row.checked ? <Text style={[styles.tick, { color: theme.onPrimary }]}>✓</Text> : null}
                 </View>
                 <Text style={[styles.name, { color: theme.text }]}>{m.ingredient.name}</Text>
               </Pressable>
-              <View style={[styles.stepper, !row.checked && { opacity: 0.4 }]}>
+              <View style={styles.stepper}>
                 <RoundButton
                   symbol="−"
                   label={`Quitar ${formatPantryAmount(step, unit)} de ${m.ingredient.name}`}
@@ -167,7 +167,7 @@ export function PhotoReviewModal({ visible, ...rest }: Props) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: Backdrop },
   sheet: {
     maxHeight: '90%',
     borderTopLeftRadius: Radius.lg,
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   row: { borderWidth: 1, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.sm },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, minHeight: TouchTarget },
   box: { width: 36, height: 36, borderRadius: 8, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
-  tick: { color: '#FFFFFF', fontSize: 24, fontWeight: FontWeight.bold, lineHeight: 28 },
+  tick: { fontSize: 24, fontWeight: FontWeight.bold, lineHeight: 28 },
   name: { flex: 1, fontSize: FontSize.bodyLarge, fontWeight: FontWeight.semibold },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   amount: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Pucherito } from '@/components/pucherito/Pucherito';
-import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
+import { Backdrop, FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { MAX_VOICE_SECONDS, type VoicePhase } from '@/lib/useFridgeVoice';
 
@@ -108,7 +108,7 @@ function Sheet({ phase, seconds, level, hint, onStart, onStop, onClose }: Omit<P
           onPressIn={pressIn}
           onPressOut={pressOut}
           style={[styles.mic, { backgroundColor: recording ? theme.accent : theme.primary }]}>
-          <Text style={styles.micIcon}>{recording ? '■' : '🎤'}</Text>
+          <Text style={[styles.micIcon, { color: recording ? theme.onAccent : theme.onPrimary }]}>{recording ? '■' : '🎤'}</Text>
         </Pressable>
       </View>
       <Text style={[styles.status, { color: theme.text }]}>
@@ -123,7 +123,7 @@ function Sheet({ phase, seconds, level, hint, onStart, onStop, onClose }: Omit<P
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: Backdrop },
   sheet: {
     borderTopLeftRadius: Radius.lg,
     borderTopRightRadius: Radius.lg,
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   micArea: { alignItems: 'center', justifyContent: 'center', height: BUTTON * 1.7 },
   ring: { position: 'absolute', width: BUTTON, height: BUTTON, borderRadius: BUTTON / 2 },
   mic: { width: BUTTON, height: BUTTON, borderRadius: BUTTON / 2, alignItems: 'center', justifyContent: 'center' },
-  micIcon: { fontSize: 56, color: '#FFFFFF', lineHeight: 68 },
+  micIcon: { fontSize: 56, lineHeight: 68 },
   status: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold, textAlign: 'center' },
   hint: { fontSize: FontSize.body, textAlign: 'center' },
 });

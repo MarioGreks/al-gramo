@@ -21,7 +21,7 @@ export function TextField({ label, style, onFocus, ...rest }: TextFieldProps) {
         placeholderTextColor={theme.textSecondary}
         style={[
           styles.input,
-          { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text },
+          { backgroundColor: theme.surface, borderColor: theme.borderStrong, color: theme.text },
           style,
         ]}
         onFocus={(e) => {

@@ -96,10 +96,10 @@ _Mejoras sobre una base ya usable._
     - Hecho cuando: las opciones están agrupadas en secciones claras y no se pierde ninguna función.
     - Llega por: OTA.
 
-14. `A3` **Nueva paleta de color en toda la app.** Cuatro colores derivados de uno base por proporción áurea ([especificación](PALETA-COLOR.md)).
-    - [ ] Elegir el color base y validar la paleta antes de aplicarla
-    - [ ] Modo claro y oscuro en el tema (`app/src/constants/theme.ts`)
-    - [ ] Sustituir los colores escritos a mano en las pantallas por los del tema
+14. `A3` ~~**Nueva paleta de color en toda la app.** Cuatro colores derivados de uno base por proporción áurea ([especificación](PALETA-COLOR.md)).~~
+    - [x] Elegir el color base y validar la paleta antes de aplicarla
+    - [x] Modo claro y oscuro en el tema (`app/src/constants/theme.ts`)
+    - [x] Sustituir los colores escritos a mano en las pantallas por los del tema
     - Hecho cuando: toda la app usa la paleta nueva y los textos cumplen contraste AA.
     - Llega por: OTA.
 

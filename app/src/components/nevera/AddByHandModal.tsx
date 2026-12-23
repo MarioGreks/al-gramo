@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';
-import { FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Backdrop, FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { amountStep, formatPantryAmount, searchIngredients } from '@/lib/data';
 import type { Ingredient } from '@/lib/planner';
@@ -101,7 +101,7 @@ export function AddByHandModal({ visible, ...rest }: Props) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: Backdrop },
   sheet: {
     maxHeight: '90%',
     borderTopLeftRadius: Radius.lg,

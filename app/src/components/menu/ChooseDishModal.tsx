@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';
-import { FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Backdrop, FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import { isLeftovers, pantryCoverage, type Ingredient, type PantryItem, type Recipe } from '@/lib/planner';
@@ -185,7 +185,7 @@ export function ChooseDishModal({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: Backdrop },
   sheet: {
     maxHeight: '88%',
     borderTopLeftRadius: Radius.lg,

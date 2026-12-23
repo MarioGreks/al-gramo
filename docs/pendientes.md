@@ -13,6 +13,7 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 - El tope de IA por usuario se salta creando cuentas anónimas; el tope total protege la cuota, pero se puede agotar para todos — (PR #9, 2026-12-22)
 
 ## Sin probar
+- Ver la paleta nueva en un móvil, en claro y oscuro: interruptor apagado, lista con cosas compradas, iconos de categoría ocres juntos y el verde de la app junto al del icono — la versión web necesita `react-native-web`, que no está instalado — (A3, 2026-12-23)
 - Pedir una receta a Gemini, revisarla, guardarla y ponerla en el menú desde un móvil — falta desplegar `generar-receta` y publicar la OTA — (Q2, 2026-12-23)
 - TalkBack en el bloque «¿Qué te apetece?» de «Crear mi receta» — hace falta un móvil — (Q2, 2026-12-23)
 - Clasificación con Gemini contra la base y el modelo reales: aplicar la migración `20261223000004`, desplegar `clasificar-productos`, mirar en el informe de la tarea diaria el «antes -> después» y revisar a mano una muestra de `product_classifications`; entonces tachar `Q3` — hace falta desplegar — (Q3, 2026-12-23)
