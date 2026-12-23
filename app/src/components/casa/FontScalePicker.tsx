@@ -42,7 +42,7 @@ export function FontScalePicker() {
             <Pressable
               key={l.level}
               accessibilityRole="radio"
-              accessibilityState={{ selected }}
+              accessibilityState={{ checked: selected }}
               accessibilityLabel={`Letra ${l.label.toLowerCase()}`}
               onPress={() => void choose(l.level)}
               style={[
@@ -76,7 +76,7 @@ export function FontScalePicker() {
 
 const styles = StyleSheet.create({
   section: { gap: Spacing.sm },
-  title: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },
+  title: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.semibold },
   row: { flexDirection: 'row', gap: Spacing.sm },
   option: {
     flex: 1,

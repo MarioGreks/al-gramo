@@ -6,7 +6,11 @@ import { useTheme } from '@/hooks/use-theme';
 /** Título grande de cada pestaña. */
 export function ScreenTitle({ children }: { children: string }) {
   const theme = useTheme();
-  return <Text style={[styles.title, { color: theme.text }]}>{children}</Text>;
+  return (
+    <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
+      {children}
+    </Text>
+  );
 }
 
 const styles = StyleSheet.create({
