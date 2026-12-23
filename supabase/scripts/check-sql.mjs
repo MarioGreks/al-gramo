@@ -280,6 +280,21 @@ await comprobar('B no puede insertar products', async () => {
     select id, 'x1', 'Producto falso' from supermarkets limit 1`)));
   return err !== null || 'B pudo insertar';
 });
+await comprobar('B no puede leer ni escribir product_classifications', async () => {
+  return comoUsuario(USUARIO_B, async () => {
+    const e1 = await falla(() => db.query('select * from product_classifications'));
+    const e2 = await falla(() => db.query(`insert into product_classifications (supermarket, external_id, name) values ('mercadona', '1', 'x')`));
+    return (e1 !== null && e2 !== null) || `leer: ${e1}, escribir: ${e2}`;
+  });
+});
+await comprobar('La clave de servicio guarda clasificaciones', async () => {
+  await db.exec('set role service_role');
+  try {
+    await db.query(`insert into product_classifications (supermarket, external_id, name) values ('mercadona', '1', 'x')`);
+  } finally {
+    await db.exec('reset role');
+  }
+});
 await comprobar('B no puede modificar ingredients', async () => {
   const err = await comoUsuario(USUARIO_B, () => falla(() => db.query(`update ingredients set name = 'x'`)));
   return err !== null || 'B pudo modificar';

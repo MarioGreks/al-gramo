@@ -29,12 +29,13 @@ En el proyecto, abre **SQL Editor** y ejecuta, en este orden, el contenido de es
 13. `supabase/migrations/20261222000003_tickets.sql`
 14. `supabase/migrations/20261223000001_desayunos.sql`
 15. `supabase/migrations/20261223000002_sobras.sql`
-16. `supabase/seed/01_ingredientes.sql`
-17. `supabase/seed/02_recetas.sql`
-18. `supabase/seed/03_recetas_1_3.sql`
-19. `supabase/seed/04_recetas_1_4.sql`
-20. `supabase/seed/05_desayunos.sql`
-21. `supabase/migrations/20261223000005_fotos_recetas.sql` (va después de las semillas: pone la
+16. `supabase/migrations/20261223000004_clasificacion_productos.sql`
+17. `supabase/seed/01_ingredientes.sql`
+18. `supabase/seed/02_recetas.sql`
+19. `supabase/seed/03_recetas_1_3.sql`
+20. `supabase/seed/04_recetas_1_4.sql`
+21. `supabase/seed/05_desayunos.sql`
+22. `supabase/migrations/20261223000005_fotos_recetas.sql` (va después de las semillas: pone la
     foto a las recetas que ya existen; si vuelves a cargar semillas, repítela)
 
 Cuando se añada una migración nueva a `supabase/migrations/`, basta con ejecutar solo esa en

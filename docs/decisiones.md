@@ -2,6 +2,29 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
+## 2026-12-23: recetas con Gemini (Q2)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Entrada | Bloque «¿Qué te apetece?» arriba de «Crear mi receta», sin botón nuevo | Ya se llega desde los dos selectores de plato y la revisión es el mismo formulario. |
+| Alergias | La función las lee de la base, quita esos ingredientes antes de preguntar y rechaza la propuesta entera si aparecen | No se puede confiar en la IA; quitar solo un ingrediente dejaría los pasos sin sentido. |
+| Ingredientes a mano | La IA no puede proponerlos | No tienen alérgenos conocidos. |
+
+Consejo de 3 Opus (uso diario, accesibilidad, coherencia y coste), dos rondas. De acuerdo en la entrada, subir las raciones al bloque, confirmar antes de sustituir lo escrito, línea «Se evitan: …», tarjeta, botón secundario y estados en texto fijo. Desacuerdos:
+- **Carga:** coherencia quería a Pucherito pensando en lugar del formulario; los otros dos, que ocultarlo parece perder lo escrito. Queda rueda en el botón y formulario bloqueado.
+- **Error:** accesibilidad cedió al aviso emergente y los otros dos aceptaron texto fijo. Queda texto fijo.
+- **«Sin guardar»:** hubo propuestas de ponerlo también junto a Guardar. Queda una sola vez, en el bloque.
+
+## 2026-12-23: clasificar productos con Gemini (Q3)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Quién manda | Las reglas y `overrides.json`; Gemini solo ve lo que dejan sin asociar | Son predecibles y se prueban. |
+| Desde dónde se llama | Edge Function `clasificar-productos`, solo con la clave de servicio | La clave de Gemini ya está en Supabase; GitHub no necesita otra. |
+| Cuándo se acepta | Slug existente, confianza ≥ 0,9 y unidades que la app sepa convertir | Un falso positivo mete un producto equivocado en la compra. |
+| Qué se guarda | Cada respuesta, también «ninguno», con el nombre preguntado | No repetir preguntas; si el súper renombra el producto, se pregunta otra vez. |
+| Tope | 10 peticiones de 50 productos por súper y día | Deja la cuota gratuita para la app. |
+
 ## 2026-12-23: orden de la pestaña Casa (A2)
 
 Consejo de 3 Opus en dos rondas: uso diario (U), accesibilidad (A) y coherencia visual y coste (V).
