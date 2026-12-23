@@ -92,7 +92,7 @@ _Mejoras sobre una base ya usable._
     - Hecho cuando: las recetas base muestran foto y crédito.
     - Llega por: OTA.
 
-13. `A2` **Reforma de la pestaña Hogar.** Hoy es un conjunto de desplegables y seleccionables sin orden.
+13. `A2` ~~**Reforma de la pestaña Hogar.** Hoy es un conjunto de desplegables y seleccionables sin orden.~~
     - Hecho cuando: las opciones están agrupadas en secciones claras y no se pierde ninguna función.
     - Llega por: OTA.
 
