@@ -14,6 +14,7 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 
 ## Sin probar
 - Clasificación con Gemini contra la base y el modelo reales: aplicar la migración `20261223000004`, desplegar `clasificar-productos`, mirar en el informe de la tarea diaria el «antes -> después» y revisar a mano una muestra de `product_classifications`; entonces tachar `Q3` — hace falta desplegar — (Q3, 2026-12-23)
+- Ver la pestaña Casa reorganizada en un móvil: claro y oscuro, letra «Muy grande», con uno y con varios hogares, y TalkBack en interruptores y encabezados — la versión web necesita `react-native-web`, que no está instalado — (A2, 2026-12-23)
 - Añadir y quitar un desayuno, y poner «Sobras» en un hueco, en un móvil con la base real — hace falta un móvil — (Q7 y Q8, 2026-12-23)
 - Leer un ticket real con Gemini, guardarlo desde un móvil y ver la pantalla de gasto — hace falta un ticket y un móvil — (Q4, Q5 y Q6, 2026-12-22)
 - Ver la tarjeta de comparación con datos reales de Ahorramas — hace falta un móvil — (P3 y Q1, 2026-12-23)
