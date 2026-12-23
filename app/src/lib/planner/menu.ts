@@ -2,7 +2,7 @@ import { applyCooking } from './pantry';
 import { mealParts, recipeAllergens } from './parts';
 import { totalPortions } from './shopping';
 import { productsByIngredient, resolveProductIngredient } from './substitutes';
-import { isSide } from './types';
+import { isLeftovers, isSide } from './types';
 import type {
   Ingredient,
   MealSlotPlan,
@@ -510,7 +510,7 @@ export function suggestAlternatives(
   n = 3,
   /**
    * Elección a mano: tras las sugeridas, añade el resto de recetas que no chocan con alergias ni gustos,
-   * incluidas las de ingredientes escritos a mano (la pantalla pide confirmación).
+   * incluidas las de ingredientes escritos a mano (la pantalla pide confirmación) y «Sobras».
    */
   includeAll = false,
 ): Recipe[] {
@@ -530,7 +530,7 @@ export function suggestAlternatives(
       !isSide(r) &&
       r.id !== current &&
       !seen.has(r.id) &&
-      [null, 'extras'].includes(invalidReason(r, slot, attendees, helpers.ingById)),
+      (isLeftovers(r) || [null, 'extras'].includes(invalidReason(r, slot, attendees, helpers.ingById))),
   );
   return [...best, ...rest];
 }

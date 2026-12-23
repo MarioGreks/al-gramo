@@ -39,6 +39,7 @@ import {
 import { loadPlanContext, type PlanContext } from '@/lib/menuPlan';
 import { badgeLabel } from '@/lib/personIcons';
 import {
+  isLeftovers,
   mealConflicts,
   mealParts,
   sideFor,
@@ -155,6 +156,8 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
     );
   }
   const cooked = !!meal.cookedAt;
+  // «Sobras» no se cocina ni se valora: solo se ve quién come y se puede cambiar.
+  const leftovers = isLeftovers(recipe);
   const recipeById = new Map(ctx.recipes.map((r) => [r.id, r]));
   const altIds = meal.altAttendeeIds.filter((id) => attendees.includes(id));
   const parts = mealParts({ ...toAssignment(meal), attendeeIds: attendees, altAttendeeIds: altIds }, recipeById);
@@ -410,12 +413,14 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
           <Text style={[styles.body, { color: theme.textSecondary }]}>{shownDetail.description}</Text>
         ) : null}
 
-        <StarRating
-          summary={ctx.ratingSummaries.get(shown.id)}
-          disabled={busy}
-          onRate={(n) => void rate(n)}
-          onClear={() => void rate(null)}
-        />
+        {leftovers ? null : (
+          <StarRating
+            summary={ctx.ratingSummaries.get(shown.id)}
+            disabled={busy}
+            onRate={(n) => void rate(n)}
+            onClear={() => void rate(null)}
+          />
+        )}
 
         {current === 'plato' ? (
           <>
@@ -434,11 +439,15 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
           </>
         ) : null}
 
-        <Text style={[styles.section, { color: theme.text }]}>Ingredientes</Text>
-        <IngredientList
-          lines={lines}
-          onPressMissing={(id) => router.push(`/nevera?anadir=${id}&receta=${mealId}` as Href)}
-        />
+        {leftovers ? null : (
+          <>
+            <Text style={[styles.section, { color: theme.text }]}>Ingredientes</Text>
+            <IngredientList
+              lines={lines}
+              onPressMissing={(id) => router.push(`/nevera?anadir=${id}&receta=${mealId}` as Href)}
+            />
+          </>
+        )}
         {shownDetail?.extraIngredients.map((t, i) => (
           <Text key={`${t}-${i}`} style={[styles.body, { color: theme.text }]}>
             {`•  ${t}`}
@@ -454,9 +463,9 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
 
         {current === 'plato' && !cooked ? (
           <View style={styles.actions}>
-            <Button title="Ya lo hemos cocinado" onPress={confirmCooked} loading={busy} />
+            {leftovers ? null : <Button title="Ya lo hemos cocinado" onPress={confirmCooked} loading={busy} />}
             <Button title="Cambiar plato" variant="secondary" onPress={() => openPicker('plato')} disabled={busy} />
-            {!hasSide ? (
+            {!hasSide && !leftovers ? (
               <Button
                 title="Añadir guarnición"
                 variant="secondary"

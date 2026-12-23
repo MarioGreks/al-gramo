@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ing, person, prod, recipe, week } from './fixtures';
 import { MAX_ALT_PER_WEEK, generateWeekMenu, suggestAlternatives, withoutCooked, type GenerateMenuInput } from './menu';
 import { mealConflicts } from './parts';
+import { buildShoppingList } from './shopping';
 import type { MenuAssignment, Recipe } from './types';
 
 const ingredients = [
@@ -393,6 +394,32 @@ describe('alérgicos', () => {
     expect(conflicts({ sideRecipeId: 'side' })).toEqual(['p1']);
     expect(conflicts({ recipeId: 'extras' })).toEqual(['p1']);
     expect(conflicts({})).toEqual([]);
+  });
+});
+
+describe('sobras', () => {
+  const leftovers = recipe('sobras', 'sobras', [], []);
+  const recipes = [...manyRecipes(), leftovers];
+
+  it('nunca se eligen solas, ni al generar ni como sugerencia automática', () => {
+    for (let seed = 1; seed <= 15; seed++) {
+      expect(ids(generateWeekMenu(input({ recipes, seed })))).not.toContain('sobras');
+    }
+    const base = input({ recipes: [leftovers] });
+    const assignments = generateWeekMenu(base);
+    expect(assignments.every((a) => a.recipeId === null)).toBe(true);
+    expect(suggestAlternatives(0, { ...base, assignments }, 10)).toEqual([]);
+  });
+
+  it('a mano se ofrecen en cualquier hueco, aunque ya estén en otro, y no añaden nada a la lista', () => {
+    const base = input({ recipes });
+    const assignments: MenuAssignment[] = base.slots.map((s, i) => ({ ...s, recipeId: i === 0 ? 'sobras' : null }));
+    for (let i = 1; i < base.slots.length; i++) {
+      const offered = suggestAlternatives(i, { ...base, assignments }, Infinity, true);
+      expect(offered.filter((r) => r.id === 'sobras')).toHaveLength(1);
+    }
+    const list = buildShoppingList({ ...base, assignments });
+    expect([list.items, list.missing, list.total]).toEqual([[], [], 0]);
   });
 });
 
