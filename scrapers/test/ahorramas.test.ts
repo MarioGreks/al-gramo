@@ -40,6 +40,7 @@ describe('resolveAmount', () => {
     ['pack con el tamaño de una sola unidad', { name: 'Leche pack 6 1l', price: 6, reference: '1,00€/LITRO' }, 6000, 'ml'],
     ['huevos por docena', { name: 'Huevos 8 unidades', price: 3.95, reference: '5,93€/DOCENA' }, 8, 'ud'],
     ['precio de referencia con miles', { name: 'Azafrán', price: 6, reference: '6.000,00€/KILO' }, 1, 'g'],
+    ['azafrán: menos de un gramo', { name: 'Azafrán', price: 4.29, reference: '1,072,50€/100GR.' }, 0.4, 'g'],
     ['conserva: peso neto del nombre', { name: 'Garbanzos 570g', price: 0.8, reference: '2,00€/KG.PESOESC' }, 570, 'g'],
     ['pack de conservas: peso escurrido', { name: 'Atún 80g pack 3', price: 3, reference: '17,86€/KG.PESOESC' }, 168, 'g'],
     ['sin referencia', { name: 'Harina 500 g' }, 500, 'g'],

@@ -7,7 +7,7 @@
  * al peso, los kilos de una pieza en `data-mediumweight`. robots.txt permite estas páginas.
  */
 import { PoliteClient } from '../http.js';
-import { computeUnitPrice, parseNumber, parsePackText, type Amount } from '../normalize/units.js';
+import { computeUnitPrice, parseNumber, parsePackText, round3, type Amount } from '../normalize/units.js';
 import type { Connector, FetchOptions, FetchStats, NormalizeResult, NormalizedProduct, RawItem } from '../types.js';
 
 const BASE_URL = 'https://www.ahorramas.com';
@@ -97,6 +97,7 @@ const REFERENCE_UNITS: Record<string, { amount: number; unit: Amount['unit'] }> 
   KILO: { amount: 1000, unit: 'g' },
   KG: { amount: 1000, unit: 'g' },
   'KG.PESOESC': { amount: 1000, unit: 'g' }, // conservas: por kilo escurrido
+  '100GR.': { amount: 100, unit: 'g' },
   LITRO: { amount: 1000, unit: 'ml' },
   UNIDAD: { amount: 1, unit: 'ud' },
   DOCENA: { amount: 12, unit: 'ud' },
@@ -107,9 +108,12 @@ export function resolveAmount(p: AhorramasProduct): Amount | null {
   const stated: Amount | null = p.pieceKg ? { amount: Math.round(p.pieceKg * 1000), unit: 'g' } : parsePackText(p.name);
   const [, value, format] = /^([\d.,]+)€\/(.+)$/.exec(p.reference) ?? [];
   const base = REFERENCE_UNITS[format?.toUpperCase() ?? ''];
-  const perBase = value ? parseNumber(value.replace(/\.(?=\d{3})/g, '')) : 0;
+  // La web separa los miles también con coma: "1,072,50".
+  const perBase = value ? parseNumber(value.replace(/[.,](?=\d{3}[.,])/g, '')) : 0;
   if (!base || !(perBase > 0)) return stated;
-  const byReference: Amount = { amount: Math.round((p.price / perBase) * base.amount), unit: base.unit };
+  const amount = (p.price / perBase) * base.amount;
+  // El azafrán viene en 0,4 g: por debajo de 10 no se redondea a enteros.
+  const byReference: Amount = { amount: amount < 10 && base.unit !== 'ud' ? round3(amount) : Math.round(amount), unit: base.unit };
   // "Pack 6 botellas 1l": el nombre da 1 l y el precio de referencia, los 6. Y un queso al corte de 3,2 kg
   // se cobra por 50 g. Lo declarado solo vale si cuadra con el precio.
   const ratio = stated?.unit === byReference.unit ? stated.amount / byReference.amount : 0;

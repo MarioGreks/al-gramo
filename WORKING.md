@@ -5,7 +5,7 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-23
 
 ## Ahora mismo
-- `P3` Ahorramas (`feat/P3-ahorramas`)
+- `P3` Ahorramas (`feat/P3-ahorramas`, PR 31)
 
 ## Siguiente
 - `Q2` Recetas generadas con Gemini
