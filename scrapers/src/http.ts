@@ -3,7 +3,8 @@
  * y espera creciente ante 429 y errores 5xx.
  */
 
-export const USER_AGENT = 'AlGramo/0.1 (proyecto personal sin ánimo de lucro)';
+// Solo ASCII: con una tilde, Ahorramas responde 403.
+export const USER_AGENT = 'AlGramo/0.1 (proyecto personal sin animo de lucro)';
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
