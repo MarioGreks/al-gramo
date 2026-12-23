@@ -55,7 +55,7 @@ export type Ingredient = {
 };
 
 export type AmountUnit = 'g' | 'ml' | 'ud';
-export type MealSlotName = 'comida' | 'cena';
+export type MealSlotName = 'desayuno' | 'comida' | 'cena';
 
 export type Supermarket = { id: string; created_at: string; slug: string; name: string };
 
@@ -348,7 +348,7 @@ export type Database = {
         Args: {
           p_menu: string;
           p_date: string;
-          p_slot: 'comida' | 'cena';
+          p_slot: MealSlotName;
           p_recipe: string;
           p_side: string | null;
           p_attendees: string[];
@@ -364,7 +364,7 @@ export type Database = {
           p_menu: string;
           p_meals: {
             date: string;
-            slot: 'comida' | 'cena';
+            slot: MealSlotName;
             recipe_id: string;
             side_recipe_id: string | null;
             alt_recipe_id: string | null;

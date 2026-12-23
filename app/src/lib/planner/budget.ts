@@ -11,6 +11,8 @@ const EPS = 0.005;
 export type FitBudgetInput = Omit<BuildShoppingListInput, 'assignments'> &
   Partial<Pick<MenuContext, 'recentRecipeIds' | 'filters' | 'seed'>> & {
     assignments: MenuAssignment[];
+    /** Comidas que cuentan en el gasto pero no se cambian (desayunos puestos a mano). */
+    fixed?: MenuAssignment[];
     /** Euros máximos de la compra semanal. */
     budget: number;
   };
@@ -32,8 +34,8 @@ export type FitBudgetResult = {
  * Es determinista: no usa azar propio y la semilla solo afecta al orden de las alternativas.
  */
 export function fitBudget(input: FitBudgetInput): FitBudgetResult {
-  const { budget, assignments: initial, ...rest } = input;
-  const totalOf = (assignments: MenuAssignment[]) => buildShoppingList({ ...rest, assignments }).total;
+  const { budget, assignments: initial, fixed = [], ...rest } = input;
+  const totalOf = (assignments: MenuAssignment[]) => buildShoppingList({ ...rest, assignments: [...assignments, ...fixed] }).total;
 
   let assignments = initial;
   let total = totalOf(assignments);

@@ -29,6 +29,7 @@ import {
   menuIdOfMeal,
   parseDateString,
   replaceMeal,
+  removeMeal,
   setAttendance,
   toAssignment,
   weekStart,
@@ -301,6 +302,21 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
     await apply(() => setMealSide(mealId, null), 'No se pudo quitar la guarnición');
   }
 
+  async function removeBreakfast() {
+    setBusy(true);
+    try {
+      await removeMeal(mealId);
+      goBack();
+    } catch (e) {
+      void dialog.notify({
+        title: 'No se pudo quitar el desayuno',
+        message: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+        mood: 'worried',
+      });
+    }
+    setBusy(false);
+  }
+
   async function rate(stars: number | null) {
     await apply(
       () => (stars === null ? clearRating(householdId, shown.id) : rateRecipe(householdId, shown.id, stars)),
@@ -465,7 +481,14 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
           <View style={styles.actions}>
             {leftovers ? null : <Button title="Ya lo hemos cocinado" onPress={confirmCooked} loading={busy} />}
             <Button title="Cambiar plato" variant="secondary" onPress={() => openPicker('plato')} disabled={busy} />
-            {!hasSide && !leftovers ? (
+            {meal.slot === 'desayuno' ? (
+              <Button
+                title="Quitar desayuno"
+                variant="secondary"
+                onPress={() => void removeBreakfast()}
+                disabled={busy}
+              />
+            ) : !hasSide && !leftovers ? (
               <Button
                 title="Añadir guarnición"
                 variant="secondary"

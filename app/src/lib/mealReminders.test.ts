@@ -50,6 +50,12 @@ describe('buildMealReminders', () => {
     expect(que.date).toEqual(new Date(2026, 11, 2, 20, 0));
   });
 
+  it('desayuno: 9:00', () => {
+    const [que] = buildMealReminders([meal({ slot: 'desayuno', date: '2026-12-05' })], titles, names, now);
+    expect(que.title).toBe('Hoy desayunamos: Lentejas');
+    expect(que.date).toEqual(new Date(2026, 11, 5, 9, 0));
+  });
+
   it('salta las horas pasadas', () => {
     const r = buildMealReminders(
       [meal({ date: '2026-12-01' }), meal({ id: 'm2', slot: 'cena', date: '2026-12-01' })],

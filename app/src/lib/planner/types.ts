@@ -5,7 +5,8 @@
  */
 
 export type AmountUnit = 'g' | 'ml' | 'ud';
-export type MealSlot = 'comida' | 'cena';
+/** El desayuno es opcional y solo en fin de semana: se pone a mano, nunca al generar el menú. */
+export type MealSlot = 'desayuno' | 'comida' | 'cena';
 
 export type Ingredient = {
   id: string;
@@ -84,7 +85,7 @@ export type PantryItem = {
   amount: number;
 };
 
-/** Un hueco del menú (día + comida/cena) con quién come. */
+/** Un hueco del menú (día + desayuno/comida/cena) con quién come. */
 export type MealSlotPlan = {
   /** 'YYYY-MM-DD' */
   date: string;

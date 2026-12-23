@@ -90,6 +90,7 @@ await aplicar('seed/01_ingredientes.sql');
 await aplicar('seed/02_recetas.sql');
 await aplicar('seed/03_recetas_1_3.sql');
 await aplicar('seed/04_recetas_1_4.sql');
+await aplicar('seed/05_desayunos.sql');
 
 // ---------------------------------------------------------------- datos
 await comprobar('Al menos 140 ingredientes', async () => {
@@ -130,6 +131,18 @@ await comprobar('Semilla 04: guarniciones y pide_guarnicion, y la semilla es ide
   const doble = await cuenta(`select count(*) n from recipes where cardinality(tags) <> cardinality(array(select distinct unnest(tags)))`);
   return (antes === despues && guarn >= 12 && guarnPide === 0 && pide >= 10 && doble === 0)
     || `${antes} -> ${despues}, guarniciones=${guarn}, guarnicion con pide=${guarnPide}, base con pide=${pide}, tags repetidos=${doble}`;
+});
+await comprobar('Semilla 05: desayunos solo para el desayuno, y la semilla es idempotente', async () => {
+  const estado = async () => JSON.stringify([
+    await cuenta('select count(*) n from recipes'),
+    await cuenta('select count(*) n from recipe_ingredients'),
+  ]);
+  const antes = await estado();
+  await db.exec(leer('seed/05_desayunos.sql'));
+  const despues = await estado();
+  const des = await cuenta(`select count(*) n from recipes where category = 'desayuno' and meal_slots = '{desayuno}'`);
+  const otros = await cuenta(`select count(*) n from recipes where category <> 'desayuno' and 'desayuno' = any(meal_slots)`);
+  return (antes === despues && des === 10 && otros === 0) || `${antes} -> ${despues}, desayunos=${des}, otros=${otros}`;
 });
 await comprobar('Toda receta tiene al menos 3 ingredientes', async () => {
   const r = await db.query(`
@@ -581,6 +594,19 @@ await comprobar('recipe_ratings: no se puede votar como otro usuario ni en un ho
   const quedan = await cuenta(`select count(*) n from recipe_ratings where user_id = $1 and stars = 5`, [USUARIO_A]);
   return (comoOtro && hogarAjeno && lee === 0 && seis && !ajena && quedan === 1)
     || `comoOtro=${comoOtro} hogarAjeno=${hogarAjeno} lee=${lee} seis=${seis} quedan=${quedan}`;
+});
+await comprobar('Desayuno: se guarda con el menú, sale antes que la comida y se puede quitar', async () => {
+  await rehacerMenu(USUARIO_A, menuComidas, [
+    { ...comidasTest[0], date: '2026-12-26' },
+    { ...comidasTest[0], date: '2026-12-26', slot: 'desayuno', alt_recipe_id: null, alt_attendee_ids: [] },
+  ]);
+  const huecos = async () => (await db.query(
+    `select slot from menu_meals where menu_id = $1 and date = '2026-12-26' order by slot`, [menuComidas])).rows.map((r) => r.slot).join();
+  const con = await huecos();
+  await comoUsuario(USUARIO_B, () => db.query(
+    `delete from menu_meals where menu_id = $1 and slot = 'desayuno' and cooked_at is null`, [menuComidas]));
+  const sin = await huecos();
+  return (con === 'desayuno,comida' && sin === 'comida') || `con=${con} sin=${sin}`;
 });
 
 // ---------------------------------------------------------------- pasos atómicos

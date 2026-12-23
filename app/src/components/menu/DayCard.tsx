@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Compact, FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -21,9 +22,13 @@ export type MealView = {
   alt: { title: string; people: PersonBadge[] } | null;
 };
 
+const SLOT_LABEL: Record<MealSlot, string> = { desayuno: 'Desayuno', comida: 'Comida', cena: 'Cena' };
+
 type DayCardProps = {
   label: string;
   isToday: boolean;
+  /** Ofrece añadir un desayuno si no lo hay (fin de semana). */
+  canAddBreakfast: boolean;
   meals: Record<MealSlot, MealView | null>;
   /** Avisos por comida (tiempo relajado, sin receta...). */
   notices?: Partial<Record<MealSlot, string | null>>;
@@ -31,9 +36,10 @@ type DayCardProps = {
   onChoose: (slot: MealSlot) => void;
 };
 
-/** Tarjeta de un día con su comida y su cena. Hoy va destacado en verde. */
-export function DayCard({ label, isToday, meals, notices, onOpen, onChoose }: DayCardProps) {
+/** Tarjeta de un día con su comida, su cena y, si lo hay, su desayuno. Hoy va destacado en verde. */
+export function DayCard({ label, isToday, canAddBreakfast, meals, notices, onOpen, onChoose }: DayCardProps) {
   const theme = useTheme();
+  const slots: MealSlot[] = meals.desayuno ? ['desayuno', 'comida', 'cena'] : ['comida', 'cena'];
   return (
     <Card style={isToday ? { borderColor: theme.primary, borderWidth: 2 } : undefined}>
       <View style={styles.header}>
@@ -44,12 +50,15 @@ export function DayCard({ label, isToday, meals, notices, onOpen, onChoose }: Da
           </View>
         ) : null}
       </View>
-      {(['comida', 'cena'] as const).map((slot, i) => {
+      {canAddBreakfast && !meals.desayuno ? (
+        <Button title="Añadir desayuno" variant="text" onPress={() => onChoose('desayuno')} />
+      ) : null}
+      {slots.map((slot, i) => {
         const meal = meals[slot];
         return (
-          <View key={slot} style={i === 1 ? [styles.divider, { borderTopColor: theme.border }] : undefined}>
+          <View key={slot} style={i > 0 ? [styles.divider, { borderTopColor: theme.border }] : undefined}>
             <MealRow
-              slotLabel={slot === 'comida' ? 'Comida' : 'Cena'}
+              slotLabel={SLOT_LABEL[slot]}
               title={meal?.title ?? null}
               category={meal?.category ?? null}
               minutes={meal?.minutes ?? null}

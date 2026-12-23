@@ -18,6 +18,7 @@ export {
   saveGeneratedMenu,
   setAttendance,
   replaceMeal,
+  removeMeal,
   setMealSide,
   setMealAlt,
   markCooked,

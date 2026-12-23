@@ -5,6 +5,7 @@ type IconName = keyof typeof Ionicons.glyphMap;
 export type CategoryStyle = { label: string; icon: IconName; color: string };
 
 const CATEGORIES: Record<string, CategoryStyle> = {
+  desayuno: { label: 'Desayuno', icon: 'partly-sunny', color: '#C77D2B' },
   legumbre: { label: 'Legumbres', icon: 'nutrition', color: '#B8860B' },
   arroz: { label: 'Arroz', icon: 'sunny', color: '#D4A017' },
   pasta: { label: 'Pasta', icon: 'pizza', color: '#E08A2E' },

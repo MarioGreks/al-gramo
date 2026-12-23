@@ -394,18 +394,22 @@ function makeHelpers(ctx: MenuContext) {
 
 // ---------------------------------------------------------------- API
 
-/** Huecos y recetas que quedan por generar: lo ya cocinado no se vuelve a llenar ni a repetir. */
-export function withoutCooked(
+/**
+ * Huecos y recetas que quedan por generar: lo ya cocinado no se vuelve a llenar ni a repetir, y los
+ * desayunos solo se ponen a mano. `kept` son los que ya están puestos: hay que volver a guardarlos.
+ */
+export function withoutCooked<M extends { date: string; slot: string; recipeId: string; cookedAt: string | null }>(
   slots: MealSlotPlan[],
   recipes: Recipe[],
-  meals: { date: string; slot: string; recipeId: string; cookedAt: string | null }[],
-): { slots: MealSlotPlan[]; recipes: Recipe[] } {
+  meals: M[],
+): { slots: MealSlotPlan[]; recipes: Recipe[]; kept: M[] } {
   const cooked = meals.filter((m) => m.cookedAt);
   const taken = new Set(cooked.map((m) => `${m.date}|${m.slot}`));
   const used = new Set(cooked.map((m) => m.recipeId));
   return {
-    slots: slots.filter((s) => !taken.has(`${s.date}|${s.slot}`)),
+    slots: slots.filter((s) => s.slot !== 'desayuno' && !taken.has(`${s.date}|${s.slot}`)),
     recipes: recipes.filter((r) => !used.has(r.id)),
+    kept: meals.filter((m) => m.slot === 'desayuno' && !m.cookedAt),
   };
 }
 

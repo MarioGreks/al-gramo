@@ -5,7 +5,7 @@ import { addDays, findMenuId, loadCatalogFor, loadMenu, loadPersonBadges, weekSt
 import { CHANNEL_ID, ensurePermission } from '@/lib/reminder';
 
 /**
- * Avisos locales de comidas: qué toca (12:00 y 20:00). Se reprograman enteros cada vez que cambia el menú.
+ * Avisos locales de comidas: qué toca (9:00, 12:00 y 20:00). Se reprograman enteros cada vez que cambia el menú.
  * Sin «¿habéis cocinado?»: un aviso local no sabe si otro móvil ya lo marcó (haría falta push).
  * Los `comida-*` antiguos (incluidos los `comida-hecho-*` de la primera versión) se cancelan al reprogramar.
  * Todo falla en silencio, como reminder.ts.
@@ -15,8 +15,12 @@ const KEY = 'reminder.meals';
 const PREFIX = 'comida-';
 const DAYS_AHEAD = 7;
 
-/** Horas y minutos locales de cada aviso por comida. */
-const WHAT: Record<string, [number, number]> = { comida: [12, 0], cena: [20, 0] };
+/** Hora local y texto de cada aviso por comida. */
+const WHAT: Record<string, { at: [number, number]; verb: string }> = {
+  desayuno: { at: [9, 0], verb: 'desayunamos' },
+  comida: { at: [12, 0], verb: 'comemos' },
+  cena: { at: [20, 0], verb: 'cenamos' },
+};
 
 export type MealReminder = { identifier: string; date: Date; title: string; body: string; route: string };
 
@@ -44,7 +48,8 @@ export function buildMealReminders(
   };
   for (const m of meals) {
     const title = titles.get(m.recipeId);
-    if (!title || !WHAT[m.slot]) continue;
+    const what = WHAT[m.slot];
+    if (!title || !what) continue;
     const route = `/receta/${m.id}`;
     const parts: string[] = [];
     const side = m.sideRecipeId ? titles.get(m.sideRecipeId) : null;
@@ -56,8 +61,8 @@ export function buildMealReminders(
     }
     add({
       identifier: `${PREFIX}que-${m.id}`,
-      date: atTime(m.date, WHAT[m.slot]),
-      title: `${m.slot === 'cena' ? 'Hoy cenamos' : 'Hoy comemos'}: ${title}`,
+      date: atTime(m.date, what.at),
+      title: `Hoy ${what.verb}: ${title}`,
       body: parts.length > 0 ? parts.join(' ') : '¡Que aproveche!',
       route,
     });
