@@ -122,16 +122,15 @@ Mientras falten los secretos, el trabajo termina con un aviso y sin fallar.
 3. Regístralo en `src/connectors/index.ts`.
 4. Añade fixtures reales recortados en `test/fixtures/` y pruebas como las de
    `test/mercadona.test.ts`.
-5. Añade un trabajo en `catalogos.yml` (otro `--super <super>`). Si el súper bloquea las
+5. Añádelo a la lista `super` de `catalogos.yml`. Si el súper bloquea las
    IPs de GitHub, ejecuta ese conector desde un PC propio (siguiente apartado).
 
 Las reglas de mapeo son comunes a todos los súperes; añade palabras específicas
 solo si hacen falta.
 
-## Ahorramas (y plan B): ejecutarlo desde un PC propio (Programador de tareas de Windows)
+## Plan B: ejecutarlo desde un PC propio (Programador de tareas de Windows)
 
-Ahorramas no está en `catalogos.yml`: se sube desde un PC propio. Lo mismo sirve para
-Mercadona si algún día bloquea las IPs de GitHub Actions.
+Por si algún súper bloquea las IPs de GitHub Actions.
 
 1. Instala Node 20 o superior y clona el repositorio en `<ruta-del-proyecto>`.
 2. Crea `<ruta-del-proyecto>\.env` con `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y
@@ -143,7 +142,7 @@ Mercadona si algún día bloquea las IPs de GitHub Actions.
    @echo off
    cd /d "<ruta-del-proyecto>\scrapers"
    if not exist out mkdir out
-   call npm run sync -- --super ahorramas >> out\sincronizar.log 2>&1
+   call npm run sync -- --super mercadona >> out\sincronizar.log 2>&1
    ```
 
 5. En el **Programador de tareas**: *Crear tarea básica* → desencadenador *Diariamente*

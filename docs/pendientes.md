@@ -15,7 +15,7 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 ## Sin probar
 - Añadir y quitar un desayuno, y poner «Sobras» en un hueco, en un móvil con la base real — hace falta un móvil — (Q7 y Q8, 2026-12-23)
 - Leer un ticket real con Gemini, guardarlo desde un móvil y ver la pantalla de gasto — hace falta un ticket y un móvil — (Q4, Q5 y Q6, 2026-12-22)
-- Subir Ahorramas a la base y ver la tarjeta de comparación con datos reales — necesita la clave de servicio en el PC del usuario — (P3 y Q1, 2026-12-23)
+- Ver la tarjeta de comparación con datos reales de Ahorramas — hace falta un móvil — (P3 y Q1, 2026-12-23)
 
 ## Catálogo
 - `tomillo`, `pescadilla`, `pimiento_padron`, `sardinas`, `carrillera_cerdo`, `cordero_paletilla` y `masa_pizza` no tienen producto en Ahorramas — no aparecen en las secciones que se leen — (P3, 2026-12-23)
