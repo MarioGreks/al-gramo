@@ -184,6 +184,17 @@ await comprobar('Recetas base con 3-7 pasos, sin foto y con franja', async () =>
     or photo_credit is not null or household_id is not null or cardinality(meal_slots) = 0)`);
   return r.rows.length === 0 || r.rows.map((x) => x.title).join(', ');
 });
+await comprobar('Fotos (A1): se repite sin fallar, con crédito completo y solo en recetas base', async () => {
+  // La migración ya pasó antes de las semillas (sin filas que tocar): se repite como en una instalación nueva.
+  await db.exec(leer('migrations/20261223000005_fotos_recetas.sql'));
+  const con = await cuenta('select count(*) n from recipes where photo_url is not null');
+  const mal = await cuenta(`select count(*) n from recipes where photo_url is not null and (
+    household_id is not null or category = 'sobras' or photo_credit is null or photo_license is null
+    or photo_url !~ '^https://(upload|thumb)[.]wikimedia[.]org/' or photo_source_url not like 'https://commons.wikimedia.org/%')`);
+  const sql = leer('migrations/20261223000005_fotos_recetas.sql');
+  const filas = sql.split('\n').filter((l) => l.startsWith("  ('")).length;
+  return (con === filas && con > 0 && mal === 0) || `filas=${filas}, con foto=${con}, mal=${mal}`;
+});
 await comprobar('Etiquetas sin_gluten / sin_lactosa coherentes con los alérgenos', async () => {
   const r = await db.query(`
     select distinct r.title from recipes r

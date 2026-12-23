@@ -12,6 +12,7 @@ import { usePucherito } from '@/components/pucherito/PucheritoProvider';
 import { ChooseDishModal } from '@/components/menu/ChooseDishModal';
 import { categoryStyle, softColor } from '@/components/menu/categories';
 import { IngredientList } from '@/components/menu/IngredientList';
+import { RecipePhoto } from '@/components/menu/RecipePhoto';
 import { StarRating } from '@/components/menu/StarRating';
 import { StepList } from '@/components/menu/StepList';
 import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
@@ -424,6 +425,9 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
             <Ionicons name="checkmark-circle" size={26} color={theme.primary} />
             <Text style={[styles.stampText, { color: theme.primary }]}>Cocinado</Text>
           </View>
+        ) : null}
+        {shownDetail?.photo ? (
+          <RecipePhoto key={shownDetail.photo.url} photo={shownDetail.photo} title={shown.title} />
         ) : null}
         {shownDetail?.description ? (
           <Text style={[styles.body, { color: theme.textSecondary }]}>{shownDetail.description}</Text>
