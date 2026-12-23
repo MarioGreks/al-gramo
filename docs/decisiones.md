@@ -2,6 +2,22 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
+## 2026-12-23: orden de la pestaña Casa (A2)
+
+Consejo de 3 Opus en dos rondas: uso diario (U), accesibilidad (A) y coherencia visual y coste (V).
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Secciones | Personas del hogar, Avisos, Letra y sonido, Mis hogares y, al final, salir | De más a menos uso. Unánime. |
+| Plegar | Nada | Son pocas opciones; un desplegable añade un toque y las esconde. Unánime. Contrapartida: con letra grande la pantalla es larga. |
+| «Invitar a alguien» | Con las personas, con una frase que lo distingue de «Añadir persona» | U y V: una sección para un botón pesa demasiado. A prefería sección propia para que TalkBack salte a ella. |
+| Título de la primera sección | «Personas del hogar» | U y V: ya se conoce y no se confunde con «¿Quién come en casa?» del Menú. A prefería «Quién come en casa». |
+| Bip de Pucherito | En «Letra y sonido» | No es un aviso programado. Unánime en la segunda ronda. |
+| Un solo hogar | No se pinta su fila | No hacía nada y el nombre ya está arriba. Unánime. |
+| Varios hogares | Sus filas siguen al final | El orden no cambia según el caso. Unánime; quien tenga varios baja más para cambiar. |
+| «Salir de este hogar» | Aparte, tras una línea y con el nombre del hogar | Evita toques por error. A y V; U lo dejaba dentro de «Mis hogares», también separado. V no quería la línea. |
+| Interruptores | Se toca la fila entera | El interruptor solo mide menos que `TouchTarget`, y así TalkBack lee nombre, ayuda y estado una sola vez. |
+
 ## 2026-12-23: Ahorramas (P3 y Q1)
 
 | Decisión | Elegida | Motivo |
