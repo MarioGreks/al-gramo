@@ -1,9 +1,11 @@
+import type { MealSlot } from '@/lib/planner';
+
 /** Formulario de receta propia y su conversión a filas. Funciones puras (sin Supabase). */
 export type OwnRecipeForm = {
   title: string;
   category: string;
   prepMinutes: number | null;
-  mealSlots: ('comida' | 'cena')[];
+  mealSlots: MealSlot[];
   /** Las cantidades de `ingredients` son para estas personas. */
   servings: number;
   ingredients: { ingredientId: string; amount: number }[];
@@ -22,7 +24,7 @@ export function toPerServing(form: Pick<OwnRecipeForm, 'servings' | 'ingredients
 /** Mensaje amable si el formulario no vale, o null si está bien. */
 export function validateRecipeForm(form: OwnRecipeForm): string | null {
   if (!form.title.trim()) return 'Escribe el nombre de la receta.';
-  if (form.mealSlots.length === 0) return 'Elige si es para la comida, la cena o las dos.';
+  if (form.mealSlots.length === 0) return 'Elige si es para el desayuno, la comida o la cena.';
   if (!Number.isInteger(form.servings) || form.servings < 1) return 'Indica para cuántas personas es.';
   if (form.ingredients.length + form.extras.filter((e) => e.trim()).length === 0) {
     return 'Añade al menos un ingrediente.';

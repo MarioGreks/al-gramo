@@ -29,7 +29,7 @@ function joinNames(names: string[]): string {
   return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
 
-/** Una comida o cena dentro de la tarjeta del día. */
+/** Un desayuno, comida o cena dentro de la tarjeta del día. */
 export function MealRow({
   slotLabel,
   title,

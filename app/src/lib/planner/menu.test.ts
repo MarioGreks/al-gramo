@@ -410,4 +410,14 @@ describe('withoutCooked', () => {
       expect(ids(generateWeekMenu(input({ ...left, seed })))).not.toContain('arroz-1');
     }
   });
+
+  it('los desayunos no se generan y los que ya están puestos sin cocinar se conservan', () => {
+    const slots = week(['p1'], 6);
+    const breakfast = (date: string) => ({ date, slot: 'desayuno' as const, attendeeIds: ['p1'] });
+    const put = { ...breakfast('2026-12-05'), recipeId: 'tostadas', cookedAt: null };
+    const eaten = { ...breakfast('2026-12-06'), recipeId: 'gachas', cookedAt: '2026-12-06T09:00:00Z' };
+    const left = withoutCooked([...slots, breakfast('2026-12-05'), breakfast('2026-12-06')], manyRecipes(), [put, eaten]);
+    expect(left.slots).toEqual(slots);
+    expect(left.kept).toEqual([put]);
+  });
 });

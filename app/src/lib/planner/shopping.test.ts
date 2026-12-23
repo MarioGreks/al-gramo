@@ -188,6 +188,19 @@ describe('buildShoppingList', () => {
     expect(total).toBe(4.6);
   });
 
+  it('el desayuno entra en la lista solo si está puesto', () => {
+    const recipes = [recipe('r', 'arroz', [['arroz', 100]]), recipe('d', 'desayuno', [['leche', 200]], ['desayuno'])];
+    const breakfast = (recipeId: string | null): MenuAssignment => ({
+      date: '2026-12-05',
+      slot: 'desayuno',
+      recipeId,
+      attendeeIds: ['n'],
+    });
+    const needs = (assignments: MenuAssignment[]) => build(recipes, assignments).missing.map((m) => m.ingredientId).sort();
+    expect(needs([assign('r'), breakfast('d')])).toEqual(['i-arroz', 'i-leche']);
+    expect(needs([assign('r'), breakfast(null)])).toEqual(['i-arroz']);
+  });
+
   it('ignora huecos sin receta', () => {
     const { items } = build([], [{ date: '2026-11-30', slot: 'cena', recipeId: null, attendeeIds: all }]);
     expect(items).toEqual([]);

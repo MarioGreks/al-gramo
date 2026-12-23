@@ -215,7 +215,7 @@ export default function Casa() {
           <View style={styles.personText}>
             <Text style={[styles.beepLabel, { color: theme.text }]}>Avisos de comidas</Text>
             <Text style={[styles.hint, { color: theme.textSecondary }]}>
-              Qué toca comer a las 12:00 y cenar a las 20:00.
+              Qué toca desayunar a las 9:00, comer a las 12:00 y cenar a las 20:00.
             </Text>
           </View>
           <Switch

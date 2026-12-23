@@ -22,7 +22,7 @@ import {
   parseDateString,
   saveOwnRecipe,
 } from '@/lib/data';
-import type { Ingredient } from '@/lib/planner';
+import type { Ingredient, MealSlot } from '@/lib/planner';
 import { useSession } from '@/lib/session';
 
 type Row = { ingredientId: string; text: string };
@@ -52,7 +52,7 @@ export default function RecetaPropiaEditor() {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('verdura');
   const [minutes, setMinutes] = useState('');
-  const [slots, setSlots] = useState<('comida' | 'cena')[]>(['comida', 'cena']);
+  const [slots, setSlots] = useState<MealSlot[]>(['comida', 'cena']);
   const [servings, setServings] = useState(4);
   const [rows, setRows] = useState<Row[]>([]);
   const [extras, setExtras] = useState<string[]>([]);
@@ -107,7 +107,7 @@ export default function RecetaPropiaEditor() {
     setExtraText('');
   }
 
-  function toggleSlot(slot: 'comida' | 'cena') {
+  function toggleSlot(slot: MealSlot) {
     setSlots((cur) => (cur.includes(slot) ? cur.filter((s) => s !== slot) : [...cur, slot]));
   }
 
@@ -224,6 +224,7 @@ export default function RecetaPropiaEditor() {
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: theme.text }]}>¿Para cuándo?</Text>
         <View style={styles.wrap}>
+          <Chip label="Desayuno" selected={slots.includes('desayuno')} onPress={() => toggleSlot('desayuno')} />
           <Chip label="Comida" selected={slots.includes('comida')} onPress={() => toggleSlot('comida')} />
           <Chip label="Cena" selected={slots.includes('cena')} onPress={() => toggleSlot('cena')} />
         </View>
