@@ -5,7 +5,7 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-23
 
 ## Ahora mismo
-- Publicar la 1.8.0 (`Q7` y `Q8`): SQL en Supabase, OTA, APK y release.
+- Nada
 
 ## Siguiente
 - `Q2` Recetas generadas con Gemini
@@ -15,6 +15,5 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 
 ## Notas de traspaso
 - La versión de la app es la de `app/app.json`; no hay `VERSION.txt`.
-- 1.7.0 publicada el 2026-12-22 (OTA y release `v1.7.0`). La OTA necesita `--environment preview`.
-- El algoritmo del ticket (`parseTicket`) salió por OTA el 2026-12-22 dentro de la 1.7.0, con la función ya desplegada. La APK del release es anterior: se pone al día sola.
+- 1.8.0 publicada el 2026-12-23 (`Q7` y `Q8`: SQL aplicado en Supabase, OTA y release `v1.8.0`). La OTA necesita `--environment preview`.
 - La ficha del Archivo está en la 1.7.0; su guía en PDF aún no explica los tickets ni el gasto.
