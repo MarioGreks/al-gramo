@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import * as Updates from 'expo-updates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { afterTransition } from '@/lib/afterTransition';
 
@@ -14,7 +14,7 @@ import { InviteModal } from '@/components/casa/InviteModal';
 import { usePucheritoSettings } from '@/components/pucherito/usePucheritoSettings';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
-import { Compact, FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { Compact, FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 import { portionLabel } from '@/lib/allergens';
@@ -125,107 +125,118 @@ export default function Casa() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
-        <ScreenTitle>Casa</ScreenTitle>
-        <Text style={[styles.householdName, { color: theme.text }]}>{household.name}</Text>
-
-        <Text style={[styles.cardTitle, { color: theme.text }]}>Mis hogares</Text>
-        {households.map((h) => {
-          const active = h.id === household.id;
-          return (
-            <Pressable
-              key={h.id}
-              accessibilityRole="button"
-              accessibilityLabel={active ? `${h.name}, hogar activo` : `Cambiar a ${h.name}`}
-              disabled={active || busy}
-              onPress={() => void switchTo(h.id)}
-              style={[styles.person, { backgroundColor: theme.surface, borderColor: active ? theme.primary : theme.border }]}>
-              <Ionicons
-                name={active ? 'checkmark-circle' : 'ellipse-outline'}
-                size={26}
-                color={active ? theme.primary : theme.textSecondary}
-              />
-              <Text style={[styles.personName, styles.personText, { color: theme.text }]}>{h.name}</Text>
-              {active ? <Text style={[styles.hint, { color: theme.primary }]}>activo</Text> : null}
-            </Pressable>
-          );
-        })}
-        <Button title="Unirme a otro hogar" variant="secondary" onPress={() => router.push('/unirse?otro=1' as Href)} />
-        <Button title="Crear otro hogar" variant="secondary" onPress={() => router.push('/bienvenida?otro=1' as Href)} />
-        <Button title="Salir de este hogar" variant="danger" onPress={() => void leave()} disabled={busy} />
-
-        <Text style={[styles.cardTitle, { color: theme.text }]}>Personas del hogar</Text>
-        {loadError ? (
-          <Text style={[styles.hint, { color: theme.accent }]}>
-            No se pudieron cargar las personas. Comprueba tu conexión.
-          </Text>
-        ) : null}
-        {people && people.length === 0 ? (
-          <Text style={[styles.hint, { color: theme.textSecondary }]}>
-            Aún no hay nadie. Añade a cada persona que come en casa para calcular bien las raciones.
-          </Text>
-        ) : null}
-        {people?.map((p) => (
-          <Pressable
-            key={p.id}
-            accessibilityRole="button"
-            accessibilityLabel={`Editar a ${p.name}`}
-            onPress={() => router.push(`/persona/${p.id}` as Href)}
-            style={[styles.person, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={[styles.avatar, { backgroundColor: theme.primarySoft }]}>
-              {p.icon ? (
-                <Text style={styles.avatarEmoji} allowFontScaling={false}>
-                  {p.icon}
-                </Text>
-              ) : (
-                <Ionicons name="person" size={24} color={theme.primary} />
-              )}
-            </View>
-            <View style={styles.personText}>
-              <Text style={[styles.personName, { color: theme.text }]}>{p.name}</Text>
-              <Text style={[styles.hint, { color: theme.textSecondary }]}>
-                Ración {portionLabel(p.portion_factor).toLowerCase()}
-                {p.allergens.length > 0 ? ` · ${p.allergens.length} alérgeno${p.allergens.length > 1 ? 's' : ''}` : ''}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={26} color={theme.textSecondary} />
-          </Pressable>
-        ))}
-        <Button title="Añadir persona" onPress={() => router.push('/persona/nueva' as Href)} />
-        <Button title="Invitar a alguien" variant="secondary" onPress={() => setInviting(true)} />
-
-        <View style={[styles.beepRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.beepLabel, { color: theme.text }]}>Bip de Pucherito al hablar</Text>
-          <Switch
-            accessibilityLabel="Bip de Pucherito al hablar"
-            value={beep}
-            onValueChange={setBeep}
-            trackColor={{ true: theme.primary, false: theme.border }}
-          />
+        <View>
+          <ScreenTitle>Casa</ScreenTitle>
+          <Text style={[styles.householdName, { color: theme.text }]}>{household.name}</Text>
         </View>
-        <View style={[styles.beepRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.beepLabel, { color: theme.text }]}>Recordatorio del domingo</Text>
-          <Switch
-            accessibilityLabel="Recordatorio del domingo"
-            value={reminder.enabled}
-            onValueChange={(v) => void reminder.toggle(v)}
-            trackColor={{ true: theme.primary, false: theme.border }}
-          />
-        </View>
-        <View style={[styles.beepRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <View style={styles.personText}>
-            <Text style={[styles.beepLabel, { color: theme.text }]}>Avisos de comidas</Text>
-            <Text style={[styles.hint, { color: theme.textSecondary }]}>
-              Qué toca desayunar a las 9:00, comer a las 12:00 y cenar a las 20:00.
+
+        <Section title="Personas del hogar">
+          {loadError ? (
+            <Text style={[styles.hint, { color: theme.text }]}>
+              No se pudieron cargar las personas. Comprueba tu conexión.
             </Text>
-          </View>
-          <Switch
-            accessibilityLabel="Avisos de comidas"
-            value={mealReminders.enabled}
-            onValueChange={(v) => void mealReminders.toggle(v)}
-            trackColor={{ true: theme.primary, false: theme.border }}
+          ) : null}
+          {people && people.length === 0 ? (
+            <Text style={[styles.hint, { color: theme.textSecondary }]}>
+              Aún no hay nadie. Añade a cada persona que come en casa para calcular bien las raciones.
+            </Text>
+          ) : null}
+          {people?.map((p) => {
+            const count = p.allergens.length;
+            const portion = `Ración ${portionLabel(p.portion_factor).toLowerCase()}`;
+            const detail = count > 0 ? `${portion} · ${count} alérgeno${count > 1 ? 's' : ''}` : portion;
+            return (
+              <Pressable
+                key={p.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${p.name}. ${detail}`}
+                accessibilityHint="Editar"
+                onPress={() => router.push(`/persona/${p.id}` as Href)}
+                style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+                <View style={[styles.avatar, { backgroundColor: theme.primarySoft }]}>
+                  {p.icon ? (
+                    <Text style={styles.avatarEmoji} allowFontScaling={false}>
+                      {p.icon}
+                    </Text>
+                  ) : (
+                    <Ionicons name="person" size={24} color={theme.primary} />
+                  )}
+                </View>
+                <View style={styles.rowText}>
+                  <Text style={[styles.rowName, { color: theme.text }]}>{p.name}</Text>
+                  <Text style={[styles.hint, { color: theme.textSecondary }]}>{detail}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={26} color={theme.textSecondary} />
+              </Pressable>
+            );
+          })}
+          <Button title="Añadir persona" onPress={() => router.push('/persona/nueva' as Href)} />
+          <Text style={[styles.hint, styles.inviteHint, { color: theme.textSecondary }]}>
+            Para que otra persona use este hogar en su móvil:
+          </Text>
+          <Button title="Invitar a alguien" variant="secondary" onPress={() => setInviting(true)} />
+        </Section>
+
+        <Section title="Avisos">
+          <SwitchRow
+            label="Recordatorio del domingo"
+            hint="A las 18:00, para preparar el menú de la semana."
+            value={reminder.enabled}
+            onChange={(v) => void reminder.toggle(v)}
           />
+          <SwitchRow
+            label="Avisos de comidas"
+            hint="Qué toca desayunar a las 9:00, comer a las 12:00 y cenar a las 20:00."
+            value={mealReminders.enabled}
+            onChange={(v) => void mealReminders.toggle(v)}
+          />
+        </Section>
+
+        <Section title="Letra y sonido">
+          <FontScalePicker />
+          <SwitchRow
+            label="Bip de Pucherito al hablar"
+            hint="Un sonido corto cuando habla la mascota."
+            value={beep}
+            onChange={setBeep}
+          />
+        </Section>
+
+        <Section title="Mis hogares">
+          {/* Con un solo hogar no hay nada que elegir y su nombre ya está arriba. */}
+          {households.length > 1 ? (
+            <View accessibilityRole="radiogroup" style={styles.section}>
+              {households.map((h) => {
+                const active = h.id === household.id;
+                return (
+                  <Pressable
+                    key={h.id}
+                    accessibilityRole="radio"
+                    accessibilityLabel={h.name}
+                    accessibilityState={{ checked: active, disabled: busy }}
+                    disabled={active || busy}
+                    onPress={() => void switchTo(h.id)}
+                    style={[styles.row, { backgroundColor: theme.surface, borderColor: active ? theme.primary : theme.border }]}>
+                    <Ionicons
+                      name={active ? 'checkmark-circle' : 'ellipse-outline'}
+                      size={26}
+                      color={active ? theme.primary : theme.textSecondary}
+                    />
+                    <Text style={[styles.rowName, styles.rowText, { color: theme.text }]}>{h.name}</Text>
+                    {active ? <Text style={[styles.hint, { color: theme.primary }]}>activo</Text> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
+          <Button title="Unirme a otro hogar" variant="secondary" onPress={() => router.push('/unirse?otro=1' as Href)} />
+          <Button title="Crear otro hogar" variant="secondary" onPress={() => router.push('/bienvenida?otro=1' as Href)} />
+        </Section>
+
+        <View style={[styles.leave, { borderTopColor: theme.border }]}>
+          <Text style={[styles.hint, { color: theme.textSecondary }]}>Saldrás de «{household.name}».</Text>
+          <Button title="Salir de este hogar" variant="danger" onPress={() => void leave()} disabled={busy} />
         </View>
-        <FontScalePicker />
         <Text style={[styles.version, { color: theme.textSecondary }]}>{versionLabel()}</Text>
       </ScrollView>
       <InviteModal
@@ -240,6 +251,43 @@ export default function Casa() {
   );
 }
 
+/** Grupo de opciones con su título, que TalkBack anuncia como encabezado. */
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.section}>
+      <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.text }]}>
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
+type SwitchRowProps = { label: string; hint: string; value: boolean; onChange: (value: boolean) => void };
+
+/** Interruptor con explicación. Se toca la fila entera; el Switch solo muestra el estado. */
+function SwitchRow({ label, hint, value, onChange }: SwitchRowProps) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      accessibilityState={{ checked: value }}
+      onPress={() => onChange(!value)}
+      style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <View style={styles.rowText}>
+        <Text style={[styles.switchLabel, { color: theme.text }]}>{label}</Text>
+        <Text style={[styles.hint, { color: theme.textSecondary }]}>{hint}</Text>
+      </View>
+      <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
+        <Switch value={value} trackColor={{ true: theme.primary, false: theme.border }} />
+      </View>
+    </Pressable>
+  );
+}
+
 /** «Versión 1.1.2 · 29/11/2026»: la versión que corre ahora y la fecha de la actualización aplicada. */
 function versionLabel(): string {
   const version = Constants.expoConfig?.version ?? '?';
@@ -248,21 +296,26 @@ function versionLabel(): string {
 }
 
 const styles = StyleSheet.create({
-  version: { fontSize: FontSize.label, textAlign: 'center', marginTop: Spacing.sm },
-  content: { gap: Compact.gap + 2, paddingBottom: Spacing.xl },
+  version: { fontSize: FontSize.label, textAlign: 'center' },
+  content: { gap: Spacing.lg, paddingBottom: Spacing.xl },
   householdName: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.semibold },
-  cardTitle: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },
+  section: { gap: Spacing.sm },
+  sectionTitle: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },
   hint: { fontSize: FontSize.label, lineHeight: fs(22) },
-  person: {
-    minHeight: Compact.row,
+  inviteHint: { marginTop: Spacing.sm },
+  row: {
+    minHeight: TouchTarget,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     borderWidth: 1,
-    borderRadius: Spacing.md,
+    borderRadius: Radius.md,
     paddingHorizontal: Compact.pad + 2,
     paddingVertical: Compact.rowV,
   },
+  rowText: { flex: 1 },
+  rowName: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },
+  switchLabel: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.semibold },
   avatar: {
     width: 40,
     height: 40,
@@ -271,18 +324,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarEmoji: { fontSize: 24 },
-  personText: { flex: 1 },
-  beepRow: {
-    minHeight: Compact.row,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.md,
-    borderWidth: 1,
-    borderRadius: Spacing.md,
-    paddingHorizontal: Compact.pad + 2,
-    paddingVertical: Compact.rowV,
-  },
-  beepLabel: { flex: 1, fontSize: FontSize.bodyLarge, fontWeight: FontWeight.semibold },
-  personName: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },
+  leave: { gap: Spacing.sm, marginTop: Spacing.sm, paddingTop: Spacing.xl, borderTopWidth: 1 },
 });
