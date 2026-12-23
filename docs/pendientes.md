@@ -14,7 +14,7 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 
 ## Sin probar
 - Leer un ticket real con Gemini, guardarlo desde un móvil y ver la pantalla de gasto — hace falta un ticket y un móvil — (Q4, Q5 y Q6, 2026-12-22)
-- Subir Eroski a la base y ver la tarjeta de comparación con datos reales — necesita la clave de servicio en un PC propio — (P3 y Q1, 2026-12-22)
+- Subir Eroski a la base y ver la tarjeta de comparación con datos reales — en pausa por sus condiciones de uso (ver `decisiones.md`); si se aprueba, necesita la clave de servicio en un PC propio — (P3 y Q1, 2026-12-22)
 
 ## Catálogo
 - `masa_pizza` y `pan_perrito` no tienen producto en Eroski — solo afectan a una receta cada uno — (P3, 2026-12-22)
