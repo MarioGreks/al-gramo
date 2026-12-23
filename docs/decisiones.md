@@ -2,13 +2,14 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
-## 2026-12-23: Eroski, en pausa (P3 y Q1)
+## 2026-12-23: Eroski, descartado (P3 y Q1)
 
 | Decisión | Elegida | Motivo |
 |---|---|---|
-| Subir Eroski a la base | En pausa hasta que decida el usuario | Sus condiciones de uso (apartado 6) solo autorizan el uso personal y no comercial, sin extenderlo a terceros, y prohíben crear productos o servicios con su información. La app es pública. `robots.txt` sí permite los listados, pero no sustituye a las condiciones. |
+| Segundo súper | Ninguno por ahora; `P3` y `Q1` salen del roadmap y se borra el conector de Eroski | Sus condiciones de uso (apartado 6) solo autorizan el uso personal y no comercial, sin extenderlo a terceros, y prohíben crear productos o servicios con su información. La app es pública. `robots.txt` sí permite los listados, pero no sustituye a las condiciones. |
+| Comparador de la lista (`Q1`) | Su código se queda, sin mostrarse | Solo aparece con dos súperes; sirve si algún día hay otro. |
 
-## 2026-12-22: segundo súper (P3)
+## 2026-12-22: segundo súper (P3) — sustituida por la del 2026-12-23
 
 | Decisión | Elegida | Motivo |
 |---|---|---|

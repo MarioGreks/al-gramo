@@ -11,8 +11,6 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 - `Q7` Desayunos opcionales en fin de semana
 
 ## Bloqueado
-- `P3`: **no subir Eroski todavía.** El conector está hecho, pero las [condiciones de uso](https://www.eroski.es/terminos-y-condiciones-de-uso/) (apartado 6) solo permiten el uso personal y prohíben crear productos o servicios con su información. Falta que el usuario decida (ver `docs/decisiones.md`).
-- `Q1`: hecho, pero la tarjeta solo sale con dos súperes con productos. Se tacha cuando Eroski esté en la base (ver `P3`) y se vea en la lista.
 - `Q4`, `Q5` y `Q6`: hechos, con la migración `20261222000003` y la función ya desplegadas. Se tachan cuando un ticket real se lea, se guarde y salga en el gasto en un móvil.
 
 ## Notas de traspaso
