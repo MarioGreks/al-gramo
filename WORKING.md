@@ -2,7 +2,7 @@
 
 Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea se borra; lo aplazado va a `docs/pendientes.md` y las decisiones a `docs/decisiones.md`.
 
-Última actualización: 2026-12-22
+Última actualización: 2026-12-23
 
 ## Ahora mismo
 - Nada
@@ -11,7 +11,7 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 - `Q7` Desayunos opcionales en fin de semana
 
 ## Bloqueado
-- `P3`: el conector de Eroski está hecho, pero sus productos aún no están en la base. Eroski rechaza las IPs de GitHub, así que se sube desde un PC propio: poner `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en un `.env` de la raíz (ignorado por git), ejecutar `npm run sync -- --super eroski` en `scrapers/` y programarlo a diario. Entonces se tacha `P3`.
+- `P3`: **no subir Eroski todavía.** El conector está hecho, pero las [condiciones de uso](https://www.eroski.es/terminos-y-condiciones-de-uso/) (apartado 6) solo permiten el uso personal y prohíben crear productos o servicios con su información. Falta que el usuario decida (ver `docs/decisiones.md`).
 - `Q1`: hecho, pero la tarjeta solo sale con dos súperes con productos. Se tacha cuando Eroski esté en la base (ver `P3`) y se vea en la lista.
 - `Q4`, `Q5` y `Q6`: hechos, con la migración `20261222000003` y la función ya desplegadas. Se tachan cuando un ticket real se lea, se guarde y salga en el gasto en un móvil.
 

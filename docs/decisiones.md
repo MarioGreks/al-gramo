@@ -2,6 +2,12 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
+## 2026-12-23: Eroski, en pausa (P3 y Q1)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Subir Eroski a la base | En pausa hasta que decida el usuario | Sus condiciones de uso (apartado 6) solo autorizan el uso personal y no comercial, sin extenderlo a terceros, y prohíben crear productos o servicios con su información. La app es pública. `robots.txt` sí permite los listados, pero no sustituye a las condiciones. |
+
 ## 2026-12-22: segundo súper (P3)
 
 | Decisión | Elegida | Motivo |
