@@ -69,7 +69,7 @@ _Foto del ticket: la compra, la nevera y el gasto se apuntan solos._
 ## Etapa 4 — Menú más flexible
 _No todas las comidas se planifican ni se cocinan igual._
 
-8. `Q7` **Desayunos opcionales en fin de semana.** Sábado y domingo se puede añadir un desayuno; ninguno es obligatorio.
+8. `Q7` ~~**Desayunos opcionales en fin de semana.** Sábado y domingo se puede añadir un desayuno; ninguno es obligatorio.~~
     - Hecho cuando: se puede añadir y quitar el desayuno de cada día del fin de semana, sus ingredientes entran en la lista solo si está puesto y un hueco vacío no cuenta como pendiente.
     - Llega por: OTA.
 

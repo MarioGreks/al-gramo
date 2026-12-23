@@ -5,10 +5,10 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-23
 
 ## Ahora mismo
-- Nada
+- `Q7` Desayunos opcionales en fin de semana (`feat/Q7-desayunos`): PR listo, a la espera del OK. **Antes de la OTA** hay que ejecutar en Supabase `20261223000001_desayunos.sql` y, en otra consulta, `seed/05_desayunos.sql`.
 
 ## Siguiente
-- `Q7` Desayunos opcionales en fin de semana
+- `Q8` «Sobras» como plato sin ingredientes
 
 ## Bloqueado
 - `P3`: **no subir Eroski todavía.** El conector está hecho, pero las [condiciones de uso](https://www.eroski.es/terminos-y-condiciones-de-uso/) (apartado 6) solo permiten el uso personal y prohíben crear productos o servicios con su información. Falta que el usuario decida (ver `docs/decisiones.md`).

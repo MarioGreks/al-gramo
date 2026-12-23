@@ -25,7 +25,7 @@ reales de supermercados españoles y control de la nevera para no tirar comida.
 | Catálogos | Tarea diaria en GitHub Actions; si un súper bloquea, ese conector corre en un PC propio |
 | Supermercados | Mercadona y Eroski; otros como módulos si su web admite clientes automáticos |
 | Uso multi-súper | Un súper por semana + comparador del coste de la misma lista en los demás |
-| Comidas | Comida y cena; desayunos y meriendas como "básicos fijos" en la lista |
+| Comidas | Comida y cena, y desayuno opcional en fin de semana; el resto de desayunos y las meriendas, como "básicos fijos" en la lista |
 | Personas | Perfil por persona: tamaño de ración, alergias, no le gusta; se marca quién come cada día |
 | Recetas | Base fija propia + recetas generadas con IA (Gemini, plan gratuito) en fase 2 |
 | Productos | Más barato por kg/l, con marca preferida opcional por ingrediente |
