@@ -9,10 +9,12 @@ type ButtonProps = {
   variant?: 'primary' | 'secondary' | 'danger' | 'text';
   disabled?: boolean;
   loading?: boolean;
+  /** Para TalkBack, si el título solo no se entiende (p. ej. «−»). */
+  accessibilityLabel?: string;
 };
 
 /** Botón de ancho completo con cuatro variantes ("text" es un enlace discreto sin contorno). */
-export function Button({ title, onPress, variant = 'primary', disabled, loading }: ButtonProps) {
+export function Button({ title, onPress, variant = 'primary', disabled, loading, accessibilityLabel }: ButtonProps) {
   const theme = useTheme();
   const palette = {
     primary: { bg: theme.primary, fg: theme.onPrimary, border: theme.primary },
@@ -24,7 +26,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: !!inactive }}
       disabled={inactive}
       onPress={onPress}

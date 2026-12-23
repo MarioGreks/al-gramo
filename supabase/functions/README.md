@@ -1,5 +1,25 @@
 # Edge Functions de Al Gramo
 
+## `generar-receta`
+
+Recibe `{ householdId, request, servings }` y devuelve `{ recipe }` (nombre, tipo, minutos, comidas,
+ingredientes del catálogo con su cantidad y pasos) para revisarla en la app. No guarda nada.
+
+- Lee el catálogo y las alergias del hogar en la base, con la sesión del usuario (RLS). A Gemini van el
+  texto pedido (sin los nombres de las personas del hogar), las raciones, los alérgenos a evitar y los
+  ingredientes permitidos.
+- `validar.ts` rechaza la propuesta entera si usa algo fuera del catálogo o con un alérgeno del hogar,
+  si lo nombra en el título o los pasos, o si las cantidades no tienen sentido (`422`).
+- Usa los secretos `GEMINI_API_KEY` y `GEMINI_MODEL` y el mismo límite diario (`use_ai_quota`) que
+  `identificar-nevera`. No necesita migración.
+- Desplegar (son dos archivos, `index.ts` y `validar.ts`):
+
+```bash
+supabase functions deploy generar-receta --project-ref <ref-del-proyecto>
+```
+
+Con el editor del Dashboard hay que crear los dos archivos dentro de la función.
+
 ## `identificar-nevera`
 
 Recibe una foto (JPEG en base64) **o** un audio corto (base64) y la lista de ingredientes del catálogo,
