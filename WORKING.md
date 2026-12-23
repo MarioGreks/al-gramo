@@ -5,13 +5,13 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-23
 
 ## Ahora mismo
-- `P3` Ahorramas (`feat/P3-ahorramas`, PR 31)
+- `P3` Ahorramas cada día desde GitHub (`feat/P3-ahorramas-diario`)
 
 ## Siguiente
 - `Q2` Recetas generadas con Gemini
 
 ## Bloqueado
-- `P3` y `Q1`: falta publicar la OTA y que el usuario suba Ahorramas desde su PC (necesita su `.env`).
+- `P3` y `Q1`: 1.9.0 publicada por OTA. Se tachan cuando la tarea diaria suba Ahorramas y la comparación se vea en un móvil.
 - `Q4`, `Q5` y `Q6`: hechos, con la migración `20261222000003` y la función ya desplegadas. Se tachan cuando un ticket real se lea, se guarde y salga en el gasto en un móvil.
 
 ## Notas de traspaso

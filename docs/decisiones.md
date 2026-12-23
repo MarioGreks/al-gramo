@@ -9,6 +9,7 @@ Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones d
 | Segundo súper | Ahorramas; `P3` y `Q1` vuelven al roadmap | Lo elige el usuario, para uso familiar y sin fines comerciales. Su web responde a nuestro cliente identificado y `robots.txt` permite los listados. |
 | Riesgo aceptado | Sus condiciones prohíben recopilar listas de productos y precios y usar herramientas de extracción | Es decisión del usuario. Se lee despacio y, si lo piden o lo bloquean, se quita. |
 | Quién ve sus precios | Cualquier hogar, como Mercadona | La familia vive en varios hogares y tiene que salirles sin configurar nada. Contrapartida: la app es pública, así que también los ve quien la instale. |
+| Desde dónde se sube | GitHub Actions, con los secretos que ya usa Mercadona | El usuario no quiere poner la clave en su PC, y Ahorramas responde a las IPs de GitHub. |
 | Eroski | Sigue descartado | El usuario no lo necesita. |
 | Alcampo | Descartado | Responde 403 a un cliente que se identifica, en categorías y en productos. No se finge ser un navegador para saltarlo. |
 

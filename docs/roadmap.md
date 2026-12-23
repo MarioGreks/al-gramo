@@ -25,8 +25,8 @@ _Un segundo súper para comparar ([decisión](decisiones.md))._
 
 3. `P3` **Conector de un segundo súper.** Ahorramas.
     - [x] Conector que lee sus productos y los asocia a ingredientes
-    - [ ] Sus productos subidos a la base desde un PC propio
-    - Hecho cuando: el PC sincroniza sus productos con ingredientes asociados.
+    - [ ] Sus productos subidos a la base a diario desde GitHub
+    - Hecho cuando: la tarea diaria sincroniza sus productos con ingredientes asociados.
     - Llega por: OTA.
 
 4. `Q1` **Comparador del coste de la lista entre súpers.** Misma lista, precio en cada uno.

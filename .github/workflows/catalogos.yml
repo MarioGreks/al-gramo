@@ -14,7 +14,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  mercadona:
+  sincronizar:
+    strategy:
+      fail-fast: false # si un súper falla, el otro se sube igual
+      matrix:
+        super: [mercadona, ahorramas]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
@@ -50,6 +54,6 @@ jobs:
         if: steps.secretos.outputs.disponibles == 'true'
         run: npm ci
 
-      - name: Sincronizar Mercadona
+      - name: Sincronizar ${{ matrix.super }}
         if: steps.secretos.outputs.disponibles == 'true'
-        run: npm run sync -- --super mercadona
+        run: npm run sync -- --super ${{ matrix.super }}
