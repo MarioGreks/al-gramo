@@ -147,7 +147,7 @@ export async function generateShoppingList(
 }
 
 /** Súperes que se comparan: los que tienen conector en scrapers/. */
-const COMPARED = ['mercadona'];
+const COMPARED = ['mercadona', 'ahorramas'];
 
 /** Coste de esa misma lista en cada súper con catálogo. */
 export async function compareSupermarkets(entries: ShoppingEntry[]): Promise<SupermarketTotal[]> {

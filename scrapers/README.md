@@ -2,8 +2,8 @@
 
 Descargan el catálogo público de cada supermercado, normalizan cada producto
 (gramos, mililitros o unidades por paquete, precio y precio por kg/l), lo asocian
-a un ingrediente del catálogo propio y lo suben a Supabase. Hoy existe
-Mercadona; cada súper nuevo es un módulo independiente.
+a un ingrediente del catálogo propio y lo suben a Supabase. Hoy existen
+Mercadona y Ahorramas; cada súper nuevo es un módulo independiente.
 
 ## Cómo funciona
 
@@ -18,6 +18,8 @@ connectors/<súper>.ts  →  normalize/units.ts  →  mapping/  →  sync.ts  �
    cada ~1 s, secuencial, con reintento y espera creciente ante 429/5xx y un
    User-Agent genérico. Se salta las categorías no alimentarias (limpieza,
    cuidado personal, mascotas, maquillaje, fitoterapia).
+   Ahorramas (`src/connectors/ahorramas.ts`): lee los listados públicos de las secciones de `SECTIONS`,
+   100 productos por página. Si una sección cambia de dirección o deja de traer productos, sale como fallida.
 2. **Normalización** (`src/normalize/units.ts`, funciones puras): `kg→g`, `l→ml`,
    `cl/dl→ml`, unidades y packs `N×M` a `g` / `ml` / `ud`. El precio por unidad se
    da en €/kg, €/l o €/ud según la unidad del paquete.
@@ -109,8 +111,7 @@ Mientras falten los secretos, el trabajo termina con un aviso y sin fallar.
 ## Añadir un supermercado nuevo
 
 1. Antes de programar nada, lee sus condiciones de uso y comprueba que su web admite un cliente que se
-   identifica (`robots.txt` y respuesta). Descartados en diciembre de 2026: Eroski por sus condiciones de
-   uso; Carrefour, Dia y Alcampo porque bloquean cualquier cliente automático (no se saltan esas protecciones).
+   identifica (`robots.txt` y respuesta). Descartados en diciembre de 2026: Eroski por sus condiciones de uso; Carrefour, Dia y Alcampo porque bloquean cualquier cliente automático (no se saltan esas protecciones).
 2. Crea `src/connectors/<super>.ts` con una función que devuelva un `Connector`
    (ver `src/types.ts`): `slug`, `name`, `fetchProducts(opts)` (iterador asíncrono de
    `NormalizedProduct`; cuenta lo leído y lo descartado en `opts.stats`, apunta en `failedCategories` lo que no pueda leer y entrega
@@ -127,9 +128,10 @@ Mientras falten los secretos, el trabajo termina con un aviso y sin fallar.
 Las reglas de mapeo son comunes a todos los súperes; añade palabras específicas
 solo si hacen falta.
 
-## Plan B: ejecutarlo desde un PC propio (Programador de tareas de Windows)
+## Ahorramas (y plan B): ejecutarlo desde un PC propio (Programador de tareas de Windows)
 
-Por si algún súper bloquea las IPs de GitHub Actions.
+Ahorramas no está en `catalogos.yml`: se sube desde un PC propio. Lo mismo sirve para
+Mercadona si algún día bloquea las IPs de GitHub Actions.
 
 1. Instala Node 20 o superior y clona el repositorio en `<ruta-del-proyecto>`.
 2. Crea `<ruta-del-proyecto>\.env` con `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y
@@ -141,7 +143,7 @@ Por si algún súper bloquea las IPs de GitHub Actions.
    @echo off
    cd /d "<ruta-del-proyecto>\scrapers"
    if not exist out mkdir out
-   call npm run sync -- --super mercadona >> out\sincronizar.log 2>&1
+   call npm run sync -- --super ahorramas >> out\sincronizar.log 2>&1
    ```
 
 5. En el **Programador de tareas**: *Crear tarea básica* → desencadenador *Diariamente*
