@@ -19,6 +19,11 @@ export function ruleMatches(rule: MappingRule, name: string, categoryPath: strin
   return true;
 }
 
+/** true si overrides.json decide este producto (aunque sea «sin ingrediente»). */
+export function hasOverride(externalId: string): boolean {
+  return Object.hasOwn(overridesFile, externalId);
+}
+
 /**
  * Devuelve el slug del ingrediente al que corresponde el producto o null.
  * Se pueden inyectar reglas y overrides propios (para pruebas).

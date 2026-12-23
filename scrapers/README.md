@@ -29,6 +29,12 @@ connectors/<súper>.ts  →  normalize/units.ts  →  mapping/  →  sync.ts  �
    específica a la más general; ver el comentario de cabecera del archivo).
    Los slugs válidos se leen de los `.sql` de `supabase/seed/`, y un test
    falla si una regla o un override usa un slug que no existe.
+   Lo que las reglas dejan sin asociar pasa por Gemini (`src/classify.ts`, función
+   `clasificar-productos`): solo puede elegir un slug existente o «ninguno», se exige confianza ≥ 0,9 y
+   unidades compatibles, y la respuesta se guarda en `product_classifications`. Hasta 500 productos por
+   súper y día. Las reglas y `overrides.json` mandan: para anular un acierto falso, añade el producto a
+   `overrides.json` con `null`. Para volver a preguntar, borra sus filas de la tabla. Si Gemini falla, se
+   sube lo que digan las reglas y lo ya guardado. Con `--dry-run` no se usa.
 4. **Subida** (`src/sync.ts`): da de alta el súper si no existe y hace upsert en `products` (clave `supermarket_id, external_id`)
    en lotes de 500 con la clave de servicio, y marca `is_active = false` en los
    productos del súper que no se han visto en esta ejecución. Por seguridad no
@@ -36,7 +42,7 @@ connectors/<súper>.ts  →  normalize/units.ts  →  mapping/  →  sync.ts  �
    incompleta (falló alguna subcategoría o se usó `--limit-categories`). Si falló
    alguna, sube lo leído, lista cuáles y termina con error.
 5. **Informe** (`src/report.ts`): productos leídos, normalizados, descartados (con
-   motivo), % con ingrediente y **cobertura de recetas**: qué ingredientes que usan
+   motivo), % con ingrediente, sin ingrediente antes y después de Gemini y **cobertura de recetas**: qué ingredientes que usan
    las recetas de `supabase/seed/` no tienen ningún producto.
 
 ## Instalación y pruebas

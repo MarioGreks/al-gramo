@@ -7,11 +7,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config as loadEnv } from 'dotenv';
+import { classifyProducts, type Classification } from './classify.js';
 import { AVAILABLE_SUPERMARKETS, getConnector } from './connectors/index.js';
 import { matchIngredient } from './mapping/index.js';
 import { loadRecipeIngredientUsage, REPO_ROOT } from './mapping/seed.js';
 import { buildMappingDetail, buildReport } from './report.js';
-import { requireSupabaseEnv, syncProducts } from './sync.js';
+import { createServiceClient, requireSupabaseEnv, syncProducts } from './sync.js';
 import type { DiscardedProduct, FetchStats, MappedProduct, RawItem } from './types.js';
 
 const OUT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'out');
@@ -93,15 +94,24 @@ async function main(): Promise<void> {
     }
   }
 
+  const supabase = dryRun ? undefined : createServiceClient();
+  let ai: Classification | undefined;
+  if (supabase) {
+    log('Clasificando con Gemini lo que las reglas no asocian...');
+    ai = await classifyProducts(supabase, args.supermarket, products, log);
+    if (ai.warning) log(`AVISO: clasificación con Gemini incompleta. ${ai.warning}`);
+  }
+
   const report = buildReport({
     supermarket: args.supermarket,
     read: stats.read,
     products,
     discarded: stats.discarded as DiscardedProduct[],
     recipeUsage: loadRecipeIngredientUsage(),
+    ai,
   });
 
-  if (dryRun) {
+  if (!supabase) {
     mkdirSync(OUT_DIR, { recursive: true });
     const base = resolve(OUT_DIR, `${args.supermarket}-${date}`);
     if (!args.fromFile) {
@@ -118,7 +128,7 @@ async function main(): Promise<void> {
   } else {
     log('Subiendo a Supabase...');
     const incomplete = stats.failedCategories.length > 0 || args.limitCategories !== undefined;
-    const result = await syncProducts(connector, products, undefined, log, incomplete);
+    const result = await syncProducts(connector, products, supabase, log, incomplete);
     log(`Subidos ${result.upserted} productos; desactivados ${result.deactivated}.`);
     if (result.deactivationSkipped) log(`AVISO: ${result.deactivationSkipped}`);
     if (result.unknownSlugs.length > 0) {

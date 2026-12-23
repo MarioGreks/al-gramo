@@ -1,6 +1,7 @@
 /**
  * Informe de una ejecución: lectura, descartes, mapeo y cobertura de recetas.
  */
+import type { Classification } from './classify.js';
 import type { DiscardedProduct, MappedProduct } from './types.js';
 
 export interface ReportInput {
@@ -10,6 +11,8 @@ export interface ReportInput {
   discarded: DiscardedProduct[];
   /** slug de ingrediente -> nº de recetas que lo usan (de supabase/seed/). */
   recipeUsage: Map<string, number>;
+  /** Resultado de la segunda pasada; ausente en modo prueba. */
+  ai?: Classification;
 }
 
 export interface Coverage {
@@ -51,6 +54,14 @@ export function buildReport(input: ReportInput): string {
   }
 
   lines.push(`Con ingrediente asociado: ${mapped} de ${products.length} (${pct(mapped, products.length)} %)`);
+
+  const { ai } = input;
+  if (ai) {
+    lines.push(`Sin ingrediente: ${ai.before} tras las reglas -> ${ai.after} tras Gemini`);
+    lines.push(`Preguntados a Gemini hoy: ${ai.asked}; pendientes de preguntar: ${ai.pending}`);
+  } else {
+    lines.push(`Sin ingrediente: ${products.length - mapped} (solo reglas)`);
+  }
 
   if (recipeUsage.size === 0) {
     lines.push('Cobertura de recetas: no disponible (no se encontraron recetas en supabase/seed/).');
