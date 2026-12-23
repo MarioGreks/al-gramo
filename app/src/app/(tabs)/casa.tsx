@@ -282,7 +282,7 @@ function SwitchRow({ label, hint, value, onChange }: SwitchRowProps) {
         <Text style={[styles.hint, { color: theme.textSecondary }]}>{hint}</Text>
       </View>
       <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
-        <Switch value={value} trackColor={{ true: theme.primary, false: theme.border }} />
+        <Switch value={value} trackColor={{ true: theme.primary, false: theme.borderStrong }} />
       </View>
     </Pressable>
   );

@@ -4,27 +4,28 @@ type IconName = keyof typeof Ionicons.glyphMap;
 
 export type CategoryStyle = { label: string; icon: IconName; color: string };
 
+/** Colores solo para el icono: 3:1 sobre su velo en claro y oscuro (theme.test.ts). Para texto, `theme.text`. */
 const CATEGORIES: Record<string, CategoryStyle> = {
-  desayuno: { label: 'Desayuno', icon: 'partly-sunny', color: '#C77D2B' },
-  legumbre: { label: 'Legumbres', icon: 'nutrition', color: '#B8860B' },
-  arroz: { label: 'Arroz', icon: 'sunny', color: '#D4A017' },
-  pasta: { label: 'Pasta', icon: 'pizza', color: '#E08A2E' },
-  carne: { label: 'Carne', icon: 'flame', color: '#C0453A' },
-  pescado: { label: 'Pescado', icon: 'fish', color: '#2F7FB0' },
-  huevo: { label: 'Huevos', icon: 'egg', color: '#C9962B' },
-  verdura: { label: 'Verdura', icon: 'leaf', color: '#3F7D3A' },
-  sopa_crema: { label: 'Sopa o crema', icon: 'cafe', color: '#B5623A' },
-  capricho: { label: 'Capricho', icon: 'fast-food', color: '#B0457A' },
-  ensalada: { label: 'Ensalada', icon: 'leaf-outline', color: '#4C9A52' },
+  desayuno: { label: 'Desayuno', icon: 'partly-sunny', color: '#B16F26' },
+  legumbre: { label: 'Legumbres', icon: 'nutrition', color: '#A3770A' },
+  arroz: { label: 'Arroz', icon: 'sunny', color: '#9F7811' },
+  pasta: { label: 'Pasta', icon: 'pizza', color: '#B36E25' },
+  carne: { label: 'Carne', icon: 'flame', color: '#D84E41' },
+  pescado: { label: 'Pescado', icon: 'fish', color: '#3185B8' },
+  huevo: { label: 'Huevos', icon: 'egg', color: '#A07822' },
+  verdura: { label: 'Verdura', icon: 'leaf', color: '#478E42' },
+  sopa_crema: { label: 'Sopa o crema', icon: 'cafe', color: '#BE673D' },
+  capricho: { label: 'Capricho', icon: 'fast-food', color: '#CC508D' },
+  ensalada: { label: 'Ensalada', icon: 'leaf-outline', color: '#468D4B' },
 };
 
 /** «Sobras» no es elegible al crear una receta, por eso va aparte. */
-const LEFTOVERS: CategoryStyle = { label: 'Sin cocinar', icon: 'refresh', color: '#6B665A' };
+const LEFTOVERS: CategoryStyle = { label: 'Sin cocinar', icon: 'refresh', color: '#857E70' };
 
 /** Categorías elegibles al crear una receta: [clave, nombre]. */
 export const CATEGORY_OPTIONS = Object.entries(CATEGORIES).map(([key, c]) => [key, c.label] as const);
 
-const FALLBACK: CategoryStyle = { label: 'Plato', icon: 'restaurant', color: '#6B665A' };
+const FALLBACK: CategoryStyle = { label: 'Plato', icon: 'restaurant', color: '#857E70' };
 
 /** Icono, color y nombre de una categoría de receta. */
 export function categoryStyle(category: string | null): CategoryStyle {

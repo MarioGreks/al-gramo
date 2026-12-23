@@ -186,7 +186,7 @@ export default function PersonaEditor() {
                   styles.iconCell,
                   {
                     backgroundColor: selected ? theme.primarySoft : theme.surface,
-                    borderColor: selected ? theme.primary : theme.border,
+                    borderColor: selected ? theme.primary : theme.borderStrong,
                   },
                 ]}>
                 <Text style={styles.iconText} allowFontScaling={false}>

@@ -7,7 +7,7 @@ import { Chip } from '@/components/Chip';
 import { dialog } from '@/components/dialog/DialogProvider';
 import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { TextField } from '@/components/TextField';
-import { FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
+import { Backdrop, FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { PREP_OPTIONS, budgetToText, parseBudgetText, prepText, type MenuPrefs } from '@/lib/menuPrefs';
 
@@ -110,7 +110,7 @@ export function PrefsSheet(props: Props) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: Backdrop },
   sheet: {
     maxHeight: '92%',
     borderTopLeftRadius: Radius.lg,

@@ -28,7 +28,7 @@ export function Chip({ label, selected, onPress, removable, compact }: ChipProps
         compact && styles.compact,
         {
           backgroundColor: selected ? theme.primary : theme.surface,
-          borderColor: selected ? theme.primary : theme.border,
+          borderColor: selected ? theme.primary : theme.borderStrong,
         },
       ]}>
       <Text style={[styles.text, { color: selected ? theme.onPrimary : theme.text }]}>{label}</Text>

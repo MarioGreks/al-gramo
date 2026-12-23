@@ -19,7 +19,7 @@ import Animated, {
 import { Button } from '@/components/Button';
 import { Pucherito } from '@/components/pucherito/Pucherito';
 import { usePucheritoSpeech } from '@/components/pucherito/usePucheritoSpeech';
-import { FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { Backdrop, FontSize, FontWeight, Spacing } from '@/constants/theme';
 import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -116,7 +116,7 @@ export function DialogCard({ request, onAnswer }: Props) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'center', paddingHorizontal: Spacing.lg },
-  backdrop: { backgroundColor: 'rgba(0,0,0,0.55)' },
+  backdrop: { backgroundColor: Backdrop },
   card: {
     borderRadius: 28,
     borderWidth: 1,
