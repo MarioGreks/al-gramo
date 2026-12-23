@@ -66,7 +66,7 @@ export async function findMenuId(householdId: string, weekStart: string): Promis
   return data?.id ?? null;
 }
 
-/** Comidas del menú con sus comensales, ordenadas por fecha y comida antes de cena. */
+/** Comidas del menú con sus comensales, ordenadas por fecha y hueco (desayuno, comida, cena). */
 export async function loadMenu(menuId: string): Promise<MenuMealInfo[]> {
   const { data: meals, error } = await supabase
     .from('menu_meals')
@@ -184,6 +184,19 @@ export async function replaceMeal(menuMealId: string, recipe: Recipe, sideRecipe
   const att = await supabase.from('meal_attendance').update({ eats_alt: false }).eq('menu_meal_id', menuMealId);
   fail(att.error);
   void syncShoppingListOfMeal(menuMealId);
+}
+
+/** Quita una comida sin cocinar del menú (sus comensales se borran en cascada). */
+export async function removeMeal(menuMealId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('menu_meals')
+    .delete()
+    .eq('id', menuMealId)
+    .is('cooked_at', null)
+    .select('menu_id')
+    .maybeSingle();
+  fail(error);
+  if (data) void syncShoppingList(data.menu_id);
 }
 
 /** Pone o quita la guarnición de una comida. */

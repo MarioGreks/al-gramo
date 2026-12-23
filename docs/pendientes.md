@@ -13,4 +13,5 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 - El tope de IA por usuario se salta creando cuentas anónimas; el tope total protege la cuota, pero se puede agotar para todos — (PR #9, 2026-12-22)
 
 ## Sin probar
+- Añadir y quitar un desayuno en un móvil con la base real — hace falta aplicar antes la migración `20261223000001` y `seed/05_desayunos.sql` — (Q7, 2026-12-23)
 - Leer un ticket real con Gemini, guardarlo desde un móvil y ver la pantalla de gasto — hace falta un ticket y un móvil — (Q4, Q5 y Q6, 2026-12-22)

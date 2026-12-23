@@ -50,6 +50,17 @@ describe('fitBudget', () => {
     expect(new Set(used).size).toBe(used.length); // sin repetir
   });
 
+  it('lo fijo (desayunos) cuenta en el total pero no se cambia', () => {
+    const fixed: MenuAssignment[] = [
+      { date: '2026-12-05', slot: 'desayuno', recipeId: 'desayuno-caro', attendeeIds: ['p1', 'p2'] },
+    ];
+    const breakfast = recipe('desayuno-caro', 'desayuno', [['solomillo', 500]], ['desayuno']);
+    const r = fitBudget(base(26, { fixed, recipes: [...dear, ...cheap, breakfast] }));
+    expect(r.total).toBe(26); // 6 platos baratos + el desayuno
+    expect(r.withinBudget).toBe(true);
+    expect(r.assignments).toHaveLength(6);
+  });
+
   it('si es imposible devuelve el mejor menú posible con withinBudget=false', () => {
     const r = fitBudget(base(1));
     expect(r.withinBudget).toBe(false);

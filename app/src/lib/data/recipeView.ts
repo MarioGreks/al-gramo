@@ -1,3 +1,4 @@
+import type { MealSlot } from '@/lib/planner';
 import { supabase } from '@/lib/supabase';
 
 import { onCatalogInvalidated } from './catalog';
@@ -76,7 +77,7 @@ export async function loadPersonBadges(householdId: string): Promise<Map<string,
 export async function addMeal(
   menuId: string,
   date: string,
-  slot: 'comida' | 'cena',
+  slot: MealSlot,
   recipeId: string,
   attendeeIds: string[],
   sideRecipeId: string | null = null,

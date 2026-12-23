@@ -85,26 +85,27 @@ export function useWeekMenu(householdId: string, week: string, filters?: PrepFil
   }, [householdId, week]);
 
   /**
-   * Genera de nuevo los 14 huecos (lo cocinado se conserva) con los filtros dados.
+   * Genera de nuevo comidas y cenas (lo cocinado y los desayunos se conservan) con los filtros dados.
    * Con presupuesto, sustituye platos hasta cumplirlo o hasta no poder bajar más.
    */
   const generate = useCallback(
     async (prefs: MenuPrefs): Promise<GenerateOutcome | null> => {
       if (!current) return null;
       const count = await bumpRegenCount(householdId, week);
-      const { slots, recipes } = withoutCooked(weekSlots(week, current.ctx.people), current.ctx.recipes, current.meals);
+      const { slots, recipes, kept } = withoutCooked(weekSlots(week, current.ctx.people), current.ctx.recipes, current.meals);
+      const fixed = kept.map(toAssignment);
       const seed = `${householdId}:${week}:${count}`;
       const ctx = { ...current.ctx, recipes, filters: prepFilters(prefs) };
       let assignments = generateWeekMenu({ ...ctx, slots, seed });
-      let total = buildShoppingList({ ...ctx, assignments }).total;
+      let total = buildShoppingList({ ...ctx, assignments: [...assignments, ...fixed] }).total;
       let withinBudget = true;
       if (prefs.weeklyBudget !== null) {
-        const fit = fitBudget({ ...ctx, seed, assignments, budget: prefs.weeklyBudget });
+        const fit = fitBudget({ ...ctx, seed, assignments, fixed, budget: prefs.weeklyBudget });
         assignments = fit.assignments;
         total = fit.total;
         withinBudget = fit.withinBudget;
       }
-      const meals = await saveGeneratedMenu(current.menuId, assignments);
+      const meals = await saveGeneratedMenu(current.menuId, [...assignments, ...fixed]);
       const byMeal = new Map(assignments.flatMap((a) => (a.reason ? [[`${a.date}|${a.slot}`, a.reason] as const] : [])));
       setNotices({ week, byMeal });
       setData({ ...current, meals });

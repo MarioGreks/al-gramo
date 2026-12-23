@@ -2,6 +2,15 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
+## 2026-12-23: desayunos de fin de semana (Q7)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Quién los pone | Siempre a mano; generar el menú no los crea | Ninguno es obligatorio. |
+| Al volver a generar | Los que ya están puestos se conservan, y cuentan en el total y en el presupuesto | Se eligieron a mano y no compiten con comidas y cenas. |
+| Qué se puede elegir | 10 desayunos base y las recetas propias marcadas para el desayuno | Sin recetas de desayuno el selector saldría vacío. |
+| Aviso | A las 9:00, con el mismo interruptor que comida y cena | No añade otro ajuste. |
+
 ## 2026-12-23: Eroski, descartado (P3 y Q1)
 
 | Decisión | Elegida | Motivo |

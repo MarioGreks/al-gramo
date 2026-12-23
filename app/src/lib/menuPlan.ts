@@ -14,7 +14,7 @@ import {
   type RatingSummary,
 } from '@/lib/data';
 import { parseMenuPrefs, type MenuPrefs } from '@/lib/menuPrefs';
-import { recipesOfHousehold, type MenuContext, type MealSlotPlan, type Person } from '@/lib/planner';
+import { isWeekendDate, recipesOfHousehold, type MenuContext, type MealSlotPlan, type Person } from '@/lib/planner';
 
 /** Todo lo que necesita el planificador para generar o sugerir platos. */
 export type PlanContext = Omit<MenuContext, 'seed'> & {
@@ -56,13 +56,17 @@ export async function loadPlanContext(
   };
 }
 
-/** Los 14 huecos de la semana (comida y cena de cada día) con todos los comensales. */
+/** Comida y cena de cada día y, al final, los desayunos (opcionales) del fin de semana, con todos los comensales. */
 export function weekSlots(week: string, people: Person[]): MealSlotPlan[] {
   const attendeeIds = people.map((p) => p.id);
-  return weekDays(week).flatMap((date) => [
-    { date, slot: 'comida' as const, attendeeIds },
-    { date, slot: 'cena' as const, attendeeIds },
-  ]);
+  const days = weekDays(week);
+  return [
+    ...days.flatMap((date) => [
+      { date, slot: 'comida' as const, attendeeIds },
+      { date, slot: 'cena' as const, attendeeIds },
+    ]),
+    ...days.filter(isWeekendDate).map((date) => ({ date, slot: 'desayuno' as const, attendeeIds })),
+  ];
 }
 
 function regenKey(householdId: string, week: string): string {

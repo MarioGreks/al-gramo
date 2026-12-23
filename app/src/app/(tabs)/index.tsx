@@ -29,7 +29,7 @@ import {
   weekDays,
   weekStart,
 } from '@/lib/data';
-import { mealConflicts, type MealSlot, type MenuAssignment, type Recipe } from '@/lib/planner';
+import { isWeekendDate, mealConflicts, type MealSlot, type MenuAssignment, type Recipe } from '@/lib/planner';
 import { confirmAllergy } from '@/lib/confirmAllergy';
 import { consejoDelDia, errorConexion, menuListo, presupuestoSuperado, vacioMenu, type PlatoMenu } from '@/lib/pucherito/frases';
 import { syncMealReminders } from '@/lib/mealReminders';
@@ -103,7 +103,7 @@ function MenuContent({ householdId }: { householdId: string }) {
   async function confirmRegenerate() {
     const ok = await dialog.confirm({
       title: '¿Volver a generar el menú?',
-      message: 'Cambiaremos los platos de esta semana. Lo que ya habéis cocinado se queda como está.',
+      message: 'Cambiaremos los platos de esta semana. Lo que ya habéis cocinado y los desayunos se quedan como están.',
       confirmText: 'Volver a generar',
       mood: 'thinking',
     });
@@ -231,8 +231,17 @@ function MenuContent({ householdId }: { householdId: string }) {
                 key={date}
                 label={dayLabel(parseDateString(date))}
                 isToday={date === today}
-                meals={{ comida: mealView(date, 'comida'), cena: mealView(date, 'cena') }}
-                notices={{ comida: noticeFor(date, 'comida'), cena: noticeFor(date, 'cena') }}
+                canAddBreakfast={isWeekendDate(date)}
+                meals={{
+                  desayuno: mealView(date, 'desayuno'),
+                  comida: mealView(date, 'comida'),
+                  cena: mealView(date, 'cena'),
+                }}
+                notices={{
+                  desayuno: noticeFor(date, 'desayuno'),
+                  comida: noticeFor(date, 'comida'),
+                  cena: noticeFor(date, 'cena'),
+                }}
                 onOpen={(id) => router.push(`/receta/${id}` as Href)}
                 onChoose={(slot) => openChooser(date, slot)}
               />
@@ -251,7 +260,7 @@ function MenuContent({ householdId }: { householdId: string }) {
       />
       <ChooseDishModal
         visible={target !== null}
-        title="Elige un plato"
+        title={target?.slot === 'desayuno' ? 'Elige un desayuno' : 'Elige un plato'}
         recipes={options}
         ingredients={data.ctx.ingredients}
         pantry={data.ctx.pantry}
