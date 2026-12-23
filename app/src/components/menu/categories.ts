@@ -18,6 +18,9 @@ const CATEGORIES: Record<string, CategoryStyle> = {
   ensalada: { label: 'Ensalada', icon: 'leaf-outline', color: '#4C9A52' },
 };
 
+/** «Sobras» no es elegible al crear una receta, por eso va aparte. */
+const LEFTOVERS: CategoryStyle = { label: 'Sin cocinar', icon: 'refresh', color: '#6B665A' };
+
 /** Categorías elegibles al crear una receta: [clave, nombre]. */
 export const CATEGORY_OPTIONS = Object.entries(CATEGORIES).map(([key, c]) => [key, c.label] as const);
 
@@ -25,6 +28,7 @@ const FALLBACK: CategoryStyle = { label: 'Plato', icon: 'restaurant', color: '#6
 
 /** Icono, color y nombre de una categoría de receta. */
 export function categoryStyle(category: string | null): CategoryStyle {
+  if (category === 'sobras') return LEFTOVERS;
   return (category && CATEGORIES[category]) || FALLBACK;
 }
 

@@ -8,7 +8,7 @@ import { TextField } from '@/components/TextField';
 import { FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { fs } from '@/lib/fontScale';
 import { useTheme } from '@/hooks/use-theme';
-import { pantryCoverage, type Ingredient, type PantryItem, type Recipe } from '@/lib/planner';
+import { isLeftovers, pantryCoverage, type Ingredient, type PantryItem, type Recipe } from '@/lib/planner';
 
 import { categoryStyle, softColor } from './categories';
 
@@ -48,9 +48,11 @@ export function ChooseDishModal({
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
 
+  const leftovers = recipes.find(isLeftovers);
+  const dishes = useMemo(() => recipes.filter((r) => !isLeftovers(r)), [recipes]);
   const rows = useMemo(
-    () => recipes.map((recipe, order) => ({ recipe, order, ...pantryCoverage(recipe, ingredients, pantry) })),
-    [recipes, ingredients, pantry],
+    () => dishes.map((recipe, order) => ({ recipe, order, ...pantryCoverage(recipe, ingredients, pantry) })),
+    [dishes, ingredients, pantry],
   );
   const top = useMemo(
     () =>
@@ -130,14 +132,24 @@ export function ChooseDishModal({
         <View style={[styles.sheet, { backgroundColor: theme.background, paddingBottom: 24 + insets.bottom }]}>
           <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
           <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
-            {!q && recipes.length > 1 ? (
+            {!q && dishes.length > 1 ? (
               <Button
                 title="Uno al azar"
                 variant="secondary"
                 onPress={() => {
                   setQuery('');
                   // Al azar entre los válidos para quienes comen (alergias y gustos ya filtrados).
-                  onPick(recipes[Math.floor(Math.random() * recipes.length)]);
+                  onPick(dishes[Math.floor(Math.random() * dishes.length)]);
+                }}
+              />
+            ) : null}
+            {leftovers ? (
+              <Button
+                title="Sobras (no se cocina)"
+                variant="secondary"
+                onPress={() => {
+                  setQuery('');
+                  onPick(leftovers);
                 }}
               />
             ) : null}
@@ -157,7 +169,7 @@ export function ChooseDishModal({
             />
             {all.length === 0 ? (
               <Text style={[styles.empty, { color: theme.textSecondary }]}>
-                {recipes.length === 0
+                {dishes.length === 0
                   ? 'No hay más platos que encajen con quienes comen. Prueba a quitar algún aviso en la pestaña Casa.'
                   : 'No hay ningún plato con ese nombre.'}
               </Text>

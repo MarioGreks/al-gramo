@@ -58,7 +58,7 @@ _No todas las comidas se planifican ni se cocinan igual._
     - Hecho cuando: se puede añadir y quitar el desayuno de cada día del fin de semana, sus ingredientes entran en la lista solo si está puesto y un hueco vacío no cuenta como pendiente.
     - Llega por: OTA.
 
-9. `Q8` **«Sobras» como plato sin ingredientes.** Poner en una comida o cena que se aprovecha lo que ya hay cocinado.
+9. `Q8` ~~**«Sobras» como plato sin ingredientes.** Poner en una comida o cena que se aprovecha lo que ya hay cocinado.~~
     - Hecho cuando: «Sobras» se puede elegir en cualquier hueco del menú y no añade nada a la lista de la compra.
     - Llega por: OTA.
 

@@ -148,8 +148,18 @@ await comprobar('Toda receta tiene al menos 3 ingredientes', async () => {
   const r = await db.query(`
     select r.title from recipes r
     left join recipe_ingredients ri on ri.recipe_id = r.id
+    where r.category is distinct from 'sobras'
     group by r.id, r.title having count(ri.ingredient_id) < 3`);
   return r.rows.length === 0 || 'con menos de 3: ' + r.rows.map((x) => x.title).join(', ');
+});
+await comprobar('Sobras: una sola receta base, sin ingredientes ni franja, y la migración es idempotente', async () => {
+  await db.exec(leer('migrations/20261223000002_sobras.sql'));
+  const r = await db.query(`
+    select cardinality(meal_slots) franjas, household_id,
+           (select count(*)::int from recipe_ingredients ri where ri.recipe_id = r.id) ings
+    from recipes r where category = 'sobras'`);
+  return (r.rows.length === 1 && r.rows[0].franjas === 0 && r.rows[0].ings === 0 && r.rows[0].household_id === null)
+    || JSON.stringify(r.rows);
 });
 await comprobar('Ningún recipe_ingredients con ingrediente nulo', async () => {
   return (await cuenta('select count(*) n from recipe_ingredients where ingredient_id is null')) === 0;
@@ -169,9 +179,9 @@ await comprobar('Pasillos solo del conjunto fijo', async () => {
   return r.rows.length === 0 || 'inválidos: ' + r.rows.map((x) => x.aisle).join(', ');
 });
 await comprobar('Recetas base con 3-7 pasos, sin foto y con franja', async () => {
-  const r = await db.query(`select title from recipes where
+  const r = await db.query(`select title from recipes where category is distinct from 'sobras' and (
     coalesce(array_length(steps,1),0) not between 3 and 7 or photo_url is not null
-    or photo_credit is not null or household_id is not null or cardinality(meal_slots) = 0`);
+    or photo_credit is not null or household_id is not null or cardinality(meal_slots) = 0)`);
   return r.rows.length === 0 || r.rows.map((x) => x.title).join(', ');
 });
 await comprobar('Etiquetas sin_gluten / sin_lactosa coherentes con los alérgenos', async () => {

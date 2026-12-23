@@ -5,10 +5,10 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-23
 
 ## Ahora mismo
-- `Q7` Desayunos opcionales en fin de semana (`feat/Q7-desayunos`): PR listo, a la espera del OK. **Antes de la OTA** hay que ejecutar en Supabase `20261223000001_desayunos.sql` y, en otra consulta, `seed/05_desayunos.sql`.
+- Publicar la 1.8.0 (`Q7` y `Q8`): SQL en Supabase, OTA, APK y release.
 
 ## Siguiente
-- `Q8` «Sobras» como plato sin ingredientes
+- `Q2` Recetas generadas con Gemini
 
 ## Bloqueado
 - `Q4`, `Q5` y `Q6`: hechos, con la migración `20261222000003` y la función ya desplegadas. Se tachan cuando un ticket real se lea, se guarde y salga en el gasto en un móvil.

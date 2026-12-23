@@ -61,6 +61,11 @@ export function isSide(recipe: Recipe): boolean {
   return recipe.category === 'guarnicion';
 }
 
+/** «Sobras»: plato sin ingredientes que solo se pone a mano, en cualquier hueco y las veces que haga falta. */
+export function isLeftovers(recipe: Recipe): boolean {
+  return recipe.category === 'sobras';
+}
+
 /** Recetas que puede usar un hogar: las base y las suyas (la RLS deja ver las de todos tus hogares). */
 export function recipesOfHousehold(recipes: Recipe[], householdId: string): Recipe[] {
   return recipes.filter((r) => !r.householdId || r.householdId === householdId);
