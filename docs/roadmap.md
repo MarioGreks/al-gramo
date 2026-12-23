@@ -23,9 +23,9 @@ _Evitar romper lo que ya funciona y no perder el hogar._
 ## Etapa 2 — Más supermercados
 _Un segundo súper para comparar ([decisión](decisiones.md))._
 
-3. `P3` **Conector de un segundo súper.** Ahorramas.
+3. `P3` ~~**Conector de un segundo súper.** Ahorramas.~~
     - [x] Conector que lee sus productos y los asocia a ingredientes
-    - [ ] Sus productos subidos a la base a diario desde GitHub
+    - [x] Sus productos subidos a la base a diario desde GitHub
     - Hecho cuando: la tarea diaria sincroniza sus productos con ingredientes asociados.
     - Llega por: OTA.
 
