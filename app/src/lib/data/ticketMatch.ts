@@ -3,6 +3,7 @@
  * decide si es un ingrediente (va a la nevera) o un consumible (solo cuenta en el gasto).
  * No importa Supabase, así que se prueba con vitest.
  */
+import type { ReceiptLine } from '@/lib/database.types';
 import { round2, toIngredientUnit } from '@/lib/planner';
 import type { AmountUnit, Ingredient } from '@/lib/planner';
 
@@ -139,6 +140,18 @@ export function receiptPlan(stored: TicketLine[], entries: ShoppingEntry[]): { d
   return { deltas, itemIds };
 }
 
+/** Lo que se guarda de cada línea, también las que son solo gasto: nombre reconocido y lo pagado según el ticket. */
+export function receiptLines(lines: TicketLine[]): ReceiptLine[] {
+  // shortcut: la base admite 200 líneas y las demás se pierden, subir el límite si algún ticket lo supera.
+  return lines.slice(0, 200).map(({ product, text, quantity, kg, unitPrice, price }) => ({
+    name: product?.name ?? text,
+    quantity,
+    kg,
+    unitPrice,
+    price,
+  }));
+}
+
 /** Total impreso o, si no se lee, la suma de las líneas. */
 export function ticketTotal(ticket: { total: number; lines: { price: number }[] }): number {
   return ticket.total || round2(ticket.lines.reduce((sum, l) => sum + l.price, 0));
@@ -156,7 +169,7 @@ export function findSupermarket<T extends { slug: string }>(store: string, super
 }
 
 /** "2 × 1,20 €", "0,486 kg × 1,99 €/kg" o "1 unidad". */
-export function ticketQuantity(line: RawTicketLine): string {
+export function ticketQuantity(line: Omit<RawTicketLine, 'text'>): string {
   if (line.kg > 0) {
     const kilos = `${String(line.kg).replace('.', ',')} kg`;
     return line.unitPrice ? `${kilos} × ${formatPrice(line.unitPrice)}/kg` : kilos;

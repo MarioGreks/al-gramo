@@ -15,12 +15,13 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 ## Sin probar
 - Ver el aviso de APK nueva en un móvil: con una fila en `app_release` de otro `runtimeVersion`, «Descargar», «Luego», sin conexión, junto al diálogo de actualización OTA, e instalar la APK encima sin perder la sesión — hace falta un móvil con la APK y la migración aplicada — (P4, 2026-12-24)
 - Ver la paleta nueva en un móvil, en claro y oscuro: interruptor apagado, lista con cosas compradas, iconos de categoría ocres juntos y el verde de la app junto al del icono — la versión web necesita `react-native-web`, que no está instalado — (A3, 2026-12-23)
-- Pedir una receta a Gemini, revisarla, guardarla y ponerla en el menú desde un móvil — falta desplegar `generar-receta` y publicar la OTA — (Q2, 2026-12-23)
+- Pedir una receta a Gemini, revisarla, guardarla y ponerla en el menú desde un móvil — hace falta un móvil — (Q2, 2026-12-23)
 - TalkBack en el bloque «¿Qué te apetece?» de «Crear mi receta» — hace falta un móvil — (Q2, 2026-12-23)
-- Clasificación con Gemini contra la base y el modelo reales: aplicar la migración `20261223000004`, desplegar `clasificar-productos`, mirar en el informe de la tarea diaria el «antes -> después» y revisar a mano una muestra de `product_classifications`; entonces tachar `Q3` — hace falta desplegar — (Q3, 2026-12-23)
+- Clasificación con Gemini (ya desplegada): mirar en el informe de la tarea diaria el «antes -> después» y revisar a mano una muestra de `product_classifications`; entonces tachar `Q3` — tarda unos 5 o 6 días en revisarlos todos — (Q3, 2026-12-23)
 - Ver la pestaña Casa reorganizada en un móvil: claro y oscuro, letra «Muy grande», con uno y con varios hogares, y TalkBack en interruptores y encabezados — la versión web necesita `react-native-web`, que no está instalado — (A2, 2026-12-23)
 - Añadir y quitar un desayuno, y poner «Sobras» en un hueco, en un móvil con la base real — hace falta un móvil — (Q7 y Q8, 2026-12-23)
 - Leer un ticket real con Gemini, guardarlo desde un móvil y ver la pantalla de gasto — hace falta un ticket y un móvil — (Q4, Q5 y Q6, 2026-12-22)
+- Con la migración `20261224000001` aplicada, guardar un ticket real desde un móvil y desplegarlo y plegarlo en la pantalla de gasto (claro y oscuro, letra «Muy grande», TalkBack), también uno antiguo sin líneas — hace falta un ticket y un móvil; aplicar la migración antes de publicar la OTA — (Q10, 2026-12-24)
 - Ver la tarjeta de comparación con datos reales de Ahorramas — hace falta un móvil — (P3 y Q1, 2026-12-23)
 
 - Ver las fotos de las recetas en un móvil con la migración `20261223000005` aplicada: carga, crédito, enlaces, sin conexión y TalkBack — hace falta un móvil; por eso `A1` sigue sin tachar — (A1, 2026-12-23)

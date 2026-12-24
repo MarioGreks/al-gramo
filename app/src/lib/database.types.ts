@@ -238,6 +238,16 @@ export type HouseholdStaple = {
   weekly_amount: number;
 };
 
+/** Línea guardada de un ticket; los importes son los pagados. */
+export type ReceiptLine = {
+  name: string;
+  quantity: number;
+  /** Kilos si se vende a peso; 0 si se vende por unidades. */
+  kg: number;
+  unitPrice: number;
+  price: number;
+};
+
 export type Receipt = {
   id: string;
   created_at: string;
@@ -247,6 +257,7 @@ export type Receipt = {
   store: string;
   total: number;
   created_by: string | null;
+  lines: ReceiptLine[];
 };
 
 export type PreferredProduct = { household_id: string; ingredient_id: string; product_id: string };
@@ -356,6 +367,7 @@ export type Database = {
           p_total: number;
           p_pantry: { ingredient_id: string; delta: number; unit: AmountUnit }[];
           p_items: string[];
+          p_lines?: ReceiptLine[];
         };
         Returns: undefined;
       };
