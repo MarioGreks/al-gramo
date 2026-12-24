@@ -2,6 +2,15 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
+## 2026-12-24: elegir súper (Q14)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Dónde se elige | En la tarjeta de la Lista que ya compara los precios | Se ve cuánto cuesta en cada uno justo al decidir. |
+| Alcance | Un súper por semana y hogar | La base ya lo guardaba así (`menus.supermarket_id`). |
+| Semanas nuevas | Heredan el de la anterior | No hay que elegirlo cada semana. Las que ya estaban creadas no cambian. |
+| Al cambiar | Se rehace lo no tachado, sin preguntar | Se deshace tocando el otro súper, y lo comprado no se toca. |
+
 ## 2026-12-24: qué lleva la APK que obliga a reinstalar
 
 | Decisión | Elegida | Motivo |

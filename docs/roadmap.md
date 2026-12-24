@@ -73,37 +73,45 @@ _Foto del ticket: la compra, la nevera y el gasto se apuntan solos._
     - Depende de: Q5.
     - Llega por: OTA.
 
+9. `Q14` **Elegir el supermercado de la semana.** La lista, los precios y el menú usan el elegido.
+    - [x] Se elige en la Lista, en la tarjeta que compara los precios
+    - [x] Las semanas nuevas empiezan con el súper de la anterior
+    - [ ] Probado en un móvil
+    - Hecho cuando: al elegir Ahorramas la lista se rehace con sus productos.
+    - Depende de: Q1.
+    - Llega por: OTA.
+
 ## Etapa 4 — Menú más flexible
 _No todas las comidas se planifican ni se cocinan igual._
 
-9. `Q7` ~~**Desayunos opcionales en fin de semana.** Sábado y domingo se puede añadir un desayuno; ninguno es obligatorio.~~
+10. `Q7` ~~**Desayunos opcionales en fin de semana.** Sábado y domingo se puede añadir un desayuno; ninguno es obligatorio.~~
     - Hecho cuando: se puede añadir y quitar el desayuno de cada día del fin de semana, sus ingredientes entran en la lista solo si está puesto y un hueco vacío no cuenta como pendiente.
     - Llega por: OTA.
 
-10. `Q8` ~~**«Sobras» como plato sin ingredientes.** Poner en una comida o cena que se aprovecha lo que ya hay cocinado.~~
+11. `Q8` ~~**«Sobras» como plato sin ingredientes.** Poner en una comida o cena que se aprovecha lo que ya hay cocinado.~~
     - Hecho cuando: «Sobras» se puede elegir en cualquier hueco del menú y no añade nada a la lista de la compra.
     - Llega por: OTA.
 
 ## Etapa 5 — IA y aspecto
 _Mejoras sobre una base ya usable._
 
-11. `Q2` **Recetas generadas con Gemini.** Para el hogar, revisables antes de guardar.
+12. `Q2` **Recetas generadas con Gemini.** Para el hogar, revisables antes de guardar.
     - Hecho cuando: una receta generada se guarda y entra en el menú.
     - Llega por: OTA.
 
-12. `Q3` **Clasificar productos con Gemini.** Donde las reglas no asocian ingrediente.
+13. `Q3` **Clasificar productos con Gemini.** Donde las reglas no asocian ingrediente.
     - Hecho cuando: los productos sin ingrediente se reducen, medido antes y después.
     - Llega por: OTA.
 
-13. `A1` **Fotos en las recetas.** Pexels o Unsplash, con crédito del autor.
+14. `A1` **Fotos en las recetas.** Pexels o Unsplash, con crédito del autor.
     - Hecho cuando: las recetas base muestran foto y crédito.
     - Llega por: OTA.
 
-14. `A2` ~~**Reforma de la pestaña Hogar.** Hoy es un conjunto de desplegables y seleccionables sin orden.~~
+15. `A2` ~~**Reforma de la pestaña Hogar.** Hoy es un conjunto de desplegables y seleccionables sin orden.~~
     - Hecho cuando: las opciones están agrupadas en secciones claras y no se pierde ninguna función.
     - Llega por: OTA.
 
-15. `A3` ~~**Nueva paleta de color en toda la app.** Cuatro colores derivados de uno base por proporción áurea ([especificación](PALETA-COLOR.md)).~~
+16. `A3` ~~**Nueva paleta de color en toda la app.** Cuatro colores derivados de uno base por proporción áurea ([especificación](PALETA-COLOR.md)).~~
     - [x] Elegir el color base y validar la paleta antes de aplicarla
     - [x] Modo claro y oscuro en el tema (`app/src/constants/theme.ts`)
     - [x] Sustituir los colores escritos a mano en las pantallas por los del tema
@@ -113,7 +121,7 @@ _Mejoras sobre una base ya usable._
 ## Etapa 6 — Preparar la reinstalación
 _Tiene que llegar a la versión antigua antes de cambiar nada nativo._
 
-16. `P4` **Aviso de versión que hay que instalar.** Dentro de la app, con el enlace de descarga.
+17. `P4` **Aviso de versión que hay que instalar.** Dentro de la app, con el enlace de descarga.
     - Se activa desde la base de datos cuando la APK nueva está publicada; mientras tanto no se ve.
     - Hecho cuando: con el aviso activado, un móvil con la versión antigua lo muestra y abre la descarga, y uno con la nueva no.
     - Llega por: OTA.
@@ -121,35 +129,35 @@ _Tiene que llegar a la versión antigua antes de cambiar nada nativo._
 ## Etapa 7 — Cambios que obligan a reinstalar
 _Se juntan todos en una sola APK, para reinstalar una vez. Primero una APK de prueba en un móvil; después, la de todos ([decisión](decisiones.md))._
 
-17. `Q9` **Leer el ticket sin que la foto salga del móvil.** El texto lo reconoce el propio móvil en lugar de Gemini; el algoritmo que saca la compra es el mismo.
+18. `Q9` **Leer el ticket sin que la foto salga del móvil.** El texto lo reconoce el propio móvil en lugar de Gemini; el algoritmo que saca la compra es el mismo.
     - Si se lee mal, se puede repetir la foto o elegir Gemini; nunca se envía sin pedirlo.
     - Hecho cuando: un ticket real se lee sin conexión a Google y sus líneas salen igual de bien que con Gemini.
     - Depende de: Q4, P4.
     - Llega por: Reinstalación.
 
-18. `Q11` **Widget de la comida y la cena de hoy.** Al tocar un plato se abre su receta.
+19. `Q11` **Widget de la comida y la cena de hoy.** Al tocar un plato se abre su receta.
     - Hecho cuando: el widget muestra los platos de hoy y abre la receta tocada.
     - Depende de: P4.
     - Llega por: Reinstalación.
 
-19. `Q12` **Widget de la lista de la compra.** Se refresca en segundo plano y dice de qué hora es el dato.
+20. `Q12` **Widget de la lista de la compra.** Se refresca en segundo plano y dice de qué hora es el dato.
     - Si se complica, es lo primero que se recorta.
     - Hecho cuando: el widget recoge un cambio hecho en otro móvil sin abrir la app.
     - Depende de: Q11.
     - Llega por: Reinstalación.
 
-20. `Q13` **Accesos al mantener pulsado el icono.** Lista, añadir a la lista, escanear un ticket y cena de hoy.
+21. `Q13` **Accesos al mantener pulsado el icono.** Lista, añadir a la lista, escanear un ticket y cena de hoy.
     - Hecho cuando: los cuatro abren su sitio, también con la app cerrada.
     - Depende de: P4.
     - Llega por: Reinstalación.
 
-21. `O1` **APK más ligera.** Solo para móviles de 64 bits.
+22. `O1` **APK más ligera.** Solo para móviles de 64 bits.
     - [ ] Confirmar que ningún móvil de la familia es de 32 bits
     - Hecho cuando: la APK pesa bastante menos que los 139 MB de la 1.9.0 y se instala en los móviles de la familia.
     - Depende de: P4.
     - Llega por: Reinstalación.
 
-22. `A4` **Icono y pantalla de carga con la nueva paleta.**
+23. `A4` **Icono y pantalla de carga con la nueva paleta.**
     - Hecho cuando: la APK nueva muestra el icono y la carga con los colores de la app.
     - Depende de: A3.
     - Llega por: Reinstalación.

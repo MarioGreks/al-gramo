@@ -33,7 +33,7 @@ function ListaContent({ householdId }: { householdId: string }) {
   const theme = useTheme();
   const { say } = usePucherito();
   const [week, setWeek] = useState(() => weekStart());
-  const { data, error, load, toggle, generate, addCustom, setPrice, remove, clear } = useShoppingList(householdId, week);
+  const { data, error, load, toggle, generate, chooseSupermarket, addCustom, setPrice, remove, clear } = useShoppingList(householdId, week);
   const ticket = usePhotoReader('ticket', readTicket);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -155,6 +155,7 @@ function ListaContent({ householdId }: { householdId: string }) {
   }
 
   const hasList = data.entries.length > 0;
+  const supermarket = data.supermarket?.name ?? 'Mercadona';
   const done = data.entries.filter((e) => e.kind !== 'missing' && e.checked).length;
 
   return (
@@ -178,7 +179,7 @@ function ListaContent({ householdId }: { householdId: string }) {
             </View>
           ) : !hasList ? (
             <View style={styles.empty}>
-              <PucheritoEmpty text="Ya hay menú. Hago la lista al gramo con los productos de Mercadona.">
+              <PucheritoEmpty text={`Ya hay menú. Hago la lista al gramo con los productos de ${supermarket}.`}>
                 <Button title="Hacer la lista de la compra" onPress={() => void run(makeList)} loading={busy} />
               </PucheritoEmpty>
             </View>
@@ -189,11 +190,17 @@ function ListaContent({ householdId }: { householdId: string }) {
                   const { y, height } = e.nativeEvent.layout;
                   summaryEnd.value = y + height;
                 }}>
-                <ListSummary summary={summary} done={done} />
+                <ListSummary summary={summary} done={done} supermarket={supermarket} />
               </View>
-              <SupermarketTotals entries={data.entries} />
+              <SupermarketTotals
+                entries={data.entries}
+                selectedId={data.supermarket?.id}
+                disabled={busy}
+                onSelect={(id) => void run(() => chooseSupermarket(id))}
+              />
               <ShoppingSections
                 entries={data.entries}
+                supermarket={supermarket}
                 onToggle={(e) => void toggle(e).catch(alertError)}
                 onLongPress={confirmDelete}
                 onPrice={setPricing}

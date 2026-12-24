@@ -1,3 +1,4 @@
+import type { Supermarket } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 import type { PantryItem, Person, Product } from '@/lib/planner';
 
@@ -30,6 +31,22 @@ export async function supermarketIdBySlug(slug: string): Promise<string | null> 
   const { data, error } = await supabase.from('supermarkets').select('id').eq('slug', slug).maybeSingle();
   if (error) throw new Error(error.message);
   return data?.id ?? null;
+}
+
+/** Súper de esa semana: el elegido en la Lista o, si no hay menú todavía, Mercadona. */
+export async function weekSupermarket(householdId: string, week: string): Promise<Supermarket | null> {
+  const menu = await supabase
+    .from('menus')
+    .select('supermarket_id')
+    .eq('household_id', householdId)
+    .eq('week_start', week)
+    .maybeSingle();
+  if (menu.error) throw new Error(menu.error.message);
+  const id = menu.data?.supermarket_id;
+  const query = supabase.from('supermarkets').select('*');
+  const { data, error } = await (id ? query.eq('id', id) : query.eq('slug', 'mercadona')).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 const ID_CHUNK = 150;

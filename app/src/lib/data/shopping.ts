@@ -160,7 +160,7 @@ export async function compareSupermarkets(entries: ShoppingEntry[]): Promise<Sup
   const supermarkets = await Promise.all(
     (data ?? [])
       .sort((a, b) => COMPARED.indexOf(a.slug) - COMPARED.indexOf(b.slug))
-      .map(async ({ id, slug, name }) => ({ slug, name, products: await loadProducts(id, ids) })),
+      .map(async ({ id, slug, name }) => ({ id, slug, name, products: await loadProducts(id, ids) })),
   );
   return compareTotals(entries, ingredients, supermarkets);
 }
