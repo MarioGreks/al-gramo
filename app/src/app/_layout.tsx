@@ -8,6 +8,7 @@ import { AppUpdateWatcher } from '@/components/AppUpdateWatcher';
 import { Button } from '@/components/Button';
 import { DialogProvider } from '@/components/dialog/DialogProvider';
 import { Message } from '@/components/Message';
+import { NewApkNotice } from '@/components/NewApkNotice';
 import { PucheritoProvider } from '@/components/pucherito/PucheritoProvider';
 import { Screen } from '@/components/Screen';
 import { FontSize, Spacing } from '@/constants/theme';
@@ -83,6 +84,7 @@ export default function RootLayout() {
         <DialogProvider>
           <Gate />
           <AppUpdateWatcher />
+          <NewApkNotice />
         </DialogProvider>
       </PucheritoProvider>
     </SessionProvider>
