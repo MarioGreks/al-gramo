@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ing } from '@/lib/planner/fixtures';
 
 import type { ShoppingEntry } from './shoppingRows';
-import { alreadyStored, findSupermarket, matchTicket, purchaseDate, receiptPlan, ticketQuantity, ticketTotal, type RawTicketLine, type TicketProduct } from './ticketMatch';
+import { alreadyStored, findSupermarket, matchTicket, purchaseDate, receiptLines, receiptPlan, ticketQuantity, ticketTotal, type RawTicketLine, type TicketProduct } from './ticketMatch';
 
 const leche = ing('leche', { unit: 'ml' });
 const patata = ing('patata');
@@ -120,5 +120,18 @@ it('reconoce el súper por el nombre de la tienda', () => {
 it('explica la cantidad de la línea', () => {
   expect(ticketQuantity(line('x'))).toBe('1 unidad');
   expect(ticketQuantity(line('x', { quantity: 2, unitPrice: 1.2, price: 2.4 }))).toBe('2 × 1,20 €');
-  expect(ticketQuantity(line('x', { kg: 0.486, unitPrice: 2.44 }))).toBe('0,486 kg × 2,44 €/kg');
+  expect(ticketQuantity(line('x', { kg: 0.486, unitPrice: 2.44, price: 1.19 }))).toBe('0,486 kg × 2,44 €/kg');
+  expect(ticketQuantity(line('x', { quantity: 2, unitPrice: 1.2, price: 2 }))).toBe('2 × 1,20 €, con descuento');
+});
+
+it('guarda todas las líneas con el nombre y lo pagado del ticket, no los del catálogo', () => {
+  const lines = matchTicket(
+    [line('LECHE SEMI', { quantity: 2, unitPrice: 4.5, price: 9 }), line('BOLSA', { price: 0.15 })],
+    products,
+    ingredients,
+  );
+  expect(receiptLines(lines)).toEqual([
+    { name: 'LECHE SEMI', quantity: 2, kg: 0, unitPrice: 4.5, price: 9 },
+    { name: 'BOLSA', quantity: 1, kg: 0, unitPrice: 0, price: 0.15 },
+  ]);
 });

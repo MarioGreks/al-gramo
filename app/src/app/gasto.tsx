@@ -9,7 +9,7 @@ import { dialog } from '@/components/dialog/DialogProvider';
 import { FormScreen } from '@/components/FormScreen';
 import { WeekHeader } from '@/components/menu/WeekHeader';
 import { ScreenTitle } from '@/components/ScreenTitle';
-import { FontSize, FontWeight, Spacing } from '@/constants/theme';
+import { FontSize, FontWeight, Spacing, TouchTarget } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
   deleteReceipt,
@@ -19,6 +19,7 @@ import {
   formatWeekRangeShort,
   loadReceipts,
   monthStart,
+  ticketQuantity,
   totalSpent,
   weeksOfMonth,
   weekStart,
@@ -32,6 +33,8 @@ function Gasto({ householdId, initialWeek }: { householdId: string; initialWeek:
   const theme = useTheme();
   const [month, setMonth] = useState(() => monthStart(initialWeek));
   const [loaded, setLoaded] = useState<{ month: string; receipts: ReceiptInfo[]; error?: string } | null>(null);
+  /** Ticket con las líneas desplegadas. */
+  const [openId, setOpenId] = useState<string | null>(null);
   const weeks = weeksOfMonth(month);
   const current = loaded?.month === month ? loaded : null;
 
@@ -118,22 +121,47 @@ function Gasto({ householdId, initialWeek }: { householdId: string; initialWeek:
               No hay ninguno este mes. Se guardan desde Lista, con «Leer un ticket».
             </Text>
           ) : null}
-          {current.receipts.map((r) => (
-            <Card key={r.id} style={styles.receipt}>
-              <View style={styles.flex}>
-                <Text style={[styles.text, { color: theme.text }]}>{r.store || 'Compra'}</Text>
-                <Text style={[styles.hint, { color: theme.textSecondary }]}>{formatDayShort(r.purchasedOn)}</Text>
-              </View>
-              <Text style={[styles.price, { color: theme.text }]}>{formatPrice(r.total)}</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Borrar el ticket del ${formatDayShort(r.purchasedOn)}, ${formatPrice(r.total)}`}
-                onPress={() => void confirmDelete(r)}
-                style={styles.delete}>
-                <Ionicons name="trash-outline" size={24} color={theme.accent} />
-              </Pressable>
-            </Card>
-          ))}
+          {current.receipts.map((r) => {
+            const open = openId === r.id;
+            return (
+              <Card key={r.id}>
+                <View style={styles.receipt}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: open }}
+                    onPress={() => setOpenId(open ? null : r.id)}
+                    style={styles.summary}>
+                    <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={24} color={theme.textSecondary} />
+                    <View style={styles.flex}>
+                      <Text style={[styles.text, { color: theme.text }]}>{r.store || 'Compra'}</Text>
+                      <Text style={[styles.hint, { color: theme.textSecondary }]}>{formatDayShort(r.purchasedOn)}</Text>
+                    </View>
+                    <Text style={[styles.price, { color: theme.text }]}>{formatPrice(r.total)}</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Borrar el ticket del ${formatDayShort(r.purchasedOn)}, ${formatPrice(r.total)}`}
+                    onPress={() => void confirmDelete(r)}
+                    style={styles.delete}>
+                    <Ionicons name="trash-outline" size={24} color={theme.accent} />
+                  </Pressable>
+                </View>
+                {!open ? null : r.lines.length === 0 ? (
+                  <Text style={[styles.hint, { color: theme.textSecondary }]}>De este ticket solo se guardó el total.</Text>
+                ) : (
+                  r.lines.map((line, i) => (
+                    <View key={i} accessible style={styles.row}>
+                      <View style={styles.flex}>
+                        <Text style={[styles.text, { color: theme.text }]}>{line.name}</Text>
+                        <Text style={[styles.hint, { color: theme.textSecondary }]}>{ticketQuantity(line)}</Text>
+                      </View>
+                      <Text style={[styles.text, { color: theme.text }]}>{formatPrice(line.price)}</Text>
+                    </View>
+                  ))
+                )}
+              </Card>
+            );
+          })}
         </>
       )}
       <Button
@@ -164,5 +192,6 @@ const styles = StyleSheet.create({
   track: { height: 14, borderRadius: 7, overflow: 'hidden' },
   fill: { height: 14, borderRadius: 7 },
   receipt: { flexDirection: 'row', alignItems: 'center' },
+  summary: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: TouchTarget },
   delete: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });
