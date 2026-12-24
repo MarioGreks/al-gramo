@@ -20,6 +20,7 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 - Ver la pestaña Casa reorganizada en un móvil: claro y oscuro, letra «Muy grande», con uno y con varios hogares, y TalkBack en interruptores y encabezados — la versión web necesita `react-native-web`, que no está instalado — (A2, 2026-12-23)
 - Añadir y quitar un desayuno, y poner «Sobras» en un hueco, en un móvil con la base real — hace falta un móvil — (Q7 y Q8, 2026-12-23)
 - Leer un ticket real con Gemini, guardarlo desde un móvil y ver la pantalla de gasto — hace falta un ticket y un móvil — (Q4, Q5 y Q6, 2026-12-22)
+- Con la migración `20261224000001` aplicada, guardar un ticket real desde un móvil y desplegarlo y plegarlo en la pantalla de gasto (claro y oscuro, letra «Muy grande», TalkBack), también uno antiguo sin líneas — hace falta un ticket y un móvil; aplicar la migración antes de publicar la OTA — (Q10, 2026-12-24)
 - Ver la tarjeta de comparación con datos reales de Ahorramas — hace falta un móvil — (P3 y Q1, 2026-12-23)
 
 - Ver las fotos de las recetas en un móvil con la migración `20261223000005` aplicada: carga, crédito, enlaces, sin conexión y TalkBack — hace falta un móvil; por eso `A1` sigue sin tachar — (A1, 2026-12-23)
