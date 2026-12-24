@@ -5,10 +5,10 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-24
 
 ## Ahora mismo
-- Nada
+- `Q10` (`feat/Q10-lineas-ticket`) y `P4` (`feat/P4-aviso-version`, encima de `Q10`): en PR. Fusionar primero `Q10`. **Antes de la OTA**, en el SQL Editor: `20261224000001_lineas_ticket.sql` y `20261224000002_aviso_version.sql`.
 
 ## Siguiente
-- Etapa 6 (`Q9` y `A4`): obliga a reinstalar; avisar antes.
+- Etapa 7 (`Q9`, `Q11`, `Q12`, `Q13`, `O1` y `A4`): obliga a reinstalar; avisar antes. No fusionar nada nativo hasta que `P4` esté publicado por OTA.
 
 ## Bloqueado
 - `Q1`: hecho y con datos de Ahorramas en la base. Se tacha cuando la comparación se vea en un móvil.
