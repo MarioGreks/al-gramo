@@ -87,6 +87,28 @@ En `app.json` hay dos campos distintos:
   nueva (lista de arriba); entonces se compila la APK y quien tenga la anterior debe instalarla
   una vez.
 
+## Cuando hace falta instalar una APK nueva
+
+Al cambiar `runtimeVersion`, las APK antiguas dejan de recibir actualizaciones. La app puede
+avisarlas, siempre en este orden:
+
+1. **Antes** de cambiar `runtimeVersion`, aplica la migración `20261224000002_aviso_version.sql`
+   y publica por OTA una versión de la app que ya lleve el aviso. Deja tiempo para que los
+   móviles la reciban (hay que abrir la app, y volver a abrirla después).
+2. Cambia `runtimeVersion` y compila la APK con `--profile preview`, con la misma firma (el
+   keystore que guarda EAS): si cambia, Android no deja instalarla encima.
+3. Sube la APK al release de GitHub como `Al-Gramo.apk` y comprueba que se descarga.
+4. Solo entonces activa el aviso en el **SQL Editor**, con el `runtimeVersion` de la APK nueva
+   (escrito igual que en `app.json`; si no coincide, la APK nueva también avisará):
+
+   ```sql
+   insert into app_release (runtime_version, version, url)
+   values ('1.0.2', '2.0.0',
+     'https://github.com/MarioGreks/al-gramo/releases/download/v2.0.0/Al-Gramo.apk');
+   ```
+
+   Para apagarlo: `delete from app_release where id;`
+
 ## Límites del plan gratuito
 
 - 15 compilaciones de Android al mes (las de iOS no se usan aquí).
