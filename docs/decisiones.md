@@ -11,6 +11,14 @@ Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones d
 | Semanas nuevas | Heredan el de la anterior | No hay que elegirlo cada semana. Las que ya estaban creadas no cambian. |
 | Al cambiar | Se rehace lo no tachado, sin preguntar | Se deshace tocando el otro súper, y lo comprado no se toca. |
 
+## 2026-12-24: «Crear mi receta» a la vista (Q15)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Dónde va | Junto al título de Menú | Siempre a la vista y no baja los platos. Se descartó a todo el ancho bajo la semana. Sustituye al «sin botón nuevo» de `Q2`. |
+| En la lista de platos | Arriba, también al buscar | Estaba al final, tras unas 170 recetas. |
+| Pestaña propia | No | La barra ya tiene cuatro y no se usa a diario. |
+
 ## 2026-12-24: qué lleva la APK que obliga a reinstalar
 
 | Decisión | Elegida | Motivo |
