@@ -2,6 +2,23 @@
 
 Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones de producto y arquitectura iniciales están en [DISENO.md](DISENO.md).
 
+## 2026-12-24: qué lleva la APK que obliga a reinstalar
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Objetivo | Uso diario más cómodo, para la familia | Es lo que compensa reinstalar. |
+| Límites | Gratis y sin cuentas nuevas | Sin Firebase no hay avisos al momento entre móviles, así que no habrá avisos. |
+| Widgets | Dos: comida y cena de hoy (`Q11`) y lista (`Q12`). Al tocarlos abren la app, no cambian datos | Un toque accidental no puede marcar nada. |
+| Refresco del widget de la lista | En segundo plano, con la hora del último dato | Sin él enseñaría cosas ya compradas. Android decide cuándo se ejecuta. |
+| Accesos del icono (`Q13`) | Lista, añadir, escanear ticket y cena de hoy | Son las acciones que se hacen con prisa. |
+| Ticket mal leído en el móvil (`Q9`) | Repetir la foto o elegir Gemini | La foto solo sale del móvil si se pide. |
+| Líneas del ticket (`Q10`) | Se guardan, con lo pagado | Sirve para ver qué se compró. Sustituye a la decisión del 2026-12-22. El precio es el del ticket, no el del catálogo; en la lista solo se marca lo que coincide. |
+| Entrega | Una APK de prueba y después una para todos | La familia instala una sola vez. |
+| Quien siga en la versión antigua | Aviso dentro de la app (`P4`), publicado antes del cambio nativo | Al cambiar `runtimeVersion` ya no le llegan las OTA nuevas. |
+| Tamaño (`O1`) | Solo 64 bits | La 1.9.0 pesa 139 MB y lleva cuatro arquitecturas. |
+| Qué se recorta primero | El widget de la lista | Es el que más puede fallar. |
+| Descartado | Avisos entre móviles, ubicación, recibir desde «Compartir», voz, báscula Bluetooth, vibración, Google Play y actualizar Expo | No compensan o no se quieren. |
+
 ## 2026-12-23: paleta de color (A3)
 
 Consejo de 3 Opus en dos rondas: uso diario (U), accesibilidad (A) y coherencia visual y coste (V). Valores y contrastes en [PALETA-COLOR.md](PALETA-COLOR.md).
@@ -106,7 +123,7 @@ Consejo de 3 Opus en dos rondas: uso diario (U), accesibilidad (A) y coherencia 
 
 | Decisión | Elegida | Motivo |
 |---|---|---|
-| Qué se guarda del ticket | Fecha, tienda, total y semana; no sus líneas | Basta para el gasto y evita guardar datos de más. |
+| Qué se guarda del ticket | Fecha, tienda, total y semana; no sus líneas (sustituida el 2026-12-24) | Basta para el gasto y evita guardar datos de más. |
 | A qué semana va | A la que se ve en la Lista | La compra de una semana se suele hacer antes de que empiece. |
 | Cómo se lee el ticket | Un algoritmo propio sobre el texto; la IA solo pasa la foto a texto | Lo pidió el usuario: es predecible, se prueba y comprueba que las cuentas cuadran. |
 | Qué va a la nevera | Lo que el catálogo asocia a un ingrediente; el resto es solo gasto | Lo no reconocido tampoco va: mejor quedarse corto que inventar. |

@@ -8,7 +8,8 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 - Nada
 
 ## Siguiente
-- Etapa 6 (`Q9` y `A4`): obliga a reinstalar; avisar antes.
+- `Q10` y `P4`, por OTA. `P4` tiene que estar publicado antes de fusionar nada nativo.
+- Etapa 7 (`Q9`, `Q11`, `Q12`, `Q13`, `O1` y `A4`): obliga a reinstalar; avisar antes.
 
 ## Bloqueado
 - `Q1`: hecho y con datos de Ahorramas en la base. Se tacha cuando la comparación se vea en un móvil.
