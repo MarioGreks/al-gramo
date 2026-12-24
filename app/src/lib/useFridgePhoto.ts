@@ -6,13 +6,16 @@ import { Linking } from 'react-native';
 
 import { dialog } from '@/components/dialog/dialogBus';
 import { identifyFridgePhoto } from '@/lib/data/photo';
+import { readTicketOnPhone, readTicketWithGemini, type Ticket } from '@/lib/data/ticket';
 
 const PRIVACY_KEY = 'al-gramo:foto-privacidad-aceptada';
 const TICKET_PRIVACY_KEY = 'al-gramo:ticket-privacidad-aceptada';
-/** Lado mayor de la foto enviada: el texto pequeño de un ticket necesita más detalle. */
-const MAX_SIDE = { foto: 1024, ticket: 2000 };
+/** Lado mayor de la foto: el texto pequeño de un ticket necesita más detalle, y en el móvil no hay que enviarla. */
+const MAX_SIDE = { foto: 1024, ticketGemini: 2000, ticketPhone: 3000 };
 const JPEG_QUALITY = 0.6;
 
+/** Foto elegida, sin reducir. */
+export type Photo = { uri: string; width: number; height: number };
 export type PhotoSource = 'camera' | 'library';
 export type PhotoPhase = 'idle' | 'analyzing' | 'done' | 'error';
 
@@ -37,38 +40,63 @@ export async function confirmPrivacy(what: 'foto' | 'audio' | 'ticket' = 'foto')
   return accepted;
 }
 
-/** Reduce la foto a `maxSide` px de lado mayor y la devuelve en JPEG base64 (sin prefijo). */
-async function toSmallBase64(asset: ImagePicker.ImagePickerAsset, maxSide: number): Promise<string> {
-  const context = ImageManipulator.manipulate(asset.uri);
-  if (Math.max(asset.width, asset.height) > maxSide) {
-    context.resize(asset.width >= asset.height ? { width: maxSide } : { height: maxSide });
+/** Reduce la foto a `maxSide` px de lado mayor. */
+async function shrink(photo: Photo, maxSide: number) {
+  const context = ImageManipulator.manipulate(photo.uri);
+  if (Math.max(photo.width, photo.height) > maxSide) {
+    context.resize(photo.width >= photo.height ? { width: maxSide } : { height: maxSide });
   }
-  const rendered = await context.renderAsync();
+  return context.renderAsync();
+}
+
+/** La foto reducida, en JPEG base64 (sin prefijo). */
+async function toSmallBase64(photo: Photo, maxSide: number): Promise<string> {
+  const rendered = await shrink(photo, maxSide);
   const result = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY, base64: true });
   if (!result.base64) throw new Error('No se pudo preparar la foto.');
   return result.base64;
 }
 
 /**
- * Foto para la IA: aviso de privacidad, permiso, cámara o galería, reducción de la foto y lectura
- * con `read`. `start` devuelve sin hacer nada si el usuario cancela en cualquier paso.
- * `read` tiene que ser una función estable (definida fuera del componente).
+ * Hace o elige una foto y la lee con `read`. `start` devuelve sin hacer nada si el usuario cancela en
+ * cualquier paso; `readAgain` lee la misma foto de otra forma. `confirm` pregunta antes de la foto.
+ * `read` y `confirm` tienen que ser funciones estables (definidas fuera del componente).
  */
-export function usePhotoReader<T>(what: 'foto' | 'ticket', read: (base64: string) => Promise<T>) {
+function usePhotoReader<T>(read: (photo: Photo) => Promise<T>, confirm?: () => Promise<boolean>) {
   const [phase, setPhase] = useState<PhotoPhase>('idle');
   const [result, setResult] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const run = useRef(0);
+  const last = useRef<Photo | null>(null);
 
   const reset = useCallback(() => {
     run.current += 1;
+    last.current = null;
     setPhase('idle');
     setResult(null);
     setError(null);
   }, []);
 
+  const analyze = useCallback(async (photo: Photo, readPhoto: (photo: Photo) => Promise<T>) => {
+    const id = ++run.current;
+    last.current = photo;
+    setResult(null);
+    setError(null);
+    setPhase('analyzing');
+    try {
+      const found = await readPhoto(photo);
+      if (id !== run.current) return;
+      setResult(found);
+      setPhase('done');
+    } catch (e) {
+      if (id !== run.current) return;
+      setError(errorText(e));
+      setPhase('error');
+    }
+  }, []);
+
   const start = useCallback(async (source: PhotoSource) => {
-    if (!(await confirmPrivacy(what))) return;
+    if (confirm && !(await confirm())) return;
     const id = ++run.current;
     try {
       let picked: ImagePicker.ImagePickerResult;
@@ -92,25 +120,45 @@ export function usePhotoReader<T>(what: 'foto' | 'ticket', read: (base64: string
       } else {
         picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
       }
-      if (picked.canceled || picked.assets.length === 0) return;
-
-      setResult(null);
-      setError(null);
-      setPhase('analyzing');
-      const base64 = await toSmallBase64(picked.assets[0], MAX_SIDE[what]);
-      const found = await read(base64);
-      if (id !== run.current) return;
-      setResult(found);
-      setPhase('done');
+      if (picked.canceled || picked.assets.length === 0 || id !== run.current) return;
+      await analyze(picked.assets[0], read);
     } catch (e) {
       if (id !== run.current) return;
-      setError(e instanceof Error ? e.message : 'No se pudo analizar la foto. Inténtalo de nuevo.');
+      setError(errorText(e));
       setPhase('error');
     }
-  }, [what, read]);
+  }, [read, confirm, analyze]);
 
-  return { phase, result, error, start, reset };
+  const readAgain = useCallback(
+    async (readPhoto: (photo: Photo) => Promise<T>) => {
+      if (last.current) await analyze(last.current, readPhoto);
+    },
+    [analyze],
+  );
+
+  return { phase, result, error, start, readAgain, reset };
 }
 
+const errorText = (e: unknown) =>
+  e instanceof Error ? e.message : 'No se pudo analizar la foto. Inténtalo de nuevo.';
+
+const readFridge = async (photo: Photo) => identifyFridgePhoto(await toSmallBase64(photo, MAX_SIDE.foto));
+
 /** "Foto de la nevera": reconoce los alimentos de la foto. */
-export const useFridgePhoto = () => usePhotoReader('foto', identifyFridgePhoto);
+export const useFridgePhoto = () => usePhotoReader(readFridge, confirmPrivacy);
+
+async function readOnPhone(photo: Photo): Promise<Ticket> {
+  const rendered = await shrink(photo, MAX_SIDE.ticketPhone);
+  return readTicketOnPhone((await rendered.saveAsync({ format: SaveFormat.JPEG, compress: 0.9 })).uri);
+}
+
+const readWithGemini = async (photo: Photo) => readTicketWithGemini(await toSmallBase64(photo, MAX_SIDE.ticketGemini));
+
+/** Foto del ticket: la lee el móvil. Solo `sendToGemini` la envía a Google, y lo pregunta la primera vez. */
+export function useTicketPhoto() {
+  const { readAgain, ...photo } = usePhotoReader(readOnPhone);
+  const sendToGemini = useCallback(async () => {
+    if (await confirmPrivacy('ticket')) await readAgain(readWithGemini);
+  }, [readAgain]);
+  return { ...photo, sendToGemini };
+}

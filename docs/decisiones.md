@@ -25,7 +25,7 @@ Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones d
 |---|---|---|
 | Cuántas APK que obligan a reinstalar | Una, con `Q9`, `Q11`, `Q12`, `Q13`, `O1` y `A4`; `Q15` sale con ella | El usuario quiere instalar una sola vez. |
 | Móviles de 32 bits (`O1`) | Sin soporte | Los de la familia son de los últimos años. |
-| Lector del ticket (`Q9`) | No puede enviar datos; si ninguno sirve, lo hacemos nosotros | Lo pidió el usuario. ML Kit envía a Google métricas de uso, no la foto. |
+| Lector del ticket (`Q9`) | ML Kit (`expo-mlkit-ocr`) con el envío a Google cortado; si aun así sale algún dato, Tesseract | El usuario exige que no salga ningún dato. De serie, ML Kit envía métricas de uso, no la foto. Se mide en la APK de prueba antes de repartirla. |
 
 ## 2026-12-24: qué lleva la APK que obliga a reinstalar
 

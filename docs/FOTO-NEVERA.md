@@ -49,7 +49,8 @@ misma pantalla de revisión que la foto, y no añade nada hasta que pulses **Añ
 ## Leer un ticket de compra
 
 En **Lista** hay un botón **🧾 Leer un ticket**: haz la foto del ticket entero, estirado y con buena luz.
-Gemini solo pasa la foto a texto. Un algoritmo de la app (`app/src/lib/data/ticketParse.ts`) saca los
+El propio móvil pasa la foto a texto (ML Kit, con el envío de métricas a Google quitado en
+`app/plugins/withoutGoogleMetrics.js`). Si se lee mal, «Leer con Gemini» envía la foto a Google. Un algoritmo de la app (`app/src/lib/data/ticketParse.ts`) saca los
 productos, unidades, peso, precio y total, y los empareja con el catálogo. Si las líneas no suman el total
 impreso, lo avisa. Al pulsar **Guardar la compra**:
 

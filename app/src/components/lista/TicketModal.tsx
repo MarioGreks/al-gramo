@@ -40,10 +40,12 @@ type Props = {
   onSave: (ticket: Ticket, total: number, stored: TicketLine[]) => Promise<void>;
   onRetry: () => void;
   onLibrary: () => void;
+  /** Lee la misma foto con Gemini, si el móvil la ha leído mal. */
+  onGemini: () => void;
   onClose: () => void;
 };
 
-function Review({ ticket, week, entries, onSave, onClose }: Pick<Props, 'week' | 'entries' | 'onSave' | 'onClose'> & { ticket: Ticket }) {
+function Review({ ticket, week, entries, onSave, onRetry, onGemini, onClose }: Pick<Props, 'week' | 'entries' | 'onSave' | 'onRetry' | 'onGemini' | 'onClose'> & { ticket: Ticket }) {
   const theme = useTheme();
   /** Lo que el usuario ha cambiado a mano: índice de la línea → a la nevera. */
   const [chosen, setChosen] = useState<Record<number, boolean>>({});
@@ -113,6 +115,9 @@ function Review({ ticket, week, entries, onSave, onClose }: Pick<Props, 'week' |
           returnKeyType="done"
           maxLength={8}
         />
+        <Text style={[styles.hint, { color: theme.textSecondary }]}>¿Se ha leído mal?</Text>
+        <Button title="Repetir la foto" variant="secondary" onPress={onRetry} disabled={busy} />
+        <Button title="Leer con Gemini" variant="secondary" onPress={onGemini} disabled={busy} />
       </ScrollView>
       <Button title="Guardar la compra" onPress={() => void save()} disabled={!total} loading={busy} />
       <Button title="Cancelar" variant="text" onPress={onClose} disabled={busy} />
@@ -120,7 +125,7 @@ function Review({ ticket, week, entries, onSave, onClose }: Pick<Props, 'week' |
   );
 }
 
-function Sheet({ phase, ticket, error, week, entries, onSave, onRetry, onLibrary, onClose }: Props) {
+function Sheet({ phase, ticket, error, week, entries, onSave, onRetry, onLibrary, onGemini, onClose }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const readable = phase === 'done' && ticket !== null && ticket.lines.length > 0;
@@ -132,7 +137,7 @@ function Sheet({ phase, ticket, error, week, entries, onSave, onRetry, onLibrary
           <PucheritoThinking size={120} text="Leyendo el ticket…" />
         </View>
       ) : readable ? (
-        <Review ticket={ticket} week={week} entries={entries} onSave={onSave} onClose={onClose} />
+        <Review ticket={ticket} week={week} entries={entries} onSave={onSave} onRetry={onRetry} onGemini={onGemini} onClose={onClose} />
       ) : (
         <>
           <View style={styles.center}>
@@ -143,6 +148,7 @@ function Sheet({ phase, ticket, error, week, entries, onSave, onRetry, onLibrary
           </View>
           <Button title="Probar otra foto" onPress={onRetry} />
           <Button title="Elegir de la galería" variant="secondary" onPress={onLibrary} />
+          <Button title="Leer con Gemini" variant="secondary" onPress={onGemini} />
           <Button title="Cancelar" variant="text" onPress={onClose} />
         </>
       )}
