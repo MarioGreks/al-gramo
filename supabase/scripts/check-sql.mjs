@@ -766,6 +766,32 @@ await comprobar('Tickets: un miembro borra uno, pero no puede modificarlo', asyn
   return (cambia !== null && (await tickets()) === 1) || `cambia=${cambia} tickets=${await tickets()}`;
 });
 
+const lineasTicket = [{ name: 'Leche entera', quantity: 2, kg: 0, unitPrice: 0.92, price: 1.84 }];
+const guardarLineas = (total, lines) =>
+  rpc(USUARIO_A, 'save_receipt($1, $2, $3, $4, $5, $6::jsonb, $7::uuid[], $8::jsonb)', [
+    hogar.id, '2027-01-04', '2027-01-06', 'Mercadona', total, '[]', [], JSON.stringify(lines)]);
+const lineasDe = (total) => comoUsuario(USUARIO_B, async () =>
+  (await db.query('select lines from receipts where total = $1', [total])).rows[0]?.lines);
+
+await comprobar('save_receipt guarda las líneas del ticket y otro miembro las lee', async () => {
+  await guardarLineas(1.84, lineasTicket);
+  const leidas = await lineasDe(1.84);
+  const igual = leidas?.length === 1 && Object.entries(lineasTicket[0]).every(([k, v]) => leidas[0][k] === v);
+  return igual || JSON.stringify(leidas);
+});
+await comprobar('save_receipt con 7 parámetros sigue valiendo y deja las líneas vacías', async () => {
+  await guardar(USUARIO_A, 9, [], []);
+  const leidas = await lineasDe(9);
+  return JSON.stringify(leidas) === '[]' || JSON.stringify(leidas);
+});
+await comprobar('save_receipt: rechaza líneas que no son un array o son más de 200', async () => {
+  const antes = await tickets();
+  const objeto = await falla(() => guardarLineas(10, { name: 'x' }));
+  const muchas = await falla(() => guardarLineas(11, Array(201).fill(lineasTicket[0])));
+  return (/receipts_lines_check/.test(objeto) && /receipts_lines_check/.test(muchas) && (await tickets()) === antes)
+    || `objeto=${objeto} muchas=${muchas}`;
+});
+
 // ---------------------------------------------------------------- límite de IA
 const usar = (uid) => rpc(uid, 'use_ai_quota()');
 await comprobar('use_ai_quota: el uso 21 da false y otro usuario sigue en true', async () => {
