@@ -204,6 +204,7 @@ export function summarize(entries: ShoppingEntry[]): ShoppingSummary {
 }
 
 export type SupermarketTotal = {
+  id: string;
   slug: string;
   name: string;
   total: number;
@@ -217,16 +218,16 @@ export type SupermarketTotal = {
 export function compareTotals(
   entries: ShoppingEntry[],
   ingredients: Ingredient[],
-  supermarkets: { slug: string; name: string; products: Product[] }[],
+  supermarkets: { id: string; slug: string; name: string; products: Product[] }[],
 ): SupermarketTotal[] {
   const staples = entries.flatMap((e) =>
     e.kind !== 'custom' && e.ingredientId ? [{ ingredientId: e.ingredientId, weeklyAmount: e.neededAmount }] : [],
   );
   const totals = supermarkets
     .filter((s) => s.products.length > 0)
-    .map(({ slug, name, products }) => {
+    .map(({ id, slug, name, products }) => {
       const list = buildShoppingList({ assignments: [], recipes: [], people: [], pantry: [], ingredients, products, staples });
-      return { slug, name, total: list.total, missing: list.missing.length };
+      return { id, slug, name, total: list.total, missing: list.missing.length };
     });
   const [first] = [...totals].sort((a, b) => a.missing - b.missing || a.total - b.total);
   return totals.map((t) => ({ ...t, best: t === first }));

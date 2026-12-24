@@ -7,8 +7,8 @@ import {
   loadPeople,
   loadProducts,
   recentRecipeIds,
-  supermarketIdBySlug,
   weekDays,
+  weekSupermarket,
   type Catalog,
   type MenuMealInfo,
   type RatingSummary,
@@ -23,23 +23,23 @@ export type PlanContext = Omit<MenuContext, 'seed'> & {
   ratingSummaries: Map<string, RatingSummary>;
 };
 
-/** Carga catálogo, personas, despensa, productos (Mercadona) y recetas recientes. */
+/** Carga catálogo, personas, despensa, productos (del súper de esa semana) y recetas recientes. */
 export async function loadPlanContext(
   householdId: string,
   week: string,
   meals: MenuMealInfo[],
 ): Promise<PlanContext> {
-  const [catalog, people, pantry, recent, supermarketId, ratingSummaries] = await Promise.all([
+  const [catalog, people, pantry, recent, supermarket, ratingSummaries] = await Promise.all([
     loadCatalogFor(meals),
     loadPeople(householdId),
     loadPantry(householdId),
     recentRecipeIds(householdId, week),
-    supermarketIdBySlug('mercadona'),
+    weekSupermarket(householdId, week),
     loadRatings(householdId),
   ]);
-  const products = supermarketId
+  const products = supermarket
     ? await loadProducts(
-        supermarketId,
+        supermarket.id,
         catalog.ingredients.map((i) => i.id),
       )
     : [];

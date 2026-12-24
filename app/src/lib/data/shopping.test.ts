@@ -169,14 +169,14 @@ describe('comparador de súperes', () => {
     entry({ kind: 'missing', ingredientId: azafran.id, neededAmount: 1 }),
     entry({ kind: 'custom', name: 'Papel de cocina', price: 3 }),
   ];
-  const a = { slug: 'a', name: 'A', products: [prod('lentejas', 1000, 'g', 1.5), prod('azafran', 2, 'g', 2)] };
-  const b = { slug: 'b', name: 'B', products: [prod('lentejas', 500, 'g', 0.8)] };
+  const a = { id: 's-a', slug: 'a', name: 'A', products: [prod('lentejas', 1000, 'g', 1.5), prod('azafran', 2, 'g', 2)] };
+  const b = { id: 's-b', slug: 'b', name: 'B', products: [prod('lentejas', 500, 'g', 0.8)] };
 
   it('calcula la misma lista con los paquetes y precios de cada súper, sin cosas sueltas', () => {
-    expect(compareTotals(entries, [lentejas, azafran], [a, b, { slug: 'c', name: 'C', products: [] }])).toEqual([
-      { slug: 'a', name: 'A', total: 5, missing: 0, best: true },
+    expect(compareTotals(entries, [lentejas, azafran], [a, b, { id: 's-c', slug: 'c', name: 'C', products: [] }])).toEqual([
+      { id: 's-a', slug: 'a', name: 'A', total: 5, missing: 0, best: true },
       // Más barato, pero le falta un ingrediente: no se marca como el mejor.
-      { slug: 'b', name: 'B', total: 2.4, missing: 1, best: false },
+      { id: 's-b', slug: 'b', name: 'B', total: 2.4, missing: 1, best: false },
     ]);
   });
 

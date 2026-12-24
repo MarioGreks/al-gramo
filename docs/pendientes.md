@@ -13,6 +13,7 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 - El tope de IA por usuario se salta creando cuentas anónimas; el tope total protege la cuota, pero se puede agotar para todos — (PR #9, 2026-12-22)
 
 ## Sin probar
+- Cambiar de súper en la Lista en un móvil: que se rehaga, que lo tachado siga, que otro móvil lo vea y TalkBack en las opciones — hace falta un móvil — (Q14, 2026-12-24)
 - Ver la paleta nueva en un móvil, en claro y oscuro: interruptor apagado, lista con cosas compradas, iconos de categoría ocres juntos y el verde de la app junto al del icono — la versión web necesita `react-native-web`, que no está instalado — (A3, 2026-12-23)
 - Pedir una receta a Gemini, revisarla, guardarla y ponerla en el menú desde un móvil — hace falta un móvil — (Q2, 2026-12-23)
 - TalkBack en el bloque «¿Qué te apetece?» de «Crear mi receta» — hace falta un móvil — (Q2, 2026-12-23)

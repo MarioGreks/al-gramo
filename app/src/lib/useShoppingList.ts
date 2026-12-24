@@ -11,12 +11,15 @@ import {
   loadMenu,
   loadShoppingList,
   setCustomPrice,
+  setMenuSupermarket,
   subscribeShoppingList,
   toggleChecked,
+  weekSupermarket,
   type ShoppingEntry,
 } from '@/lib/data';
+import type { Supermarket } from '@/lib/database.types';
 
-type State = { week: string; menuId: string; hasMenu: boolean; entries: ShoppingEntry[] };
+type State = { week: string; menuId: string; hasMenu: boolean; supermarket: Supermarket | null; entries: ShoppingEntry[] };
 
 /**
  * Lista de la compra de una semana: carga, tiempo real (solo con la pestaña a la vista),
@@ -37,14 +40,18 @@ export function useShoppingList(householdId: string, week: string) {
     try {
       const menuId = menuIds.current[week] ?? (await getOrCreateMenu(householdId, week));
       menuIds.current[week] = menuId;
-      const [meals, entries] = await Promise.all([loadMenu(menuId), loadShoppingList(householdId, menuId)]);
+      const [meals, entries, supermarket] = await Promise.all([
+        loadMenu(menuId),
+        loadShoppingList(householdId, menuId),
+        weekSupermarket(householdId, week),
+      ]);
       if (id !== seq.current) return;
       // Una recarga puede llegar antes de que el servidor guarde un toque reciente:
       // se respeta lo que el usuario acaba de marcar en este móvil.
       const merged = pending.current.size
         ? entries.map((e) => (pending.current.has(e.id) ? { ...e, checked: pending.current.get(e.id)! } : e))
         : entries;
-      setState({ week, menuId, hasMenu: meals.length > 0, entries: merged });
+      setState({ week, menuId, hasMenu: meals.length > 0, supermarket, entries: merged });
       setErrorWeek(null);
     } catch (e) {
       console.warn('Error al cargar la lista de la compra', e);
@@ -125,6 +132,25 @@ export function useShoppingList(householdId: string, week: string) {
     return result;
   }, [current, householdId, load]);
 
+  /** Cambia el súper de la semana y rehace la lista con sus productos (lo tachado se queda). */
+  const chooseSupermarket = useCallback(
+    async (supermarketId: string) => {
+      if (!current) return;
+      const previous = current.supermarket?.id;
+      await setMenuSupermarket(current.menuId, supermarketId);
+      try {
+        await generateShoppingList(householdId, current.menuId);
+      } catch (e) {
+        // La lista sigue siendo la del súper de antes: se deja también el súper.
+        if (previous) await setMenuSupermarket(current.menuId, previous).catch(() => {});
+        throw e;
+      } finally {
+        await load();
+      }
+    },
+    [current, householdId, load],
+  );
+
   const addCustom = useCallback(
     async (name: string) => {
       if (!current) return;
@@ -167,5 +193,5 @@ export function useShoppingList(householdId: string, week: string) {
     }
   }, [current, load]);
 
-  return { data: current, error: errorWeek === week, load, toggle, generate, addCustom, setPrice, remove, clear };
+  return { data: current, error: errorWeek === week, load, toggle, generate, chooseSupermarket, addCustom, setPrice, remove, clear };
 }
