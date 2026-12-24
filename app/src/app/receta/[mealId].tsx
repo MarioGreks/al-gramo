@@ -539,17 +539,13 @@ function RecipeContent({ householdId, mealId }: { householdId: string; mealId: s
         minutesById={new Map([...details].map(([id, d]) => [id, d.prepMinutes]))}
         onPick={pick}
         onClose={() => setPicker(null)}
-        footer={
-          picker?.kind !== 'plato' ? undefined : (
-            <Button
-              title="Crear mi receta"
-              variant="secondary"
-              onPress={() => {
+        onCreate={
+          picker?.kind !== 'plato'
+            ? undefined
+            : () => {
                 setPicker(null);
                 router.push('/receta-propia/nueva' as Href);
-              }}
-            />
-          )
+              }
         }
         onEdit={(r) => {
           setPicker(null);

@@ -17,6 +17,7 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 - Cambiar de súper en la Lista en un móvil: que se rehaga, que lo tachado siga, que otro móvil lo vea y TalkBack en las opciones — hace falta un móvil — (Q14, 2026-12-24)
 - Ver la paleta nueva en un móvil, en claro y oscuro: interruptor apagado, lista con cosas compradas, iconos de categoría ocres juntos y el verde de la app junto al del icono — la versión web necesita `react-native-web`, que no está instalado — (A3, 2026-12-23)
 - Pedir una receta a Gemini, revisarla, guardarla y ponerla en el menú desde un móvil — hace falta un móvil — (Q2, 2026-12-23)
+- Ver «Crear mi receta» junto al título de Menú y arriba en la lista de platos: letra «Muy grande» (debe pasar debajo del título), modo oscuro, TalkBack, y que la receta creada salga después en la lista — hace falta un móvil — (Q15, 2026-12-24)
 - TalkBack en el bloque «¿Qué te apetece?» de «Crear mi receta» — hace falta un móvil — (Q2, 2026-12-23)
 - Clasificación con Gemini (ya desplegada): mirar en el informe de la tarea diaria el «antes -> después» y revisar a mano una muestra de `product_classifications`; entonces tachar `Q3` — tarda unos 5 o 6 días en revisarlos todos — (Q3, 2026-12-23)
 - Ver la pestaña Casa reorganizada en un móvil: claro y oscuro, letra «Muy grande», con uno y con varios hogares, y TalkBack en interruptores y encabezados — la versión web necesita `react-native-web`, que no está instalado — (A2, 2026-12-23)

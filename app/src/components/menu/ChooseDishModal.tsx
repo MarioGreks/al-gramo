@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,8 +22,8 @@ type ChooseDishModalProps = {
   minutesById: Map<string, number | null>;
   onPick: (recipe: Recipe) => void;
   onClose: () => void;
-  /** Hueco al final de la lista (p. ej. «Crear mi receta»). */
-  footer?: ReactNode;
+  /** Si se pasa, muestra «Crear mi receta» encima de la lista, también al buscar. */
+  onCreate?: () => void;
   /** Si se pasa, las recetas propias del hogar muestran un lápiz para editarlas. */
   onEdit?: (recipe: Recipe) => void;
 };
@@ -41,7 +41,7 @@ export function ChooseDishModal({
   minutesById,
   onPick,
   onClose,
-  footer,
+  onCreate,
   onEdit,
 }: ChooseDishModalProps) {
   const theme = useTheme();
@@ -153,6 +153,16 @@ export function ChooseDishModal({
                 }}
               />
             ) : null}
+            {onCreate ? (
+              <Button
+                title="Crear mi receta"
+                variant="secondary"
+                onPress={() => {
+                  setQuery('');
+                  onCreate();
+                }}
+              />
+            ) : null}
             {!q && top.length > 0 ? (
               <>
                 <Text style={[styles.section, { color: theme.text }]}>Con lo que tienes</Text>
@@ -175,7 +185,6 @@ export function ChooseDishModal({
               </Text>
             ) : null}
             {all.map((r) => renderRow(r, r.recipe.id))}
-            {footer}
           </ScrollView>
           <Button title="Cancelar" variant="secondary" onPress={close} />
         </View>
