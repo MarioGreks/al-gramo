@@ -12,20 +12,17 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 - La política de `meal_attendance` no comprueba que la persona sea del mismo hogar que el menú — hace falta conocer el id de una persona ajena — (PR #9, 2026-12-22)
 - El tope de IA por usuario se salta creando cuentas anónimas; el tope total protege la cuota, pero se puede agotar para todos — (PR #9, 2026-12-22)
 
+- `identificar-nevera` y `generar-receta` no ponen tiempo máximo a Gemini: si no contesta, la app espera 150 s hasta que Supabase corta (pasó el 2026-12-24 con un ticket). Hace falta un límite, un reintento y un mensaje claro — con `Q9` el ticket dejará de depender de Gemini, pero las recetas y la foto de la nevera no — (Q4, 2026-12-24)
+
 ## Sin probar
+- Lo que queda de tickets, súper y fotos, ya usados en un móvil: TalkBack, letra «Muy grande», modo oscuro, fotos sin conexión y que otro móvil vea el cambio de súper — (Q10, Q14 y A1, 2026-12-24)
 - Ver el aviso de APK nueva en un móvil: con una fila en `app_release` de otro `runtimeVersion`, «Descargar», «Luego», sin conexión, junto al diálogo de actualización OTA, e instalar la APK encima sin perder la sesión — hace falta un móvil con la APK y la migración aplicada — (P4, 2026-12-24)
-- Cambiar de súper en la Lista en un móvil: que se rehaga, que lo tachado siga, que otro móvil lo vea y TalkBack en las opciones — hace falta un móvil — (Q14, 2026-12-24)
 - Ver la paleta nueva en un móvil, en claro y oscuro: interruptor apagado, lista con cosas compradas, iconos de categoría ocres juntos y el verde de la app junto al del icono — la versión web necesita `react-native-web`, que no está instalado — (A3, 2026-12-23)
 - Pedir una receta a Gemini, revisarla, guardarla y ponerla en el menú desde un móvil — hace falta un móvil — (Q2, 2026-12-23)
 - TalkBack en el bloque «¿Qué te apetece?» de «Crear mi receta» — hace falta un móvil — (Q2, 2026-12-23)
 - Clasificación con Gemini (ya desplegada): mirar en el informe de la tarea diaria el «antes -> después» y revisar a mano una muestra de `product_classifications`; entonces tachar `Q3` — tarda unos 5 o 6 días en revisarlos todos — (Q3, 2026-12-23)
 - Ver la pestaña Casa reorganizada en un móvil: claro y oscuro, letra «Muy grande», con uno y con varios hogares, y TalkBack en interruptores y encabezados — la versión web necesita `react-native-web`, que no está instalado — (A2, 2026-12-23)
 - Añadir y quitar un desayuno, y poner «Sobras» en un hueco, en un móvil con la base real — hace falta un móvil — (Q7 y Q8, 2026-12-23)
-- Leer un ticket real con Gemini, guardarlo desde un móvil y ver la pantalla de gasto — hace falta un ticket y un móvil — (Q4, Q5 y Q6, 2026-12-22)
-- Con la migración `20261224000001` aplicada, guardar un ticket real desde un móvil y desplegarlo y plegarlo en la pantalla de gasto (claro y oscuro, letra «Muy grande», TalkBack), también uno antiguo sin líneas — hace falta un ticket y un móvil; aplicar la migración antes de publicar la OTA — (Q10, 2026-12-24)
-- Ver la tarjeta de comparación con datos reales de Ahorramas — hace falta un móvil — (P3 y Q1, 2026-12-23)
-
-- Ver las fotos de las recetas en un móvil con la migración `20261223000005` aplicada: carga, crédito, enlaces, sin conexión y TalkBack — hace falta un móvil; por eso `A1` sigue sin tachar — (A1, 2026-12-23)
 
 ## Recetas sin foto
 65 de 170 recetas base tienen foto. Sin foto porque no se encontró en Wikimedia Commons una que correspondiera al plato (A1, 2026-12-23); la mayoría solo se buscaron en categorías y artículos, así que una búsqueda más a fondo puede encontrar más:
