@@ -837,6 +837,42 @@ await comprobar('leave_household: el último en salir borra el hogar y sus datos
   return (Number(h) === 0 && Number(p) === 0) || `h=${h} p=${p}`;
 });
 
+// ---------------------------------------------------------------- aviso de versión
+const comoRol = async (rol, fn) => {
+  await db.exec(`set role ${rol}`);
+  try {
+    return await fn();
+  } finally {
+    await db.exec('reset role');
+  }
+};
+const publicar = (id, url) =>
+  db.query(`insert into app_release (id, runtime_version, version, url) values ($1, '1.0.2', '2.0.0', $2)`, [id, url]);
+await comprobar('app_release: rechaza una url que no sea https', async () => {
+  const err = await comoRol('service_role', () => falla(() => publicar(true, 'http://example.com/a.apk')));
+  return /check constraint/.test(err) || `err=${err}`;
+});
+await comprobar('app_release: la clave de servicio escribe, pero no admite dos filas', async () => {
+  await comoRol('service_role', () => publicar(true, 'https://example.com/a.apk'));
+  const otra = await falla(() => publicar(true, 'https://example.com/b.apk'));
+  const falsa = await falla(() => publicar(false, 'https://example.com/b.apk'));
+  return (otra !== null && falsa !== null) || `otra=${otra} falsa=${falsa}`;
+});
+await comprobar('app_release: un usuario la lee pero no escribe', async () => {
+  return comoUsuario(USUARIO_A, async () => {
+    const n = await cuenta('select count(*) n from app_release');
+    const mete = await falla(() => publicar(true, 'https://example.com/c.apk'));
+    const cambia = await falla(() => db.query(`update app_release set url = 'https://example.com/c.apk'`));
+    const borra = await falla(() => db.query('delete from app_release'));
+    return (n === 1 && mete !== null && cambia !== null && borra !== null)
+      || `n=${n} mete=${mete} cambia=${cambia} borra=${borra}`;
+  });
+});
+await comprobar('app_release: sin sesión (anon) no se lee', async () => {
+  const err = await comoRol('anon', () => falla(() => db.query('select * from app_release')));
+  return /permission denied/.test(err) || `err=${err}`;
+});
+
 // ---------------------------------------------------------------- resumen
 const fallos = resultados.filter((r) => !r.ok).length;
 console.log(`\n${resultados.length - fallos}/${resultados.length} comprobaciones correctas.`);

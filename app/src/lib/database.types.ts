@@ -13,6 +13,14 @@ export type Household = {
   menu_prefs: Record<string, number | null>;
 };
 
+/** APK que hay que instalar a mano: ver supabase/migrations/20261224000002. */
+export type AppRelease = {
+  id: boolean;
+  runtime_version: string;
+  version: string;
+  url: string;
+};
+
 export type HouseholdMember = {
   household_id: string;
   user_id: string;
@@ -281,6 +289,7 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      app_release: { Row: AppRelease; Insert: never; Update: never; Relationships: [] };
       supermarkets: { Row: Supermarket; Insert: never; Update: never; Relationships: [] };
       products: { Row: Product; Insert: never; Update: never; Relationships: [] };
       recipes: { Row: Recipe; Insert: RecipeInsert; Update: Partial<RecipeInsert>; Relationships: [] };
