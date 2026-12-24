@@ -51,7 +51,8 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método no permitido.' }, 405);
 
   // Solo la clave de servicio puede leer esta tabla: vale para cualquier formato de clave.
-  const key = (req.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
+  // Va en `apikey`: supabase-js no manda las claves `sb_secret_…` en Authorization.
+  const key = req.headers.get('apikey');
   if (!key) return json({ error: 'No autorizado.' }, 401);
   const caller = createClient(Deno.env.get('SUPABASE_URL') ?? '', key, { auth: { persistSession: false } });
   const { error: denied } = await caller.from('product_classifications').select('external_id').limit(1);

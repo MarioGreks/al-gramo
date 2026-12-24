@@ -30,8 +30,8 @@ peticiones al día).
 
 - Solo admite la clave de servicio: comprueba que quien llama puede leer `product_classifications`.
 - Necesita la migración `20261223000004_clasificacion_productos.sql`.
-- `verify_jwt` activado vale si la clave de servicio es la `service_role` (un JWT). Si el secreto de
-  GitHub es una clave nueva `sb_secret_…`, desactiva **Verify JWT** en esta función.
+- Lee la clave de la cabecera `apikey`, porque supabase-js no manda las claves nuevas `sb_secret_…` en
+  `Authorization`. `verify_jwt` se deja activado.
 
 ## `identificar-nevera`
 
