@@ -5,10 +5,10 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-24
 
 ## Ahora mismo
-- Nada
+- `Q9`, rama `feat/Q9-ticket-en-el-movil`: hecho el paso de palabras a filas; falta elegir el lector (ningún dato puede salir del móvil) y probar con tickets reales.
 
 ## Siguiente
-- `Q15`, por OTA.
+- `Q15` está en `main` sin publicar: sale con la APK nueva.
 - `Q9` es lo principal de la próxima versión con APK: leer el ticket con el algoritmo propio y evitar Gemini en lo posible.
 - Etapa 7 (`Q9`, `Q11`, `Q12`, `Q13`, `O1` y `A4`): obliga a reinstalar; avisar antes. `P4` ya está publicado; dejar unos días para que llegue a todos los móviles antes de cambiar `runtimeVersion`.
 

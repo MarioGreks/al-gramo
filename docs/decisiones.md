@@ -19,6 +19,14 @@ Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones d
 | En la lista de platos | Arriba, también al buscar | Estaba al final, tras unas 170 recetas. |
 | Pestaña propia | No | La barra ya tiene cuatro y no se usa a diario. |
 
+## 2026-12-24: una sola reinstalación
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Cuántas APK que obligan a reinstalar | Una, con `Q9`, `Q11`, `Q12`, `Q13`, `O1` y `A4`; `Q15` sale con ella | El usuario quiere instalar una sola vez. |
+| Móviles de 32 bits (`O1`) | Sin soporte | Los de la familia son de los últimos años. |
+| Lector del ticket (`Q9`) | No puede enviar datos; si ninguno sirve, lo hacemos nosotros | Lo pidió el usuario. ML Kit envía a Google métricas de uso, no la foto. |
+
 ## 2026-12-24: qué lleva la APK que obliga a reinstalar
 
 | Decisión | Elegida | Motivo |
