@@ -107,7 +107,9 @@ avisarlas, siempre en este orden:
      'https://github.com/MarioGreks/al-gramo/releases/download/v2.0.0/Al-Gramo.apk');
    ```
 
-   Para apagarlo: `delete from app_release where id;`
+   Para apagarlo: `delete from app_release where id;`. Hazlo también antes de probar la siguiente
+   APK que cambie `runtimeVersion`: solo cabe una fila y, con la vieja puesta, la APK nueva
+   ofrecería instalar la anterior.
 
 ## Límites del plan gratuito
 
