@@ -4,10 +4,10 @@ import { Compact, FontSize, FontWeight, Radius, Spacing } from '@/constants/them
 import { useTheme } from '@/hooks/use-theme';
 import { formatPrice, type ShoppingSummary } from '@/lib/data';
 
-type Props = { summary: ShoppingSummary; done: number };
+type Props = { summary: ShoppingSummary; done: number; supermarket: string };
 
 /** Barra compacta: importe en el carro y pendiente, progreso verde y total pequeño. */
-export function ListSummary({ summary, done }: Props) {
+export function ListSummary({ summary, done, supermarket }: Props) {
   const theme = useTheme();
   const { count, total, checkedTotal, pendingTotal } = summary;
   const progress = count > 0 ? Math.min(1, done / count) : 0;
@@ -23,7 +23,7 @@ export function ListSummary({ summary, done }: Props) {
         <View style={[styles.fill, { backgroundColor: theme.primary, width: `${Math.round(progress * 100)}%` }]} />
       </View>
       <Text style={[styles.small, { color: theme.textSecondary }]}>
-        {done} de {count} · Total unos {formatPrice(total)} · Mercadona
+        {done} de {count} · Total unos {formatPrice(total)} · {supermarket}
       </Text>
     </View>
   );

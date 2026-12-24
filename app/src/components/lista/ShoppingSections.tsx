@@ -12,7 +12,10 @@ import {
 
 import { ShoppingRow } from './ShoppingRow';
 
-type Handlers = {
+type Props = {
+  entries: ShoppingEntry[];
+  /** Nombre del súper de la semana. */
+  supermarket: string;
   onToggle: (entry: ShoppingEntry) => void;
   onLongPress: (entry: ShoppingEntry) => void;
   onPrice: (entry: ShoppingEntry) => void;
@@ -24,7 +27,7 @@ function SectionTitle({ children }: { children: string }) {
 }
 
 /** Productos y cosas sueltas agrupados por pasillo; los recordatorios van en su sección. */
-export function ShoppingSections({ entries, onToggle, onLongPress, onPrice }: { entries: ShoppingEntry[] } & Handlers) {
+export function ShoppingSections({ entries, supermarket, onToggle, onLongPress, onPrice }: Props) {
   const theme = useTheme();
   const buyable = sortEntries(entries.filter((e) => e.kind !== 'missing'));
   const missing = sortEntries(entries.filter((e) => e.kind === 'missing'));
@@ -44,7 +47,7 @@ export function ShoppingSections({ entries, onToggle, onLongPress, onPrice }: { 
       ))}
       {missing.length > 0 ? (
         <View style={styles.section}>
-          <SectionTitle>Sin producto en Mercadona</SectionTitle>
+          <SectionTitle>{`Sin producto en ${supermarket}`}</SectionTitle>
           <Text style={[styles.hint, { color: theme.textSecondary }]}>
             Recordatorio: búscalos en otra tienda.
           </Text>

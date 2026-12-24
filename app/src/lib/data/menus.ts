@@ -29,7 +29,7 @@ function fail(error: { message: string } | null): void {
 
 /**
  * Devuelve el id del menú de la semana, creándolo si no existe
- * (con el supermercado por defecto: Mercadona).
+ * con el súper de la semana anterior más cercana (o Mercadona, si es la primera).
  */
 export async function getOrCreateMenu(householdId: string, weekStart: string): Promise<string> {
   const existing = await supabase
@@ -41,7 +41,16 @@ export async function getOrCreateMenu(householdId: string, weekStart: string): P
   fail(existing.error);
   if (existing.data) return existing.data.id;
 
-  const supermarketId = await supermarketIdBySlug('mercadona');
+  const previous = await supabase
+    .from('menus')
+    .select('supermarket_id')
+    .eq('household_id', householdId)
+    .lt('week_start', weekStart)
+    .order('week_start', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  fail(previous.error);
+  const supermarketId = previous.data?.supermarket_id ?? (await supermarketIdBySlug('mercadona'));
   const { data, error } = await supabase
     .from('menus')
     .upsert(
@@ -52,6 +61,12 @@ export async function getOrCreateMenu(householdId: string, weekStart: string): P
     .single();
   fail(error);
   return data!.id;
+}
+
+/** Cambia el súper de esa semana. No rehace la lista. */
+export async function setMenuSupermarket(menuId: string, supermarketId: string): Promise<void> {
+  const { error } = await supabase.from('menus').update({ supermarket_id: supermarketId }).eq('id', menuId);
+  fail(error);
 }
 
 /** Id del menú de la semana si ya existe (no lo crea), o null. */
