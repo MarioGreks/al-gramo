@@ -16,6 +16,7 @@ export const AI_MAX_BATCHES = 10;
 /** Un falso positivo mete un producto equivocado en la compra: ante la duda, sin ingrediente. */
 export const MIN_CONFIDENCE = 0.9;
 const PAUSE_MS = 6000; // unas 10 peticiones por minuto
+const AI_RETRIES = 2;
 
 export interface AiIngredient {
   id: string;
@@ -117,14 +118,20 @@ export async function classifyProducts(
     for (let i = 0; i < batches; i++) {
       if (i > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
       const batch = queue.slice(i * AI_BATCH_SIZE, (i + 1) * AI_BATCH_SIZE);
-      const { data, error } = await supabase.functions.invoke('clasificar-productos', {
-        body: {
-          ingredients: ingredients.map(({ slug, name, unit }) => ({ slug, name, unit })),
-          products: batch.map((p, n) => ({ n, name: p.name, category: p.categoryPath, unit: p.packageUnit })),
-        },
-      });
+      const body = {
+        ingredients: ingredients.map(({ slug, name, unit }) => ({ slug, name, unit })),
+        products: batch.map((p, n) => ({ n, name: p.name, category: p.categoryPath, unit: p.packageUnit })),
+      };
+      const ask = () => supabase.functions.invoke('clasificar-productos', { body });
+      const statusOf = (e: unknown) => (e as { context?: { status?: number } } | null)?.context?.status;
+      let { data, error } = await ask();
+      // 502: Gemini saturado un momento. Con 429 (cuota) no se insiste.
+      for (let retry = 0; retry < AI_RETRIES && statusOf(error) === 502; retry++) {
+        await new Promise((resolve) => setTimeout(resolve, pauseMs * 5));
+        ({ data, error } = await ask());
+      }
       if (error) {
-        const status = (error as { context?: { status?: number } }).context?.status;
+        const status = statusOf(error);
         return result(`Gemini no respondió${status ? ` (HTTP ${status})` : ''}: ${error.message}`);
       }
       const answers = validateAnswers(batch, (data as { items?: unknown } | null)?.items, bySlug);

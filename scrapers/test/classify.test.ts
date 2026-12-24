@@ -121,6 +121,16 @@ describe('classifyProducts', () => {
     expect(result.warning).toMatch(/429/);
   });
 
+  it('reintenta si Gemini está saturado, pero no sin fin', async () => {
+    const down = { error: { message: 'saturado', context: { status: 502 } } };
+    let failures = 1;
+    const once = fakeClient([], (body) => (failures-- > 0 ? down : all('arroz')(body)));
+    expect(await classifyProducts(once.client, 'mercadona', [product('1')], undefined, 0)).toMatchObject({ asked: 1, after: 0 });
+    const always = fakeClient([], () => down);
+    expect((await classifyProducts(always.client, 'mercadona', [product('1')], undefined, 0)).warning).toMatch(/502/);
+    expect(always.calls).toHaveLength(3);
+  });
+
   it('si Supabase falla (sin migración), no lanza', async () => {
     const client = { from: () => { throw new Error('no existe la tabla'); } } as unknown as SupabaseClient;
     const result = await classifyProducts(client, 'mercadona', [product('1')], undefined, 0);
