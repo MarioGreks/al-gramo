@@ -2,7 +2,7 @@
 
 Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea se borra; lo aplazado va a `docs/pendientes.md` y las decisiones a `docs/decisiones.md`.
 
-Última actualización: 2026-12-23
+Última actualización: 2026-12-24
 
 ## Ahora mismo
 - Publicar la 1.10.0 (`Q2`, `Q3`, `A1`, `A2`, `A3`): todo fusionado. **No publicar la OTA antes de desplegar en Supabase**, en este orden:
@@ -12,7 +12,8 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
   4. OTA, APK, release `v1.10.0` y ficha del Archivo.
 
 ## Siguiente
-- Etapa 6 (`Q9` y `A4`): obliga a reinstalar; avisar antes.
+- `Q10` y `P4`, por OTA. `P4` tiene que estar publicado antes de fusionar nada nativo.
+- Etapa 7 (`Q9`, `Q11`, `Q12`, `Q13`, `O1` y `A4`): obliga a reinstalar; avisar antes.
 
 ## Bloqueado
 - `Q1`: hecho y con datos de Ahorramas en la base. Se tacha cuando la comparación se vea en un móvil.
