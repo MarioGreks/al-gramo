@@ -10,9 +10,10 @@ export {
 } from './pantry';
 export type { PantryEntry, PantryDelta } from './pantry';
 export { loadMenuPrefs, saveMenuPrefs } from './prefs';
-export { loadPeople, loadPantry, loadProducts, supermarketIdBySlug } from './household';
+export { loadPeople, loadPantry, loadProducts, supermarketIdBySlug, weekSupermarket } from './household';
 export {
   getOrCreateMenu,
+  setMenuSupermarket,
   findMenuId,
   loadMenu,
   saveGeneratedMenu,
