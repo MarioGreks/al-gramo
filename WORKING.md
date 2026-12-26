@@ -5,15 +5,13 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-26
 
 ## Ahora mismo
-- `A4`, rama `feat/A4-icono-carga` (sale de la de `Q13`; se fusiona después): icono y pantalla de carga nuevos. Falta verlos en un móvil con la próxima APK de prueba.
-- `Q13`, rama `feat/Q13-accesos-icono` (sale de la de los widgets; se fusiona después): programados los cuatro accesos. Falta probarlos en un móvil con la próxima APK de prueba.
-- `Q11` y `Q12`, rama `feat/Q11-Q12-widgets` (sale de la de `Q9`; se fusiona después): programados. Falta verlos en un móvil con la próxima APK de prueba.
-- `Q9`, rama `feat/Q9-ticket-en-el-movil`: lector del móvil conectado, con Gemini solo si se pide. Medido en un móvil: nada va a Google. Varios tickets reales leídos bien en su mayoría; corregido el que numera las líneas, falta repetirlo con la próxima APK de prueba. No fusionar antes: cambia `runtimeVersion` a `"2"` y dejaría sin OTA a las APK actuales.
+- `Q9`, `Q11`, `Q12`, `Q13`, `O1` y `A4`: PR #50, #51, #52 y #53, cada uno sobre el anterior; se fusionan en ese orden. Probados por el usuario en su móvil con la APK de prueba (2026-12-26): todo bien.
+- No fusionar hasta publicar la APK para todos: cambian `runtimeVersion` a `"2"` y las APK actuales dejarían de recibir OTA.
 
 ## Siguiente
-- `Q15` está en `main` sin publicar: sale con la APK nueva.
-- `Q9` es lo principal de la próxima versión con APK: leer el ticket con el algoritmo propio y evitar Gemini en lo posible.
-- Etapa 7 (`Q9`, `Q11`, `Q12`, `Q13`, `O1` y `A4`): obliga a reinstalar; avisar antes. `P4` ya está publicado; dejar unos días para que llegue a todos los móviles antes de cambiar `runtimeVersion`.
+- APK para todos: versión 1.12.0, fusionar, compilar, release y, al final, activar el aviso de `P4`. Antes, confirmar que todos los móviles de la familia están en la 1.11.0, que es la que trae el aviso.
+- `Q15` está en `main` sin publicar: sale con esa APK.
+- `O1` se tacha cuando la APK se instale en los móviles de la familia.
 
 ## Bloqueado
 - `P4`: publicado y apagado. Se tacha al ver el aviso en un móvil, cuando salga la APK que obliga a reinstalar.
