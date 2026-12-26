@@ -520,6 +520,16 @@ await comprobar('set_menu_prefs rechaza valores inválidos y no deja cambiar otr
   const nombre = await comoUsuario(USUARIO_A, async () => (await db.query('select name from households where id = $1', [hogar.id])).rows[0].name);
   return (err !== null && nombre === 'Hogar de prueba') || `err=${err} nombre=${nombre}`;
 });
+await comprobar('set_menu_prefs guarda pantryFirst, vale false si falta y rechaza lo que no es booleano', async () => {
+  const guarda = (prefs) => comoUsuario(USUARIO_B, () =>
+    db.query('select * from set_menu_prefs($1, $2::jsonb)', [hogar.id, JSON.stringify(prefs)]));
+  await guarda({ pantryFirst: true });
+  const si = (await prefsDe(USUARIO_A)).pantryFirst;
+  const err = await falla(() => guarda({ pantryFirst: 'sí' }));
+  await guarda({ maxPrepWeekday: 30, maxPrepWeekend: 90, weeklyBudget: null });
+  const p = await prefsDe(USUARIO_A);
+  return (si === true && err !== null && p.pantryFirst === false && p.maxPrepWeekday === 30) || `si=${si} err=${err} p=${JSON.stringify(p)}`;
+});
 await comprobar('Un usuario ajeno no puede cambiar ni ver menu_prefs de otro hogar', async () => {
   const ajeno = '33333333-3333-4333-8333-333333333333';
   const err = await comoUsuario(ajeno, () =>

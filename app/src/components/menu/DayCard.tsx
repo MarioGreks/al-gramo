@@ -14,6 +14,8 @@ export type MealView = {
   title: string;
   category: string | null;
   minutes: number | null;
+  /** Ingredientes principales que ya hay en casa; null = no se enseña. */
+  pantry: { have: number; total: number } | null;
   cooked: boolean;
   people: PersonBadge[];
   /** Título de la guarnición, si la hay. */
@@ -62,6 +64,7 @@ export function DayCard({ label, isToday, canAddBreakfast, meals, notices, onOpe
               title={meal?.title ?? null}
               category={meal?.category ?? null}
               minutes={meal?.minutes ?? null}
+              pantry={meal?.pantry ?? null}
               cooked={meal?.cooked ?? false}
               people={meal?.people ?? []}
               side={meal?.side ?? null}

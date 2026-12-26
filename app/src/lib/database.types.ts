@@ -10,7 +10,7 @@ export type Household = {
   name: string;
   invite_code: string;
   /** { maxPrepWeekday, maxPrepWeekend, weeklyBudget }: ver supabase/migrations/20261128000002. */
-  menu_prefs: Record<string, number | null>;
+  menu_prefs: Record<string, number | boolean | null>;
 };
 
 /** APK que hay que instalar a mano: ver supabase/migrations/20261224000002. */
@@ -345,7 +345,7 @@ export type Database = {
       join_household: { Args: { p_code: string }; Returns: Household };
       regenerate_invite_code: { Args: { hid: string }; Returns: Household };
       leave_household: { Args: { hid: string }; Returns: undefined };
-      set_menu_prefs: { Args: { p_household: string; p_prefs: Record<string, number | null> }; Returns: Household };
+      set_menu_prefs: { Args: { p_household: string; p_prefs: Record<string, number | boolean | null> }; Returns: Household };
       adjust_pantry: {
         Args: { p_household: string; p_items: { ingredient_id: string; delta: number; unit: AmountUnit }[] };
         Returns: PantryItem[];

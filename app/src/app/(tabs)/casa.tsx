@@ -4,7 +4,7 @@ import { router, useFocusEffect, type Href } from 'expo-router';
 import * as Updates from 'expo-updates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { afterTransition } from '@/lib/afterTransition';
 
 import { Button } from '@/components/Button';
@@ -13,6 +13,7 @@ import { FontScalePicker } from '@/components/casa/FontScalePicker';
 import { InviteModal } from '@/components/casa/InviteModal';
 import { usePucheritoSettings } from '@/components/pucherito/usePucheritoSettings';
 import { Screen } from '@/components/Screen';
+import { SwitchRow } from '@/components/SwitchRow';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Compact, FontSize, FontWeight, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { fs } from '@/lib/fontScale';
@@ -264,30 +265,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-type SwitchRowProps = { label: string; hint: string; value: boolean; onChange: (value: boolean) => void };
-
-/** Interruptor con explicación. Se toca la fila entera; el Switch solo muestra el estado. */
-function SwitchRow({ label, hint, value, onChange }: SwitchRowProps) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="switch"
-      accessibilityLabel={label}
-      accessibilityHint={hint}
-      accessibilityState={{ checked: value }}
-      onPress={() => onChange(!value)}
-      style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-      <View style={styles.rowText}>
-        <Text style={[styles.switchLabel, { color: theme.text }]}>{label}</Text>
-        <Text style={[styles.hint, { color: theme.textSecondary }]}>{hint}</Text>
-      </View>
-      <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
-        <Switch value={value} trackColor={{ true: theme.primary, false: theme.borderStrong }} />
-      </View>
-    </Pressable>
-  );
-}
-
 /** «Versión 1.1.2 · 29/11/2026»: la versión que corre ahora y la fecha de la actualización aplicada. */
 function versionLabel(): string {
   const version = Constants.expoConfig?.version ?? '?';
@@ -315,7 +292,6 @@ const styles = StyleSheet.create({
   },
   rowText: { flex: 1 },
   rowName: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.bold },
-  switchLabel: { fontSize: FontSize.bodyLarge, fontWeight: FontWeight.semibold },
   avatar: {
     width: 40,
     height: 40,

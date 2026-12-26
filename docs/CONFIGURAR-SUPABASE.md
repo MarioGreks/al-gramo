@@ -39,6 +39,7 @@ En el proyecto, abre **SQL Editor** y ejecuta, en este orden, el contenido de es
     foto a las recetas que ya existen; si vuelves a cargar semillas, repítela)
 23. `supabase/migrations/20261224000001_lineas_ticket.sql`
 24. `supabase/migrations/20261224000002_aviso_version.sql`
+25. `supabase/migrations/20261226000001_aprovechar_casa.sql`
 
 Cuando se añada una migración nueva a `supabase/migrations/`, basta con ejecutar solo esa en
 el SQL Editor (en orden de fecha si hay varias pendientes). `20261223000001_desayunos.sql` va

@@ -19,6 +19,16 @@ Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones d
 | En la lista de platos | Arriba, también al buscar | Estaba al final, tras unas 170 recetas. |
 | Pestaña propia | No | La barra ya tiene cuatro y no se usa a diario. |
 
+## 2026-12-26: aprovechar lo que hay en casa (Q16)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Cómo se activa | Interruptor en «Ajustes del menú», para esta semana o para siempre. De serie, apagado | Es como los demás ajustes; quien no lo toque sigue igual. |
+| Qué cambia | Tener los ingredientes suma hasta 90 puntos en vez de 30 (el precio, 10; las valoraciones, ±10) y no cuentan aceite, sal ni especias | Con 30 competía con lo demás y casi no se notaba. |
+| Qué no cambia | Alérgenos, gustos, tiempo máximo, no repetir plato y como mucho dos por categoría | Aprovechar no puede saltarse la seguridad ni la variedad. |
+| Presupuesto | Si hay máximo, manda: puede cambiar platos aunque aprovechen la nevera | Es un límite que pone el hogar. |
+| Lo que caduca antes | No se tiene en cuenta | La app no guarda fechas de caducidad. |
+
 ## 2026-12-26: icono y pantalla de carga (A4)
 
 | Decisión | Elegida | Motivo |

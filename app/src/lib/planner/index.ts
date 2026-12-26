@@ -19,7 +19,7 @@ export {
   SCORE,
   MAX_PER_CATEGORY,
 } from './menu';
-export type { GenerateMenuInput, MenuContext, PrepFilters } from './menu';
+export type { GenerateMenuInput, MenuContext, MenuFilters, PrepFilters } from './menu';
 export { fitBudget, MAX_BUDGET_STEPS } from './budget';
 export type { FitBudgetInput, FitBudgetResult } from './budget';
 export { buildShoppingList, totalPortions, AISLE_ORDER } from './shopping';

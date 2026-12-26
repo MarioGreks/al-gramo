@@ -18,7 +18,7 @@ import { convertAmount } from './units';
 /**
  * Puntuación de una receta para un hueco (mayor = mejor):
  *
- *   score = W_PANTRY × pantryScore          (0..1)
+ *   score = W_PANTRY × pantryScore          (0..1; W_PANTRY_FIRST si se pide aprovechar lo que hay en casa)
  *         + W_COST   × (1 − costNorm)       (0 = la más cara, 1 = la más barata)
  *         − P_CONSECUTIVE si hay otra receta de la misma categoría el mismo día o ±1 día
  *         − P_RECENT      si estaba en recentRecipeIds (semanas anteriores)
@@ -31,6 +31,7 @@ import { convertAmount } from './units';
  */
 export const SCORE = {
   W_PANTRY: 30,
+  W_PANTRY_FIRST: 90,
   W_COST: 10,
   P_CONSECUTIVE: 15,
   P_RECENT: 20,
@@ -53,6 +54,12 @@ export type PrepFilters = {
   maxPrepWeekday?: number | null;
   /** Sábado y domingo. */
   maxPrepWeekend?: number | null;
+};
+
+/** Ajustes del hogar que cambian qué platos se eligen. */
+export type MenuFilters = PrepFilters & {
+  /** Aprovechar lo que hay en casa: la despensa pesa más que el precio y las valoraciones. */
+  pantryFirst?: boolean;
 };
 
 export const RELAXED_TIME_REASON = 'No había recetas tan rápidas';
@@ -86,8 +93,8 @@ export type MenuContext = {
   /** recipeId → valoración media 1..5 del hogar. */
   ratings?: Record<string, number>;
   substitutes?: SubstituteMap;
-  /** Tiempo máximo de preparación entre semana y en fin de semana. */
-  filters?: PrepFilters;
+  /** Tiempo máximo de preparación y si se aprovecha lo que hay en casa. */
+  filters?: MenuFilters;
   /** Semilla del desempate: misma semilla y mismos datos → mismo menú. */
   seed: number | string;
 };
@@ -202,8 +209,11 @@ function dayDiff(a: string, b: string): number {
   return Math.abs(Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000;
 }
 
-function pantryScore(recipe: Recipe, portions: number, pantry: PantryItem[]): number {
-  const lines = recipe.ingredients.filter((ri) => !ri.optional);
+/** Parte de la receta (0..1) que ya está en la despensa. Con `ingById` no cuentan el aceite, la sal ni las especias. */
+function pantryScore(recipe: Recipe, portions: number, pantry: PantryItem[], ingById?: Map<string, Ingredient>): number {
+  const lines = recipe.ingredients.filter(
+    (ri) => !ri.optional && ingById?.get(ri.ingredientId)?.aisle !== 'aceites_especias',
+  );
   if (lines.length === 0) return 0;
   let sum = 0;
   for (const ri of lines) {
@@ -219,7 +229,10 @@ function pantryScore(recipe: Recipe, portions: number, pantry: PantryItem[]): nu
 function baseScore(recipe: Recipe, portions: number, ctx: MenuContext, h: Helpers): number {
   const span = h.costMax - h.costMin;
   const costNorm = span > 0 ? ((h.costs.get(recipe.id) ?? h.costMin) - h.costMin) / span : 0;
-  let score = SCORE.W_PANTRY * pantryScore(recipe, portions, h.pantry) + SCORE.W_COST * (1 - costNorm);
+  const pantry = ctx.filters?.pantryFirst
+    ? SCORE.W_PANTRY_FIRST * pantryScore(recipe, portions, h.pantry, h.ingById)
+    : SCORE.W_PANTRY * pantryScore(recipe, portions, h.pantry);
+  let score = pantry + SCORE.W_COST * (1 - costNorm);
   if (ctx.recentRecipeIds.includes(recipe.id)) score -= SCORE.P_RECENT;
   const rating = ctx.ratings?.[recipe.id];
   if (rating !== undefined) score += SCORE.W_RATING * (rating - 3);
