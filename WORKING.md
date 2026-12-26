@@ -5,13 +5,10 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-26
 
 ## Ahora mismo
-- `Q9`, `Q11`, `Q12`, `Q13`, `O1` y `A4`: PR #50, #51, #52 y #53, cada uno sobre el anterior; se fusionan en ese orden. Probados por el usuario en su móvil con la APK de prueba (2026-12-26): todo bien.
-- No fusionar hasta publicar la APK para todos: cambian `runtimeVersion` a `"2"` y las APK actuales dejarían de recibir OTA.
+- Publicar la 1.12.0 desde `main` (`Q9`, `Q11`, `Q12`, `Q13`, `Q15`, `O1` y `A4`), en este orden: APK con EAS Build, release `v1.12.0` y, con la descarga comprobada, el aviso de `P4` en Supabase con `runtime_version` `"2"`. Todos los móviles de la familia tienen la 1.11.0 (2026-12-26).
 
 ## Siguiente
-- APK para todos: versión 1.12.0, fusionar, compilar, release y, al final, activar el aviso de `P4`. Antes, confirmar que todos los móviles de la familia están en la 1.11.0, que es la que trae el aviso.
-- `Q15` está en `main` sin publicar: sale con esa APK.
-- `O1` se tacha cuando la APK se instale en los móviles de la familia.
+- `O1` se tacha cuando la APK se instale en los móviles de la familia; `P4`, al ver el aviso en uno de ellos.
 
 ## Bloqueado
 - `P4`: publicado y apagado. Se tacha al ver el aviso en un móvil, cuando salga la APK que obliga a reinstalar.
