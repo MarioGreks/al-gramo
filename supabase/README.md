@@ -15,6 +15,7 @@ a un hogar, y semillas de ingredientes y recetas base.
 | `migrations/20261205000001_reescalado_recetas.sql` | Reescalado 1.4.1 de las recetas base: lo principal (lo que llena) como en la 1.3 y el sabor (sofrito, especias, aceite) x0,8; guarniciones x0,8. Se aplica una sola vez (`app_ajustes`). |
 | `migrations/20261222000003_tickets.sql` | Tabla `receipts` (gasto por ticket) y función `save_receipt(...)`: guarda el ticket, suma a la despensa y marca la lista en una transacción. |
 | `migrations/20261223000004_clasificacion_productos.sql` | Tabla `product_classifications`: lo que Gemini ha decidido de cada producto sin ingrediente. Solo la toca la clave de servicio. |
+| `migrations/20261226000001_aprovechar_casa.sql` | `set_menu_prefs` acepta también `pantryFirst` (aprovechar lo que hay en casa). |
 | `seed/01_ingredientes.sql` | Catálogo de ingredientes (con pasillo, unidad y alérgenos UE). |
 | `seed/02_recetas.sql` | Recetas base con sus ingredientes por ración. Necesita `01` ya cargado. |
 | `scripts/check-sql.mjs` | Comprobación local en PGlite (Postgres en memoria). |

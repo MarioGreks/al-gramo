@@ -29,13 +29,13 @@ import {
   weekDays,
   weekStart,
 } from '@/lib/data';
-import { isWeekendDate, mealConflicts, type MealSlot, type MenuAssignment, type Recipe } from '@/lib/planner';
+import { isWeekendDate, mealConflicts, pantryCoverage, type MealSlot, type MenuAssignment, type Recipe } from '@/lib/planner';
 import { confirmAllergy } from '@/lib/confirmAllergy';
 import { consejoDelDia, errorConexion, menuListo, presupuestoSuperado, vacioMenu, type PlatoMenu } from '@/lib/pucherito/frases';
 import { syncMealReminders } from '@/lib/mealReminders';
 import { useSession } from '@/lib/session';
 import { useMenuFilters } from '@/lib/useMenuFilters';
-import { prepFilters, useWeekMenu } from '@/lib/useWeekMenu';
+import { menuFilters, useWeekMenu } from '@/lib/useWeekMenu';
 
 type Target = { date: string; slot: MealSlot };
 
@@ -44,8 +44,8 @@ function MenuContent({ householdId }: { householdId: string }) {
   const { say } = usePucherito();
   const [week, setWeek] = useState(() => weekStart());
   const filters = useMenuFilters(householdId, week);
-  const prepLimits = useMemo(() => prepFilters(filters.effective), [filters.effective]);
-  const { data, error, mealNotices, load, generate, suggest, fill } = useWeekMenu(householdId, week, prepLimits);
+  const planFilters = useMemo(() => menuFilters(filters.effective), [filters.effective]);
+  const { data, error, mealNotices, load, generate, suggest, fill } = useWeekMenu(householdId, week, planFilters);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -188,6 +188,7 @@ function MenuContent({ householdId }: { householdId: string }) {
       title: recipe.title,
       category: recipe.category,
       minutes: minutesById.get(recipe.id) ?? null,
+      pantry: filters.effective.pantryFirst && !m.cookedAt ? pantryCoverage(recipe, data.ctx.ingredients, data.ctx.pantry) : null,
       cooked: !!m.cookedAt,
       people: m.attendeeIds.flatMap((id) => data.people.get(id) ?? []),
       side: (m.sideRecipeId && recipeById.get(m.sideRecipeId)?.title) || null,

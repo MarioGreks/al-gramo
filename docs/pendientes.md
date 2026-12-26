@@ -15,6 +15,7 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 - `identificar-nevera` y `generar-receta` no ponen tiempo máximo a Gemini: si no contesta, la app espera 150 s hasta que Supabase corta (pasó el 2026-12-24 con un ticket). Hace falta un límite, un reintento y un mensaje claro — con `Q9` el ticket dejará de depender de Gemini, pero las recetas y la foto de la nevera no — (Q4, 2026-12-24)
 
 ## Sin probar
+- «Aprovechar lo que hay en casa»: encenderlo esta semana y para siempre, generar el menú con la nevera real y ver si 90 puntos es buen peso; letra «Muy grande», modo oscuro y TalkBack — hace falta la migración `20261226000001_aprovechar_casa.sql` en Supabase y un móvil — (Q16, 2026-12-26)
 - «Leer un ticket» junto al título de Lista: letra «Muy grande» (debe pasar debajo del título) y modo oscuro — se ve con la APK para todos — (Q9, 2026-12-26)
 - Icono temático de Android 13 e icono de las notificaciones en un móvil; el icono y la carga ya están vistos — no estaban en la lista de pruebas — (A4, 2026-12-26)
 - «Cena de hoy» sin cena y sin conexión; y si la app se reinicia sola por una actualización tras «Leer un ticket», que no abra la cámara otra vez — los cuatro accesos ya están probados — (Q13, 2026-12-26)

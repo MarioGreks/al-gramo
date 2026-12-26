@@ -1,4 +1,4 @@
-/** Preferencias del menú (tiempo y presupuesto). Lógica pura, sin Supabase ni React. */
+/** Preferencias del menú (tiempo, presupuesto y aprovechar la nevera). Lógica pura, sin Supabase ni React. */
 
 export type MenuPrefs = {
   /** Minutos máximos de preparación de lunes a viernes; null = sin límite. */
@@ -7,9 +7,11 @@ export type MenuPrefs = {
   maxPrepWeekend: number | null;
   /** Euros máximos de la compra semanal; null = sin límite. */
   weeklyBudget: number | null;
+  /** Elegir sobre todo platos con lo que ya hay en casa. */
+  pantryFirst: boolean;
 };
 
-export const NO_PREFS: MenuPrefs = { maxPrepWeekday: null, maxPrepWeekend: null, weeklyBudget: null };
+export const NO_PREFS: MenuPrefs = { maxPrepWeekday: null, maxPrepWeekend: null, weeklyBudget: null, pantryFirst: false };
 
 /** Opciones de tiempo de la hoja de ajustes (null = sin límite). */
 export const PREP_OPTIONS: (number | null)[] = [20, 30, 45, 60, null];
@@ -27,6 +29,7 @@ export function parseMenuPrefs(raw: unknown): MenuPrefs {
     maxPrepWeekday: positive(r.maxPrepWeekday),
     maxPrepWeekend: positive(r.maxPrepWeekend),
     weeklyBudget: positive(r.weeklyBudget),
+    pantryFirst: r.pantryFirst === true,
   };
 }
 

@@ -165,6 +165,40 @@ describe('generateWeekMenu: puntuación', () => {
     }
   });
 
+  it('con pantryFirst, lo que hay en casa pesa más que el precio y las valoraciones, y las especias no cuentan', () => {
+    const recipes = [
+      recipe('de-casa', 'legumbre', [['pollo', 100], ['tomate', 50]]),
+      recipe('mejor-valorada', 'verdura', [['cebolla', 100], ['aceite', 10]]),
+    ];
+    const slots = [{ date: '2026-11-30', slot: 'comida' as const, attendeeIds: ['p1'] }];
+    const base = input({
+      recipes,
+      slots,
+      ingredients: [...ingredients, ing('aceite', { aisle: 'aceites_especias' })],
+      products: [prod('pollo', 1000, 'g', 20), prod('tomate', 1000, 'g', 2), prod('cebolla', 1000, 'g', 1)],
+      pantry: [{ ingredientId: 'i-pollo', amount: 500 }, { ingredientId: 'i-aceite', amount: 500 }],
+      ratings: { 'de-casa': 2, 'mejor-valorada': 5 },
+    });
+    for (let seed = 1; seed <= 15; seed++) {
+      expect(generateWeekMenu({ ...base, seed })[0].recipeId).toBe('mejor-valorada');
+      expect(generateWeekMenu({ ...base, seed, filters: { pantryFirst: true } })[0].recipeId).toBe('de-casa');
+    }
+  });
+
+  it('con pantryFirst se siguen respetando los alérgenos', () => {
+    const recipes = [recipe('con-pasta', 'pasta', [['pasta', 100]]), recipe('sin', 'arroz', [['arroz', 100]])];
+    const menu = generateWeekMenu(
+      input({
+        recipes,
+        people: [person('p1', { allergens: ['gluten'] })],
+        slots: [{ date: '2026-11-30', slot: 'comida' as const, attendeeIds: ['p1'] }],
+        pantry: [{ ingredientId: 'i-pasta', amount: 500 }],
+        filters: { pantryFirst: true },
+      }),
+    );
+    expect(menu[0].recipeId).toBe('sin');
+  });
+
   it('penaliza las recetas de semanas anteriores', () => {
     const recipes = [recipe('vieja', 'arroz', [['arroz', 100]]), recipe('nueva', 'pasta', [['arroz', 100]])];
     const slots = [{ date: '2026-11-30', slot: 'comida' as const, attendeeIds: ['p1'] }];

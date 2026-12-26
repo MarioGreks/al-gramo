@@ -24,7 +24,7 @@ import {
   type MealSlot,
   type MealSlotPlan,
   type MenuAssignment,
-  type PrepFilters,
+  type MenuFilters,
   type Recipe,
 } from '@/lib/planner';
 
@@ -46,16 +46,16 @@ export type GenerateOutcome = {
   withinBudget: boolean;
 };
 
-/** Filtros de tiempo de unas preferencias. */
-export function prepFilters(prefs: MenuPrefs): PrepFilters {
-  return { maxPrepWeekday: prefs.maxPrepWeekday, maxPrepWeekend: prefs.maxPrepWeekend };
+/** Lo que el planificador usa de unas preferencias (el presupuesto va aparte). */
+export function menuFilters(prefs: MenuPrefs): MenuFilters {
+  return { maxPrepWeekday: prefs.maxPrepWeekday, maxPrepWeekend: prefs.maxPrepWeekend, pantryFirst: prefs.pantryFirst };
 }
 
 /**
  * Carga y acciones del menú de una semana (generar, sugerir y añadir platos).
- * `filters` son los filtros de tiempo efectivos, que usan las sugerencias de plato.
+ * `filters` son los filtros efectivos, que usan las sugerencias de plato.
  */
-export function useWeekMenu(householdId: string, week: string, filters?: PrepFilters) {
+export function useWeekMenu(householdId: string, week: string, filters?: MenuFilters) {
   const [data, setData] = useState<WeekData | null>(null);
   const [errorWeek, setErrorWeek] = useState<string | null>(null);
   const [notices, setNotices] = useState<{ week: string; byMeal: Map<string, string> } | null>(null);
@@ -95,7 +95,7 @@ export function useWeekMenu(householdId: string, week: string, filters?: PrepFil
       const { slots, recipes, kept } = withoutCooked(weekSlots(week, current.ctx.people), current.ctx.recipes, current.meals);
       const fixed = kept.map(toAssignment);
       const seed = `${householdId}:${week}:${count}`;
-      const ctx = { ...current.ctx, recipes, filters: prepFilters(prefs) };
+      const ctx = { ...current.ctx, recipes, filters: menuFilters(prefs) };
       let assignments = generateWeekMenu({ ...ctx, slots, seed });
       let total = buildShoppingList({ ...ctx, assignments: [...assignments, ...fixed] }).total;
       let withinBudget = true;

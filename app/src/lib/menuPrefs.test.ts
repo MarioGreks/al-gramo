@@ -10,8 +10,8 @@ describe('parseMenuPrefs', () => {
   });
 
   it('lee números válidos', () => {
-    const p = parseMenuPrefs({ maxPrepWeekday: 40, maxPrepWeekend: null, weeklyBudget: 60.5 });
-    expect(p).toEqual({ maxPrepWeekday: 40, maxPrepWeekend: null, weeklyBudget: 60.5 });
+    const p = parseMenuPrefs({ maxPrepWeekday: 40, maxPrepWeekend: null, weeklyBudget: 60.5, pantryFirst: true });
+    expect(p).toEqual({ maxPrepWeekday: 40, maxPrepWeekend: null, weeklyBudget: 60.5, pantryFirst: true });
   });
 });
 
@@ -28,7 +28,7 @@ describe('parseBudgetText', () => {
 
 describe('prefsChipLabels', () => {
   it('resume tiempo y presupuesto', () => {
-    expect(prefsChipLabels({ maxPrepWeekday: 40, maxPrepWeekend: null, weeklyBudget: 60 })).toEqual({
+    expect(prefsChipLabels({ maxPrepWeekday: 40, maxPrepWeekend: null, weeklyBudget: 60, pantryFirst: false })).toEqual({
       weekday: '⏱ Entre semana: 40 min',
       weekend: '⏱ Finde: sin límite',
       budget: '€ Máx. 60 €',

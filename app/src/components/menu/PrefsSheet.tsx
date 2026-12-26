@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { dialog } from '@/components/dialog/DialogProvider';
 import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
+import { SwitchRow } from '@/components/SwitchRow';
 import { TextField } from '@/components/TextField';
 import { Backdrop, FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -42,6 +43,7 @@ function Sheet({ prefs, onUseWeek, onSaveForever, onClose }: Omit<Props, 'visibl
   const [weekday, setWeekday] = useState(prefs.maxPrepWeekday);
   const [weekend, setWeekend] = useState(prefs.maxPrepWeekend);
   const [budgetText, setBudgetText] = useState(budgetToText(prefs.weeklyBudget));
+  const [pantryFirst, setPantryFirst] = useState(prefs.pantryFirst);
   const [busy, setBusy] = useState(false);
 
   const budget = parseBudgetText(budgetText);
@@ -50,6 +52,7 @@ function Sheet({ prefs, onUseWeek, onSaveForever, onClose }: Omit<Props, 'visibl
     maxPrepWeekday: weekday,
     maxPrepWeekend: weekend,
     weeklyBudget: budget ?? null,
+    pantryFirst,
   });
 
   async function run(action: (p: MenuPrefs) => Promise<void>) {
@@ -72,6 +75,12 @@ function Sheet({ prefs, onUseWeek, onSaveForever, onClose }: Omit<Props, 'visibl
     <View style={[styles.sheet, { backgroundColor: theme.background, paddingBottom: 24 + insets.bottom }]}>
       <KeyboardAwareScrollView contentContainerStyle={styles.content} avoidKeyboard={false} fill={false}>
         <Text style={[styles.title, { color: theme.text }]}>Ajustes del menú</Text>
+        <SwitchRow
+          label="Aprovechar lo que hay en casa"
+          hint="Al generar el menú, elige sobre todo platos con lo que ya tenéis en la nevera."
+          value={pantryFirst}
+          onChange={setPantryFirst}
+        />
         <TimeOptions label="Tiempo máximo entre semana" value={weekday} onChange={setWeekday} />
         <TimeOptions label="Tiempo máximo en fin de semana" value={weekend} onChange={setWeekend} />
         <View style={styles.group}>
@@ -97,7 +106,7 @@ function Sheet({ prefs, onUseWeek, onSaveForever, onClose }: Omit<Props, 'visibl
   );
 }
 
-/** Hoja para ajustar el tiempo de preparación (entre semana y finde) y el presupuesto del menú. */
+/** Hoja para ajustar si se aprovecha la nevera, el tiempo de preparación y el presupuesto del menú. */
 export function PrefsSheet(props: Props) {
   const { visible, onClose } = props;
   return (

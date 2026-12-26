@@ -15,6 +15,7 @@ type MealRowProps = {
   title: string | null;
   category: string | null;
   minutes: number | null;
+  pantry?: { have: number; total: number } | null;
   cooked: boolean;
   people: PersonBadge[];
   side?: string | null;
@@ -35,6 +36,7 @@ export function MealRow({
   title,
   category,
   minutes,
+  pantry,
   cooked,
   people,
   side,
@@ -71,7 +73,7 @@ export function MealRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${slotLabel}: ${title}`}
+      accessibilityLabel={`${slotLabel}: ${title}${pantry?.have ? `. Tienes ${pantry.have} de ${pantry.total} ingredientes` : ''}`}
       onPress={onOpen}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <View style={[styles.icon, { backgroundColor: softColor(cat.color) }]}>
@@ -94,6 +96,9 @@ export function MealRow({
         <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
           {title}
         </Text>
+        {pantry && pantry.have > 0 ? (
+          <Text style={[styles.extra, { color: theme.primary }]}>{`Tienes ${pantry.have} de ${pantry.total}`}</Text>
+        ) : null}
         {side ? (
           <Text style={[styles.extra, { color: theme.textSecondary }]} numberOfLines={2}>
             {`+ ${side}`}
