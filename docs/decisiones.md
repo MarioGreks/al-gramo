@@ -19,6 +19,15 @@ Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones d
 | En la lista de platos | Arriba, también al buscar | Estaba al final, tras unas 170 recetas. |
 | Pestaña propia | No | La barra ya tiene cuatro y no se usa a diario. |
 
+## 2026-12-26: los dos widgets (Q11, Q12)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Qué enseñan | «Hoy»: comida y cena, sin desayuno. «Lista»: lo que falta y la hora del dato | Boceto aprobado por el usuario. |
+| Cuándo se refrescan | Al abrir y al salir de la app, al cambiar de hogar y cada 15 minutos como pronto con la app cerrada | Mientras la app está a la vista, los widgets no se ven. |
+| Qué descargan | Solo lo que se ve, no el catálogo | Cargar la lista como la app gastaría unos 200 KB cada vez. |
+| Sin conexión | Se queda lo último, con su hora; si es de otra semana, se avisa | Un dato viejo sin avisar llevaría a comprar mal. |
+
 ## 2026-12-24: una sola reinstalación
 
 | Decisión | Elegida | Motivo |
