@@ -19,6 +19,14 @@ Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones d
 | En la lista de platos | Arriba, también al buscar | Estaba al final, tras unas 170 recetas. |
 | Pestaña propia | No | La barra ya tiene cuatro y no se usa a diario. |
 
+## 2026-12-26: icono y pantalla de carga (A4)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Icono | Olla crema sobre el verde principal `#24704F` | Elegido por el usuario entre tres bocetos. Es el que más destaca. |
+| Pantalla de carga | El mismo dibujo, sobre `#24704F` en claro y `#0E2B1E` en oscuro | Antes salía clara aunque el móvil estuviera en oscuro. |
+| Pucherito dentro de la app | No cambia: sigue terracota | Se cambia el icono, no el personaje. |
+
 ## 2026-12-26: accesos del icono (Q13)
 
 | Decisión | Elegida | Motivo |

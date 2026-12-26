@@ -15,6 +15,7 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 - `identificar-nevera` y `generar-receta` no ponen tiempo máximo a Gemini: si no contesta, la app espera 150 s hasta que Supabase corta (pasó el 2026-12-24 con un ticket). Hace falta un límite, un reintento y un mensaje claro — con `Q9` el ticket dejará de depender de Gemini, pero las recetas y la foto de la nevera no — (Q4, 2026-12-24)
 
 ## Sin probar
+- Icono y carga en un móvil: recorte del icono, icono temático de Android 13, icono de las notificaciones, y la carga en claro y oscuro — hace falta la próxima APK de prueba — (A4, 2026-12-26)
 - Accesos del icono en un móvil: los cuatro con la app cerrada, abierta y con un widget puesto; «Añadir» con teclado; «Cena de hoy» sin cena y sin conexión; y si la app se reinicia sola por una actualización tras «Leer un ticket», que no abra la cámara otra vez — hace falta la próxima APK de prueba — (Q13, 2026-12-26)
 - Widgets en un móvil: ponerlos y quitarlos, tocar un plato y la lista con la app cerrada, letra «Muy grande», modo oscuro, cambiar el tamaño, sin conexión, tras reiniciar y que recojan un cambio de otro móvil sin abrir la app — hace falta la próxima APK de prueba — (Q11 y Q12, 2026-12-26)
 - Leer un ticket que numera las líneas, uno torcido y uno arrugado; «Leer con Gemini» y su aviso encima de la hoja — hace falta la próxima APK de prueba — (Q9, 2026-12-26)
