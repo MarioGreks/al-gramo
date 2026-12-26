@@ -5,6 +5,7 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 Última actualización: 2026-12-24
 
 ## Ahora mismo
+- `Q11` y `Q12`, rama `feat/Q11-Q12-widgets` (sale de la de `Q9`; se fusiona después): programados. Falta verlos en un móvil con la próxima APK de prueba.
 - `Q9`, rama `feat/Q9-ticket-en-el-movil`: lector del móvil conectado, con Gemini solo si se pide. Medido en un móvil: nada va a Google. Varios tickets reales leídos bien en su mayoría; corregido el que numera las líneas, falta repetirlo con la próxima APK de prueba. No fusionar antes: cambia `runtimeVersion` a `"2"` y dejaría sin OTA a las APK actuales.
 
 ## Siguiente

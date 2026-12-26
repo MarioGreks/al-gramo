@@ -54,7 +54,35 @@
           "imageWidth": 140
         }
       ],
-      "./plugins/withoutGoogleMetrics"
+      "./plugins/withoutGoogleMetrics",
+      [
+        "react-native-android-widget",
+        {
+          "fonts": ["./node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.ttf"],
+          "widgets": [
+            {
+              "name": "Hoy",
+              "label": "Comida y cena de hoy",
+              "description": "Los platos de hoy. Al tocar uno se abre su receta.",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical"
+            },
+            {
+              "name": "Lista",
+              "label": "Lista de la compra",
+              "description": "Lo que falta por comprar y la hora del último dato.",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "resizeMode": "horizontal|vertical"
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

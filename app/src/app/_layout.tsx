@@ -2,7 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, useColorScheme } from 'react-native';
+import { ActivityIndicator, AppState, StyleSheet, Text, useColorScheme } from 'react-native';
 
 import { AppUpdateWatcher } from '@/components/AppUpdateWatcher';
 import { Button } from '@/components/Button';
@@ -14,11 +14,23 @@ import { Screen } from '@/components/Screen';
 import { FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { SessionProvider, useSession } from '@/lib/session';
+import { refreshWidgets } from '@/widgets/refreshWidgets';
 
 /** Puerta de entrada: decide qué se ve según el estado de la sesión y del hogar. */
 function Gate() {
-  const { status, retry } = useSession();
+  const { status, retry, household } = useSession();
   const theme = useTheme();
+  const householdId = household?.id;
+
+  // Los widgets se ponen al día al abrir, al cambiar de hogar y al salir de la app.
+  useEffect(() => {
+    if (status !== 'ready') return;
+    void refreshWidgets();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background') void refreshWidgets();
+    });
+    return () => sub.remove();
+  }, [status, householdId]);
 
   if (status === 'not-configured') {
     return (

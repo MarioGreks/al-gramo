@@ -28,7 +28,8 @@ type SessionValue = {
   retry: () => void;
 };
 
-const ACTIVE_HOUSEHOLD_KEY = 'algramo.activeHousehold';
+/** Clave del hogar activo; también la leen los widgets, que funcionan sin la app abierta. */
+export const ACTIVE_HOUSEHOLD_KEY = 'algramo.activeHousehold';
 
 const SessionContext = createContext<SessionValue | null>(null);
 
