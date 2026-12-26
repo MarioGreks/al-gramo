@@ -92,6 +92,23 @@ describe('sacar la compra del ticket', () => {
     ]);
   });
 
+  it('quita la columna que numera las líneas, aunque alguna no se lea', () => {
+    expect(short('1 1 LECHE ENTERA 0,58\n2 1 AGUA SIN GAS 0,62\n4 3 BARRA PAN 0,48 1,44\n5 1 COLA 4,81')).toEqual([
+      ['LECHE ENTERA', 1, 0, 0.58, 0.58],
+      ['AGUA SIN GAS', 1, 0, 0.62, 0.62],
+      ['BARRA PAN', 3, 0, 0.48, 1.44],
+      ['COLA', 1, 0, 4.81, 4.81],
+    ]);
+  });
+
+  it('no confunde las unidades con números de línea', () => {
+    expect(short('2 12 HUEVOS 3,00 6,00\n1 6 YOGURES 1,20\n2 4 FLANES 1,00 2,00').map((l) => l.slice(0, 2))).toEqual([
+      ['12 HUEVOS', 2],
+      ['6 YOGURES', 1],
+      ['4 FLANES', 2],
+    ]);
+  });
+
   it('avisa si falta una línea y no inventa nada sin ticket', () => {
     expect(ticketGap(parse('LECHE 1,00\nTOTAL 3,50'))).toBe(2.5);
     expect(parse('hola\nuna nevera')).toMatchObject({ date: null, total: 0, lines: [] });

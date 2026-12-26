@@ -15,7 +15,7 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 - `identificar-nevera` y `generar-receta` no ponen tiempo máximo a Gemini: si no contesta, la app espera 150 s hasta que Supabase corta (pasó el 2026-12-24 con un ticket). Hace falta un límite, un reintento y un mensaje claro — con `Q9` el ticket dejará de depender de Gemini, pero las recetas y la foto de la nevera no — (Q4, 2026-12-24)
 
 ## Sin probar
-- Leer tickets reales en el móvil, sin conexión a Google, con foto torcida y arrugada; «Leer con Gemini» y su aviso encima de la hoja — hace falta la APK de prueba — (Q9, 2026-12-24)
+- Leer un ticket que numera las líneas, uno torcido y uno arrugado; «Leer con Gemini» y su aviso encima de la hoja — hace falta la próxima APK de prueba — (Q9, 2026-12-26)
 - Lo que queda de tickets, súper y fotos, ya usados en un móvil: TalkBack, letra «Muy grande», modo oscuro, fotos sin conexión y que otro móvil vea el cambio de súper — (Q10, Q14 y A1, 2026-12-24)
 - Ver el aviso de APK nueva en un móvil: con una fila en `app_release` de otro `runtimeVersion`, «Descargar», «Luego», sin conexión, junto al diálogo de actualización OTA, e instalar la APK encima sin perder la sesión — hace falta un móvil con la APK y la migración aplicada — (P4, 2026-12-24)
 - Ver la paleta nueva en un móvil, en claro y oscuro: interruptor apagado, lista con cosas compradas, iconos de categoría ocres juntos y el verde de la app junto al del icono — la versión web necesita `react-native-web`, que no está instalado — (A3, 2026-12-23)

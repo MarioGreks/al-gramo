@@ -26,6 +26,8 @@ const NOT_PRODUCT =
 
 /** Importe al final de la fila, con su símbolo y la letra o el porcentaje del IVA. */
 const LAST_AMOUNT = /^(.*?)(-\s?)?(\d{1,4}[.,]\d{2})(-)?\s*(?:€|eur)?\s*(?:[a-e*]|\d{1,2}\s?%)?$/i;
+/** "12 3 BARRA DE PAN": número de línea, unidades y nombre. */
+const NUMBERED = /^(\d{1,3}) (?=\d{1,3} .*\p{L}{2})/u;
 const AMOUNT = /\d{1,4}[.,]\d{2}(?!\d)/g;
 /** Con tres decimales: "ARROZ 1 KG" es el nombre de un envase, no un peso. */
 const WEIGHT = /(\d{1,3}[.,]\d{3})\s*kg\b/i;
@@ -91,10 +93,19 @@ function readDate(rows: string[]): string | null {
   return null;
 }
 
+/** Quita la columna que numera las líneas, si la hay: esos números suben casi siempre, y las unidades no. */
+function dropLineNumbers(rows: string[]): string[] {
+  const numbers = rows.flatMap((r) => NUMBERED.exec(r)?.[1] ?? []).map(Number);
+  const rising = numbers.filter((n, i) => i > 0 && n > numbers[i - 1]).length;
+  return numbers.length >= 3 && rising >= 0.8 * (numbers.length - 1) ? rows.map((r) => r.replace(NUMBERED, '')) : rows;
+}
+
 /** Interpreta las filas de texto de un ticket, de arriba abajo. */
 export function parseTicket(input: string[]): ParsedTicket {
   // Espacios que mete la lectura dentro de un número: "1, 19" → "1,19".
-  const rows = input.map((r) => r.replace(/\s+/g, ' ').replace(/(\d) ?([.,]) ?(\d{2,3})(?!\d)/g, '$1$2$3').trim()).filter(Boolean);
+  const rows = dropLineNumbers(
+    input.map((r) => r.replace(/\s+/g, ' ').replace(/(\d) ?([.,]) ?(\d{2,3})(?!\d)/g, '$1$2$3').trim()).filter(Boolean),
+  );
   const lines: RawTicketLine[] = [];
   let pending = ''; // nombre a la espera de que la fila siguiente traiga su precio
   let total = 0;
