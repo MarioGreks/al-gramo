@@ -18,7 +18,7 @@ import { WeekHeader } from '@/components/menu/WeekHeader';
 import { PucheritoEmpty } from '@/components/pucherito/PucheritoEmpty';
 import { usePucherito } from '@/components/pucherito/PucheritoProvider';
 import { Screen } from '@/components/Screen';
-import { ScreenTitle } from '@/components/ScreenTitle';
+import { TitleWithAction } from '@/components/TitleWithAction';
 import { Compact, FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { addDays, formatWeekRangeShort, saveReceipt, summarize, weekStart, type ShoppingEntry } from '@/lib/data';
@@ -184,7 +184,12 @@ function ListaContent({ householdId }: { householdId: string }) {
           scrollY={scrollY}
           contentContainerStyle={styles.content}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}>
-          <ScreenTitle>Lista</ScreenTitle>
+          <TitleWithAction
+            title="Lista"
+            action="Leer un ticket"
+            icon="receipt-outline"
+            onPress={() => void ticket.start('camera')}
+          />
           <WeekHeader
             label={formatWeekRangeShort(week)}
             onPrev={() => setWeek(addDays(week, -7))}
@@ -230,7 +235,6 @@ function ListaContent({ householdId }: { householdId: string }) {
             </>
           )}
           {data.hasMenu && !hasList ? <AddItemBar onAdd={addCustom} focusRequest={focusAdd} /> : null}
-          <Button title="🧾 Leer un ticket" variant="secondary" onPress={() => void ticket.start('camera')} />
           <WeekSpend key={spendKey} householdId={householdId} week={week} />
         </KeyboardAwareScrollView>
         {hasList ? <StickySummary summary={summary} done={done} scrollY={scrollY} threshold={summaryEnd} /> : null}

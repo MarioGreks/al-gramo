@@ -6,6 +6,7 @@ Lo que se hace **ahora mismo**. Tope ~60 líneas. Al fusionar un PR, su línea s
 
 ## Ahora mismo
 - `Q9`, `Q11`, `Q12`, `Q13`, `O1` y `A4`: PR #50, #51, #52 y #53, cada uno sobre el anterior; se fusionan en ese orden. Probados por el usuario en su móvil con la APK de prueba (2026-12-26): todo bien.
+- «Leer un ticket» pasa a la cabecera de Lista: rama `feat/Q9-ticket-cabecera`, sobre la del #53; se fusiona la última. No estaba en la APK de prueba.
 - No fusionar hasta publicar la APK para todos: cambian `runtimeVersion` a `"2"` y las APK actuales dejarían de recibir OTA.
 
 ## Siguiente

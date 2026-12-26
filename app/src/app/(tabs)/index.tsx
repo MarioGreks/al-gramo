@@ -1,7 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { afterTransition } from '@/lib/afterTransition';
 
 import { Button } from '@/components/Button';
@@ -12,14 +11,14 @@ import { usePucherito } from '@/components/pucherito/PucheritoProvider';
 import { PucheritoTalk } from '@/components/pucherito/PucheritoTalk';
 import { PucheritoThinking } from '@/components/pucherito/PucheritoThinking';
 import { Screen } from '@/components/Screen';
-import { ScreenTitle } from '@/components/ScreenTitle';
+import { TitleWithAction } from '@/components/TitleWithAction';
 import { ChooseDishModal } from '@/components/menu/ChooseDishModal';
 import { dayLabel } from '@/components/menu/categories';
 import { DayCard, type MealView } from '@/components/menu/DayCard';
 import { PrefsChips } from '@/components/menu/PrefsChips';
 import { PrefsSheet } from '@/components/menu/PrefsSheet';
 import { WeekHeader } from '@/components/menu/WeekHeader';
-import { Compact, FontSize, FontWeight, Radius, Spacing } from '@/constants/theme';
+import { Compact, FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
   addDays,
@@ -211,20 +210,12 @@ function MenuContent({ householdId }: { householdId: string }) {
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}>
-        <View style={styles.header}>
-          <ScreenTitle>Menú</ScreenTitle>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/receta-propia/nueva' as Href)}
-            style={({ pressed }) => [
-              styles.create,
-              { backgroundColor: theme.primarySoft, borderColor: theme.primary },
-              pressed && styles.pressed,
-            ]}>
-            <Ionicons name="add" size={22} color={theme.primary} />
-            <Text style={[styles.createText, { color: theme.primary }]}>Crear mi receta</Text>
-          </Pressable>
-        </View>
+        <TitleWithAction
+          title="Menú"
+          action="Crear mi receta"
+          icon="add"
+          onPress={() => router.push('/receta-propia/nueva' as Href)}
+        />
         <WeekHeader
           label={formatWeekRangeShort(week)}
           onPrev={() => setWeek(addDays(week, -7))}
@@ -308,19 +299,6 @@ export default function MenuScreen() {
 const styles = StyleSheet.create({
   content: { gap: Compact.gap + 2, paddingBottom: Spacing.xl },
   center: { alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
-  // Con letra muy grande el botón pasa a la línea de debajo del título.
-  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
-  create: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    borderWidth: 2,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md - 2,
-  },
-  createText: { fontSize: FontSize.body, fontWeight: FontWeight.bold },
-  pressed: { opacity: 0.8 },
   loading: { fontSize: FontSize.bodyLarge },
   overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.lg },
   empty: { gap: Spacing.lg, paddingVertical: Spacing.xl },
