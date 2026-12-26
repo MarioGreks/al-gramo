@@ -15,14 +15,14 @@ Formato: `- <qué> — por qué se aplaza — (PR #<n>, fecha)`. Al arreglarlo, 
 - `identificar-nevera` y `generar-receta` no ponen tiempo máximo a Gemini: si no contesta, la app espera 150 s hasta que Supabase corta (pasó el 2026-12-24 con un ticket). Hace falta un límite, un reintento y un mensaje claro — con `Q9` el ticket dejará de depender de Gemini, pero las recetas y la foto de la nevera no — (Q4, 2026-12-24)
 
 ## Sin probar
-- Accesos del icono en un móvil: los cuatro con la app cerrada, abierta y con un widget puesto; «Añadir» con teclado; «Cena de hoy» sin cena y sin conexión; y si la app se reinicia sola por una actualización tras «Leer un ticket», que no abra la cámara otra vez — hace falta la próxima APK de prueba — (Q13, 2026-12-26)
-- Widgets en un móvil: ponerlos y quitarlos, tocar un plato y la lista con la app cerrada, letra «Muy grande», modo oscuro, cambiar el tamaño, sin conexión, tras reiniciar y que recojan un cambio de otro móvil sin abrir la app — hace falta la próxima APK de prueba — (Q11 y Q12, 2026-12-26)
-- Leer un ticket que numera las líneas, uno torcido y uno arrugado; «Leer con Gemini» y su aviso encima de la hoja — hace falta la próxima APK de prueba — (Q9, 2026-12-26)
+- Icono temático de Android 13 e icono de las notificaciones en un móvil; el icono y la carga ya están vistos — no estaban en la lista de pruebas — (A4, 2026-12-26)
+- «Cena de hoy» sin cena y sin conexión; y si la app se reinicia sola por una actualización tras «Leer un ticket», que no abra la cámara otra vez — los cuatro accesos ya están probados — (Q13, 2026-12-26)
+- «Leer con Gemini» y su aviso encima de la hoja — la lectura en el móvil ya está probada — (Q9, 2026-12-26)
 - Lo que queda de tickets, súper y fotos, ya usados en un móvil: TalkBack, letra «Muy grande», modo oscuro, fotos sin conexión y que otro móvil vea el cambio de súper — (Q10, Q14 y A1, 2026-12-24)
 - Ver el aviso de APK nueva en un móvil: con una fila en `app_release` de otro `runtimeVersion`, «Descargar», «Luego», sin conexión, junto al diálogo de actualización OTA, e instalar la APK encima sin perder la sesión — hace falta un móvil con la APK y la migración aplicada — (P4, 2026-12-24)
 - Ver la paleta nueva en un móvil, en claro y oscuro: interruptor apagado, lista con cosas compradas, iconos de categoría ocres juntos y el verde de la app junto al del icono — la versión web necesita `react-native-web`, que no está instalado — (A3, 2026-12-23)
 - Pedir una receta a Gemini, revisarla, guardarla y ponerla en el menú desde un móvil — hace falta un móvil — (Q2, 2026-12-23)
-- Ver «Crear mi receta» junto al título de Menú y arriba en la lista de platos: letra «Muy grande» (debe pasar debajo del título), modo oscuro, TalkBack, y que la receta creada salga después en la lista — hace falta un móvil — (Q15, 2026-12-24)
+- «Crear mi receta» junto al título de Menú: modo oscuro, TalkBack, y que la receta creada salga después en la lista — el botón ya está visto en un móvil — (Q15, 2026-12-26)
 - TalkBack en el bloque «¿Qué te apetece?» de «Crear mi receta» — hace falta un móvil — (Q2, 2026-12-23)
 - Clasificación con Gemini (ya desplegada): mirar en el informe de la tarea diaria el «antes -> después» y revisar a mano una muestra de `product_classifications`; entonces tachar `Q3` — tarda unos 5 o 6 días en revisarlos todos — (Q3, 2026-12-23)
 - Ver la pestaña Casa reorganizada en un móvil: claro y oscuro, letra «Muy grande», con uno y con varios hogares, y TalkBack en interruptores y encabezados — la versión web necesita `react-native-web`, que no está instalado — (A2, 2026-12-23)

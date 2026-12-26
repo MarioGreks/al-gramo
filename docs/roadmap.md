@@ -133,35 +133,35 @@ _Tiene que llegar a la versión antigua antes de cambiar nada nativo._
 ## Etapa 7 — Cambios que obligan a reinstalar
 _Se juntan todos en una sola APK, para reinstalar una vez. Primero una APK de prueba en un móvil; después, la de todos ([decisión](decisiones.md))._
 
-19. `Q9` **Leer el ticket sin que la foto salga del móvil.** El texto lo reconoce el propio móvil en lugar de Gemini; el algoritmo que saca la compra es el mismo.
+19. `Q9` ~~**Leer el ticket sin que la foto salga del móvil.** El texto lo reconoce el propio móvil en lugar de Gemini; el algoritmo que saca la compra es el mismo.~~
     - Va en la próxima versión: Gemini se evita en lo posible. Si se lee mal, se puede repetir la foto o elegir Gemini; nunca se envía sin pedirlo.
     - Hecho cuando: un ticket real se lee sin conexión a Google y sus líneas salen igual de bien que con Gemini.
     - Depende de: Q4, P4.
     - Llega por: Reinstalación.
 
-20. `Q11` **Widget de la comida y la cena de hoy.** Al tocar un plato se abre su receta.
+20. `Q11` ~~**Widget de la comida y la cena de hoy.** Al tocar un plato se abre su receta.~~
     - Hecho cuando: el widget muestra los platos de hoy y abre la receta tocada.
     - Depende de: P4.
     - Llega por: Reinstalación.
 
-21. `Q12` **Widget de la lista de la compra.** Se refresca en segundo plano y dice de qué hora es el dato.
+21. `Q12` ~~**Widget de la lista de la compra.** Se refresca en segundo plano y dice de qué hora es el dato.~~
     - Si se complica, es lo primero que se recorta.
     - Hecho cuando: el widget recoge un cambio hecho en otro móvil sin abrir la app.
     - Depende de: Q11.
     - Llega por: Reinstalación.
 
-22. `Q13` **Accesos al mantener pulsado el icono.** Lista, añadir a la lista, escanear un ticket y cena de hoy.
+22. `Q13` ~~**Accesos al mantener pulsado el icono.** Lista, añadir a la lista, escanear un ticket y cena de hoy.~~
     - Hecho cuando: los cuatro abren su sitio, también con la app cerrada.
     - Depende de: P4.
     - Llega por: Reinstalación.
 
 23. `O1` **APK más ligera.** Solo para móviles de 64 bits.
-    - [ ] Confirmar que ningún móvil de la familia es de 32 bits
+    - [x] Confirmar que ningún móvil de la familia es de 32 bits
     - Hecho cuando: la APK pesa bastante menos que los 139 MB de la 1.9.0 y se instala en los móviles de la familia.
     - Depende de: P4.
     - Llega por: Reinstalación.
 
-24. `A4` **Icono y pantalla de carga con la nueva paleta.**
+24. `A4` ~~**Icono y pantalla de carga con la nueva paleta.**~~
     - Hecho cuando: la APK nueva muestra el icono y la carga con los colores de la app.
     - Depende de: A3.
     - Llega por: Reinstalación.
