@@ -156,7 +156,7 @@ _Se juntan todos en una sola APK, para reinstalar una vez. Primero una APK de pr
     - Llega por: Reinstalación.
 
 23. `O1` **APK más ligera.** Solo para móviles de 64 bits.
-    - [ ] Confirmar que ningún móvil de la familia es de 32 bits
+    - [x] Confirmar que ningún móvil de la familia es de 32 bits
     - Hecho cuando: la APK pesa bastante menos que los 139 MB de la 1.9.0 y se instala en los móviles de la familia.
     - Depende de: P4.
     - Llega por: Reinstalación.
