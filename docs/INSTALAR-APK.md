@@ -82,7 +82,7 @@ En `app.json` hay dos campos distintos:
 
 - `version` (1.1.0, 1.2.0…): la versión que ve la gente. Se puede subir cuando se quiera y
   **no corta las actualizaciones automáticas**.
-- `runtimeVersion` (fijo, ahora `"1.0.1"`): la "base nativa". Una actualización solo llega a
+- `runtimeVersion` (fijo, ahora `"2"`): la "base nativa". Una actualización solo llega a
   las APK con el mismo `runtimeVersion`. **Solo se cambia** cuando hay un cambio que necesita APK
   nueva (lista de arriba); entonces se compila la APK y quien tenga la anterior debe instalarla
   una vez.

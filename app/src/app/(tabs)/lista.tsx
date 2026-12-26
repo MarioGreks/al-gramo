@@ -23,10 +23,10 @@ import { Compact, FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { addDays, formatWeekRangeShort, saveReceipt, summarize, weekStart, type ShoppingEntry } from '@/lib/data';
 import { compraTerminada, errorConexion, listaHecha, ticketGuardado, vacioLista } from '@/lib/pucherito/frases';
-import { readTicket, type Ticket } from '@/lib/data/ticket';
+import type { Ticket } from '@/lib/data/ticket';
 import type { TicketLine } from '@/lib/data/ticketMatch';
 import { useSession } from '@/lib/session';
-import { usePhotoReader } from '@/lib/useFridgePhoto';
+import { useTicketPhoto } from '@/lib/useFridgePhoto';
 import { useShoppingList } from '@/lib/useShoppingList';
 
 function ListaContent({ householdId }: { householdId: string }) {
@@ -34,7 +34,7 @@ function ListaContent({ householdId }: { householdId: string }) {
   const { say } = usePucherito();
   const [week, setWeek] = useState(() => weekStart());
   const { data, error, load, toggle, generate, chooseSupermarket, addCustom, setPrice, remove, clear } = useShoppingList(householdId, week);
-  const ticket = usePhotoReader('ticket', readTicket);
+  const ticket = useTicketPhoto();
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
   /** Cambia para volver a leer el gasto de la semana. */
@@ -225,6 +225,7 @@ function ListaContent({ householdId }: { householdId: string }) {
         onSave={saveTicket}
         onRetry={() => void ticket.start('camera')}
         onLibrary={() => void ticket.start('library')}
+        onGemini={() => void ticket.sendToGemini()}
         onClose={ticket.reset}
       />
       <PriceModal

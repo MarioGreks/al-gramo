@@ -57,7 +57,7 @@ La app se actualiza sola con **EAS Update** (OTA). Reinstalar la APK es la excep
 
 **Versión (requisito del usuario: las actualizaciones tienen que llegar solas, sin reinstalar):**
 - `version` en `app.json` es la versión visible (1.1.0, 1.2.0…). Súbela libremente en cada cambio considerable: no afecta a las OTA.
-- `runtimeVersion` es un valor **fijo** (ahora `"1.0.1"`), no una política. Las APK instaladas solo reciben OTA con ese mismo valor. **No lo cambies** salvo que el cambio necesite APK nueva (lista de arriba); en ese caso avisa al usuario **antes**, porque quien tenga la app tendrá que instalar la APK una vez.
+- `runtimeVersion` es un valor **fijo** (ahora `"2"`), no una política. Las APK instaladas solo reciben OTA con ese mismo valor. **No lo cambies** salvo que el cambio necesite APK nueva (lista de arriba); en ese caso avisa al usuario **antes**, porque quien tenga la app tendrá que instalar la APK una vez.
 - Nunca vuelvas a `"policy": "appVersion"`: ataría las OTA al número de versión.
 
 ## Publicar un cambio considerable
