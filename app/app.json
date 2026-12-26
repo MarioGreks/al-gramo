@@ -55,6 +55,7 @@
         }
       ],
       "./plugins/withoutGoogleMetrics",
+      "./plugins/withShortcuts",
       [
         "react-native-android-widget",
         {

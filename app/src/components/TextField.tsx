@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, type ComponentRef, type Ref } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { FocusScrollContext } from '@/components/KeyboardAwareScrollView';
@@ -7,6 +7,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 type TextFieldProps = TextInputProps & {
   label?: string;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
 /** Campo de texto grande con etiqueta opcional. */

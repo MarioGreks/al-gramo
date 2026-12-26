@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { CatalogContext, MealSlot, MenuAssignment, PantryItem, Person, Recipe } from '@/lib/planner';
 
-import { addDays } from './dates';
+import { addDays, toDateString, weekStart as mondayOf } from './dates';
 import { toPantryRows } from './pantry';
 import { cookingChanges } from './cooking';
 import { supermarketIdBySlug } from './household';
@@ -79,6 +79,21 @@ export async function findMenuId(householdId: string, weekStart: string): Promis
     .maybeSingle();
   fail(error);
   return data?.id ?? null;
+}
+
+/** Id de la cena de hoy en el menú de esta semana, o null. */
+export async function findTodayDinner(householdId: string): Promise<string | null> {
+  const menuId = await findMenuId(householdId, mondayOf());
+  if (!menuId) return null;
+  const { data, error } = await supabase
+    .from('menu_meals')
+    .select('id')
+    .eq('menu_id', menuId)
+    .eq('date', toDateString(new Date()))
+    .eq('slot', 'cena')
+    .limit(1);
+  fail(error);
+  return data?.[0]?.id ?? null;
 }
 
 /** Comidas del menú con sus comensales, ordenadas por fecha y hueco (desayuno, comida, cena). */
