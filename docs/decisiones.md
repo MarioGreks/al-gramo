@@ -19,6 +19,14 @@ Lo más reciente arriba. Cada dependencia nueva se anota aquí. Las decisiones d
 | En la lista de platos | Arriba, también al buscar | Estaba al final, tras unas 170 recetas. |
 | Pestaña propia | No | La barra ya tiene cuatro y no se usa a diario. |
 
+## 2026-12-26: accesos del icono (Q13)
+
+| Decisión | Elegida | Motivo |
+|---|---|---|
+| Cómo se hacen | Accesos fijos de Android con enlaces `algramo://` (`app/plugins/withShortcuts.js`), sin `expo-quick-actions` | El paquete solo mira qué acceso se tocó al arrancar el código. Con los widgets refrescando de fondo ya estaría arrancado, y el toque se perdería. |
+| Contrapartida | Al usar un acceso, Android vuelve a abrir la app desde el principio | Es fijo en este tipo de accesos: lo que se estuviera escribiendo sin guardar se pierde. |
+| «Leer un ticket» | Abre la cámara directamente | Es la acción con prisa. |
+
 ## 2026-12-26: los dos widgets (Q11, Q12)
 
 | Decisión | Elegida | Motivo |

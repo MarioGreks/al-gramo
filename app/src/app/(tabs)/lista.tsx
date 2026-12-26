@@ -1,4 +1,4 @@
-import { router, type Href } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
@@ -35,6 +35,10 @@ function ListaContent({ householdId }: { householdId: string }) {
   const [week, setWeek] = useState(() => weekStart());
   const { data, error, load, toggle, generate, chooseSupermarket, addCustom, setPrice, remove, clear } = useShoppingList(householdId, week);
   const ticket = useTicketPhoto();
+  const { start: startTicket } = ticket;
+  const { accion } = useLocalSearchParams<{ accion?: string }>();
+  /** Sube cuando hay que poner el cursor en «Añadir algo suelto». */
+  const [focusAdd, setFocusAdd] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
   /** Cambia para volver a leer el gasto de la semana. */
@@ -60,6 +64,21 @@ function ListaContent({ householdId }: { householdId: string }) {
     if (wasDone.current === false && allDone) say(compraTerminada(total), 'celebrate');
     wasDone.current = allDone;
   }, [allDone, total, say]);
+
+  // Accesos del icono (/lista?accion=anadir o ticket): se hacen una vez, sobre la semana actual y con la lista cargada.
+  const ready = !!data;
+  useEffect(() => {
+    if (!accion) return;
+    // Se aplaza un instante para no cambiar el estado de forma síncrona dentro del efecto.
+    const timer = setTimeout(() => {
+      if (week !== weekStart()) return setWeek(weekStart());
+      if (!ready) return;
+      router.setParams({ accion: undefined });
+      if (accion === 'ticket') void startTicket('camera');
+      else if (accion === 'anadir') setFocusAdd((n) => n + 1);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [accion, ready, week, startTicket]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -205,12 +224,12 @@ function ListaContent({ householdId }: { householdId: string }) {
                 onLongPress={confirmDelete}
                 onPrice={setPricing}
               />
-              <AddItemBar onAdd={addCustom} />
+              <AddItemBar onAdd={addCustom} focusRequest={focusAdd} />
               <Button title="Rehacer la lista" variant="secondary" onPress={confirmRemake} loading={busy} />
               <Button title="Vaciar la lista" variant="text" onPress={confirmClear} disabled={busy} />
             </>
           )}
-          {data.hasMenu && !hasList ? <AddItemBar onAdd={addCustom} /> : null}
+          {data.hasMenu && !hasList ? <AddItemBar onAdd={addCustom} focusRequest={focusAdd} /> : null}
           <Button title="🧾 Leer un ticket" variant="secondary" onPress={() => void ticket.start('camera')} />
           <WeekSpend key={spendKey} householdId={householdId} week={week} />
         </KeyboardAwareScrollView>
